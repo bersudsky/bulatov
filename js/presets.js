@@ -177,9 +177,16 @@ document.getElementById('presetMirror').addEventListener('click',function(){
 presetName.addEventListener('keydown',function(ev){
   if(ev.key==='Enter'){ ev.preventDefault(); document.getElementById('presetSave').click(); }
 });
+function migratePresets(list){
+  list.forEach(function(pr){
+    if(pr.items) pr.items.forEach(function(it){ migrateStateShape(it.state); });
+    else migrateStateShape(pr.state);
+  });
+  return list;
+}
 function loadPresets(){
   if(!STORE){ renderPresets(); return; }
   STORE.get(K_PRESETS,false).then(function(r){
-    if(r && r.value){ var a=JSON.parse(r.value); if(Array.isArray(a)) PRESETS=a; }
+    if(r && r.value){ var a=JSON.parse(r.value); if(Array.isArray(a)) PRESETS=migratePresets(a); }
   }).catch(function(){}).then(function(){ renderPresets(); });
 }

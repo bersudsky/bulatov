@@ -53,3 +53,14 @@
 .tinput{flex:1;min-width:0;height:28px;font-family:var(--ui);font-size:14px;padding:0;
   border:0;background:none;color:var(--ink)}
 .tinput::placeholder{color:var(--ink-soft)}
+/* цвета фона и текста */
+.colorrow{display:flex;align-items:center;gap:var(--s2);background:var(--chip);border-radius:var(--r);
+  padding:0 var(--s2) 0 var(--s3);height:40px;margin-bottom:var(--s2);font-size:var(--fsz)}
+.colorrow span{flex:1}
+.colorrow .hex{width:76px;border:0;background:none;color:var(--ink);font-family:var(--mono);
+  font-size:var(--fsz);font-weight:600;text-align:right;padding:0}
+.colorrow:has(.hex:focus){box-shadow:inset 0 0 0 2px var(--ink)}
+.swatch{-webkit-appearance:none;appearance:none;width:28px;height:28px;flex:0 0 auto;padding:0;border:0;background:none;cursor:pointer}
+.swatch::-webkit-color-swatch-wrapper{padding:0}
+.swatch::-webkit-color-swatch{border:1px solid var(--line);border-radius:8px}
+.swatch::-moz-color-swatch{border:1px solid var(--line);border-radius:8px}

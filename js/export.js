@@ -27,8 +27,7 @@ function svgString(scale){
     var pad = 2;
     x=minX-pad; y=minY-pad; w=(maxX-minX)+pad*2; h=(maxY-minY)+pad*2;
   }
-  var ink = S.inv ? '#16161a' : '#ffffff';
-  var fill = 'fill="'+ink+'" fill-rule="nonzero"';
+  var fill = 'fill="'+S.ink+'" fill-rule="nonzero"';
   return '<svg xmlns="http://www.w3.org/2000/svg" overflow="visible" width="'+(w*scale).toFixed(0)+'" height="'+(h*scale).toFixed(0)+
          '" viewBox="'+x.toFixed(2)+' '+y.toFixed(2)+' '+w.toFixed(2)+' '+h.toFixed(2)+'">\n  <path d="'+curvePathData(40)+'" '+fill+'/>\n</svg>';
 }
@@ -58,8 +57,6 @@ document.getElementById('exPng').addEventListener('click',function(){
     var c=document.createElement('canvas');
     c.width=img.width||1000; c.height=img.height||600;
     var ctx=c.getContext('2d');
-    ctx.fillStyle = S.inv ? '#f2f1ec' : '#16161a';
-    ctx.fillRect(0,0,c.width,c.height);
     ctx.drawImage(img,0,0,c.width,c.height);
     c.toBlob(function(b){ download(b, baseName()+'@2x.png'); });
   };

@@ -5,6 +5,7 @@ if(typeof opentype==='undefined'){
   document.getElementById('empty').innerHTML='<b>LIBRARY FAILED TO LOAD</b><p>opentype.js did not load from CDN — check your connection and reload.</p>';
 }
 buildLineRows();
+syncColorsUI();
 scrubAll();
 renderPresets();
 initFills();

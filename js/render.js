@@ -60,20 +60,21 @@ function render(recalc){
   empty.style.display = (font && geo.bb) ? 'none' : 'flex';
   svg.innerHTML = '';
   var stage = document.querySelector('.stage');
-  stage.classList.toggle('light', S.inv);
+  var pal = chrome();
+  stage.style.background = S.bg;
+  stage.classList.toggle('light', pal.light);
   stage.classList.toggle('kern', S.kernMode);
   updateZoomLabel();
   scheduleSave();
   if(!geo.bb) return;
 
-  var ink = S.inv ? '#16161a' : '#f4f3ef';
   svg.setAttribute('viewBox', view.x+' '+view.y+' '+view.w+' '+view.h);
   var k = view.w / Math.max(svg.clientWidth,1);   // единиц viewBox на пиксель
 
   var g = document.createElementNS(NS,'g');
   var path = document.createElementNS(NS,'path');
   path.setAttribute('d', geo.d);
-  path.setAttribute('fill', ink);
+  path.setAttribute('fill', S.ink);
   path.setAttribute('fill-rule','nonzero');
   g.appendChild(path);
   svg.appendChild(g);
@@ -109,7 +110,7 @@ function render(recalc){
   if(S.mesh){
   var meshG = document.createElementNS(NS,'g');
   meshG.setAttribute('fill','none');
-  meshG.setAttribute('stroke', S.inv ? 'rgba(37,69,245,.35)' : 'rgba(120,140,255,.32)');
+  meshG.setAttribute('stroke', pal.mesh);
   meshG.setAttribute('stroke-width', 1*k);
   function line(pointsFn){
     var d='', p;
@@ -126,7 +127,7 @@ function render(recalc){
   if(S.guides && METRICS){
     var gg = document.createElementNS(NS,'g');
     gg.setAttribute('fill','none');
-    gg.setAttribute('stroke', S.inv ? 'rgba(196,110,0,.85)' : 'rgba(255,176,32,.85)');
+    gg.setAttribute('stroke', pal.fontLine);
     gg.setAttribute('stroke-width', 1*k);
     gg.setAttribute('stroke-dasharray', (7*k)+' '+(4*k));
     var nlL = lineLayout(), guides=[];
@@ -150,7 +151,7 @@ function render(recalc){
 
     /* замер фактической высоты прописных в начале и конце каждой строки */
     var mg = document.createElementNS(NS,'g');
-    var mcol = S.inv ? 'rgba(196,110,0,.95)' : 'rgba(255,176,32,.95)';
+    var mcol = pal.measure;
     nlL.forEach(function(ln, li){
       var lx = LAYOUT_X[li];
       if(!lx || !ln.text.trim() || Math.abs(lx.x1-lx.x0)<1e-6) return;
@@ -222,7 +223,7 @@ function render(recalc){
 
   // усы от углов к контрольным точкам рёбер
   var whisk = document.createElementNS(NS,'g');
-  whisk.setAttribute('stroke', S.inv?'rgba(25,26,30,.35)':'rgba(255,255,255,.28)');
+  whisk.setAttribute('stroke', pal.whisker);
   whisk.setAttribute('stroke-width', 1*k);
   whisk.setAttribute('stroke-dasharray', (3*k)+' '+(3*k));
   [['c00','t1'],['c10','t2'],['c00','l1'],['c01','l2'],['c10','r1'],['c11','r2'],['c01','b1'],['c11','b2']].forEach(function(pair){
@@ -244,7 +245,7 @@ function render(recalc){
     } else {
       e.setAttribute('cx',p[0]); e.setAttribute('cy',p[1]); e.setAttribute('r',4.5*k);
     }
-    e.setAttribute('fill', key===drag.key ? '#ff3b15' : (corner?'#2545f5':(S.inv?'#fff':'#16161a')));
+    e.setAttribute('fill', key===drag.key ? '#ff3b15' : (corner?'#2545f5':pal.handleFill));
     e.setAttribute('stroke', key===drag.key ? '#ff3b15' : '#2545f5');
     e.setAttribute('stroke-width', 1.5*k);
     e.setAttribute('data-key', key);

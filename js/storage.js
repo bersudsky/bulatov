@@ -94,7 +94,7 @@ function scheduleSave(){
   clearTimeout(saveTimer);
   saveTimer = setTimeout(function(){
     var payload = {remember:false};
-    if(S.remember){ payload = JSON.parse(JSON.stringify(S)); payload.v = 9; }
+    if(S.remember){ payload = JSON.parse(JSON.stringify(S)); payload.v = 10; }
     STORE.set(K_STATE, JSON.stringify(payload), false).catch(function(){});
   }, 700);
 }
@@ -116,6 +116,52 @@ document.getElementById('remember').addEventListener('change', function(){
   }
 });
 
+/* ---------- миграции ---------- */
+/* Форма одного снимка настроек (текущего или сохранённого состояния).
+   Идемпотентна: смотрит на наличие полей, а не на номер версии */
+function migrateStateShape(st){
+  if(!st) return st;
+  if('inv' in st){                       /* галочка Dark on light стала двумя цветами */
+    if(!st.ink) st.ink = st.inv ? '#16161a' : '#f4f3ef';
+    if(!st.bg)  st.bg  = st.inv ? '#f2f1ec' : '#16161a';
+    delete st.inv;
+  }
+  return st;
+}
+/* сохранённые настройки: цепочка 8 → 9 → 10 */
+function migrateSettings(saved){
+  if(!saved || saved.remember===false) return saved;
+  /* в v9 интервалы поменялись ролями: чип строки стал интерлиньяжем внутри поля,
+     ползунок — зазором между полями. Переносим прежние значения, а не сбрасываем */
+  if(saved.v === 8 && saved.lines && saved.lines.length){
+    var oldInside = (saved.softLead===undefined ? 100 : saved.softLead);
+    var oldBetween = 120;
+    for(var q=1;q<saved.lines.length;q++){
+      if(saved.lines[q] && saved.lines[q].gap!==undefined){ oldBetween = saved.lines[q].gap; break; }
+    }
+    saved.softLead = oldBetween;
+    saved.lines.forEach(function(L){ L.gap = oldInside; });
+    saved.v = 9;
+  }
+  /* состояния старых сборок могли зафиксировать режимы, которых тогда ещё не было —
+     их не восстанавливаем, иначе новая логика молча не включится */
+  if(!(saved.v >= 9)){
+    delete saved.box; delete saved.mode; delete saved.guides; delete saved.track;
+    /* строки старого формата: текст лежал отдельно, разносим по строкам */
+    if(saved.lines && saved.text!==undefined){
+      var parts = String(saved.text).split('\n');
+      saved.lines = saved.lines.map(function(L,i){
+        L.text = parts[i]!==undefined ? parts[i] : '';
+        return L;
+      });
+    } else delete saved.lines;
+    if(saved.main===undefined) saved.main = 0;
+  }
+  migrateStateShape(saved);
+  saved.v = 10;
+  return saved;
+}
+
 function restore(){
   if(!STORE){
     S.remember = false;
@@ -128,32 +174,7 @@ function restore(){
   STORE.get(K_STATE,false).then(function(r){
     if(!r || !r.value) return;
     var saved = JSON.parse(r.value);
-    /* состояния старых сборок могли зафиксировать режимы, которых тогда ещё не было —
-       их не восстанавливаем, иначе новая логика молча не включится */
-    /* в v9 интервалы поменялись ролями: чип строки стал интерлиньяжем внутри поля,
-       ползунок — зазором между полями. Переносим прежние значения, а не сбрасываем */
-    if(saved.v === 8 && saved.lines && saved.lines.length){
-      var oldInside = (saved.softLead===undefined ? 100 : saved.softLead);
-      var oldBetween = 120;
-      for(var q=1;q<saved.lines.length;q++){
-        if(saved.lines[q] && saved.lines[q].gap!==undefined){ oldBetween = saved.lines[q].gap; break; }
-      }
-      saved.softLead = oldBetween;
-      saved.lines.forEach(function(L){ L.gap = oldInside; });
-      saved.v = 9;
-    }
-    if(saved.v !== 9){
-      delete saved.box; delete saved.mode; delete saved.guides; delete saved.track;
-      /* строки старого формата: текст лежал отдельно, разносим по строкам */
-      if(saved.lines && saved.text!==undefined){
-        var parts = String(saved.text).split('\n');
-        saved.lines = saved.lines.map(function(L,i){
-          L.text = parts[i]!==undefined ? parts[i] : '';
-          return L;
-        });
-      } else delete saved.lines;
-      if(saved.main===undefined) saved.main = 0;
-    }
+    migrateSettings(saved);
     Object.keys(saved).forEach(function(k){ if(k in S) S[k]=saved[k]; });
     PREV = null;
     syncUI(); render();

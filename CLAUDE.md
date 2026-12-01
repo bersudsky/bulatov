@@ -11,6 +11,7 @@ Open only the file for the mechanic you are changing.
 |---|---|
 | `index.html` | Markup only. Load order of scripts matters. |
 | `js/state.js` | Settings object `S`, defaults, canvas `view`. Loaded first. |
+| `js/colors.js` | Background and text colors, palette for canvas chrome (`chrome()`). |
 | `js/geometry.js` | Envelope math: Bezier edges, Coons patch, homography (Converging mode). |
 | `js/metrics.js` | Cap height, x-height, ascender, descender; Vertical trim frame. |
 | `js/layout.js` | Text fields and wrapped rows, Line height, Leading, kerning, glyph outlines. |
@@ -27,6 +28,8 @@ Open only the file for the mechanic you are changing.
 | `js/main.js` | Startup. Loaded last. |
 | `css/*.css` | Split by area, loaded in cascade order: base, panel, lines, controls, states, stage. |
 
+Checks for pure logic: `node --test tests/` (no dependencies). Not needed to run the site.
+
 ## How the code is wired
 
 - Classic scripts with `defer`, sharing one global scope. No modules, so the page also opens from disk.
@@ -36,6 +39,7 @@ Open only the file for the mechanic you are changing.
 - Envelope handles are stored as fractions of the frame. `recompute()` rescales them when the frame
   size changes so edge angles stay put. Set `PREV = null` when replacing `S` wholesale (apply state, restore).
 - Saved state format version is in `storage.js` (`payload.v`); migrate old versions there, never drop data.
+  `migrateStateShape()` must stay idempotent: it runs on settings and on every saved state.
 - After editing CSS or JS, bump `?v=` on the links in `index.html` so browsers fetch the new files.
 
 ## Rules

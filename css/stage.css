@@ -30,6 +30,9 @@
 .stage.light .navbtn{background:rgba(0,0,0,.06);color:#4a4b50}
 .stage.light .navbtn:hover{background:rgba(0,0,0,.12)}
 
+.stage.light .hud b{color:#4a4b50}
+.stage.light .empty b{color:#2a2b30}
+
 dialog{border:0;border-radius:var(--r);background:var(--panel);padding:0;max-width:min(680px,92vw);width:100%}
 dialog::backdrop{background:rgba(20,20,24,.5)}
 dialog .dh{padding:14px 16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;font-size:12px;letter-spacing:.12em;color:var(--ink-soft)}
