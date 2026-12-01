@@ -96,13 +96,14 @@ lineHost.addEventListener('dragend', function(){
   dragRow = null;
   [].forEach.call(lineHost.children, function(c){ c.classList.remove('drag','over'); });
 });
-/* отступ принадлежит стыку, а не строке: после переноса цепочка сохраняет зазоры */
+/* отступы принадлежат стыкам, а не строкам: после переноса цепочка сохраняет зазоры */
 function reorderLine(from, to){
   var gaps = S.lines.map(function(L){ return L.gap; });
+  var spaces = S.lines.map(function(L){ return L.space; });
   var mainLine = S.lines[S.main];
   var moved = S.lines.splice(from,1)[0];
   S.lines.splice(to,0,moved);
-  S.lines.forEach(function(L,i){ L.gap = gaps[i]; });
+  S.lines.forEach(function(L,i){ L.gap = gaps[i]; L.space = spaces[i]; });
   S.main = S.lines.indexOf(mainLine);
   buildLineRows(); refit();
 }
@@ -144,7 +145,7 @@ lineHost.addEventListener('click', function(ev){
 document.getElementById('lineAdd').addEventListener('click', function(){
   syncLines();
   var last = S.lines[S.lines.length-1];
-  S.lines.push({text:'', scale:last.scale, vscale:last.vscale, align:last.align, gap:last.gap||100,
+  S.lines.push({text:'', scale:last.scale, vscale:last.vscale, align:last.align, gap:last.gap||100, space:S.softLead,
                 font:last.font||null, fontName:last.fontName||''});
   buildLineRows(); refit();
   var rows = lineHost.querySelectorAll('.ltext');

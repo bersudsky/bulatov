@@ -68,11 +68,12 @@ function initFills(){
     r.addEventListener('input',function(){ fillFor(r); });
   });
 }
-function pairNum(rangeId,numId,key){
+function pairNum(rangeId,numId,key,apply){
   var r=document.getElementById(rangeId), n=document.getElementById(numId);
   function set(v,fit){
     v=parseFloat(v); if(isNaN(v)) return;
-    S[key]=v; r.value=v; n.value=v; fillFor(r); if(fit) refit(); else render();
+    if(apply) apply(v); else S[key]=v;
+    r.value=v; n.value=v; fillFor(r); if(fit) refit(); else render();
   }
   r.addEventListener('input',function(){set(r.value,false);});
   r.addEventListener('change',function(){set(r.value,true);});
@@ -81,7 +82,11 @@ function pairNum(rangeId,numId,key){
 }
 
 pairNum('track','trackN','track');
-pairNum('softLead','softLeadN','softLead');
+function setAllSpacing(v){
+  S.softLead = v;
+  S.lines.forEach(function(L){ L.space = v; });
+}
+pairNum('softLead','softLeadN','softLead',setAllSpacing);
 
 function setAllVscale(v, fit){
   S.vscaleAll = v;
@@ -187,6 +192,7 @@ resetBtn.addEventListener('click',function(){
   S.lines = keepLines; S.main = keepMain;
   S.remember = keepMem;
   S.rulerGuides = keepGuides;
+  setAllSpacing(S.softLead);
   drag={key:null,start:null,axis:null};
   syncUI(); refit();
 });

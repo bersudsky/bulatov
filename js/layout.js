@@ -14,8 +14,8 @@ function syncLines(){
 function lineLayout(){
   syncLines();
   /* два независимых интервала, оба в % от кегля своего ряда:
-       L.gap      — интерлиньяж внутри поля, между рядами Shift+Enter
-       S.softLead — зазор между отдельными текстовыми полями */
+       L.gap   — интерлиньяж внутри поля, между рядами Shift+Enter
+       L.space — зазор перед полем; S.softLead задаёт все такие зазоры разом */
   var out = [], mainRow = 0;
   var between = (S.softLead===undefined ? 120 : S.softLead);
   S.lines.forEach(function(L, li){
@@ -26,7 +26,7 @@ function lineLayout(){
     parts.forEach(function(t, k){
       out.push({text:t, size:S.size*scaleRel, track:S.track,
                 align:(L.align||S.align), y:0, vs:vs,
-                gap:(k===0 ? between : L.gap), li:li, off:off, fe:fe, capK:capKOf(fe)});
+                gap:(k===0 ? (L.space===undefined ? between : L.space) : L.gap), li:li, off:off, fe:fe, capK:capKOf(fe)});
       off += Array.from(t).length + 1;   /* +1 — сам перенос */
     });
   });
