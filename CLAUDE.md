@@ -45,6 +45,12 @@ Checks for pure logic: `node --test tests/` (no dependencies). Not needed to run
 - After any change that alters geometry call `refit()` (recompute, fit view, draw), or `render()` to redraw.
 - Envelope handles are stored as fractions of the frame. `recompute()` rescales them when the frame
   size changes so edge angles stay put. Set `PREV = null` when replacing `S` wholesale (apply state, restore).
+- An undo snapshot holds envelope points together with `PREV` (the frame they are fractions of).
+  Restore both, or `recompute()` rescales the restored points a second time.
+- Nothing above the canvas is drawn by `render()` itself: add a layer with `overlayLayer()` and take
+  pointer presses with `overlayTool()`. Hovering must not call `recompute()`.
+- Field fonts: state stores only `L.font` (an id). Use `fontFor(L)`, never the global `font`,
+  for anything that depends on a field's glyphs or metrics.
 - Saved state format version is in `storage.js` (`payload.v`); migrate old versions there, never drop data.
   `migrateStateShape()` must stay idempotent: it runs on settings and on every saved state.
 - After editing CSS or JS, bump `?v=` on the links in `index.html` so browsers fetch the new files.
