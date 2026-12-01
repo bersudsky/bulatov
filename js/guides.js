@@ -99,7 +99,7 @@ overlayLayer(50, function(grp){
   S.rulerGuides.forEach(function(g){
     var at = Math.round(guideScreen(g)) + 0.5, sel = g.id === guideSel;
     svgEl('path', {d: g.axis==='y' ? 'M0 '+at+'H'+cw : 'M'+at+' 0V'+ch,
-                   stroke: sel ? '#ff3b15' : pal.guide, 'stroke-width': sel ? 2 : 1,
+                   stroke: sel ? '#ff3b15' : pal.guide, 'stroke-width': 0.5,
                    fill:'none', 'data-guide':g.id}, grp);
   });
   if(guideTip){

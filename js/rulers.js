@@ -35,20 +35,25 @@ function viewCenter(){
   return {x:view.x+view.w/2+half, y:view.y+view.h/2+half};
 }
 
+/* штрихи только там, где есть цифра. origin — ноль на экране, k — px экрана в единице */
+function rulerTicks(origin, k, length){
+  var step = rulerStep(k), out = [];
+  for(var n=Math.ceil((RULER-origin)/k/step); origin+n*step*k <= length; n++){
+    out.push({at:origin+n*step*k, value:n*step || 0});
+  }
+  return out;
+}
 function drawRuler(g, horizontal, length, pal){
   var m = screenMap(), z = rulerZero();
   var origin = horizontal ? z.x*m.k+m.x : z.y*m.k+m.y;       /* ноль на экране */
-  var step = rulerStep(m.k), parts = step >= 5 ? 5 : (step >= 2 ? 2 : 1), minor = step/parts;
   var d = '';
-  for(var n=Math.ceil((RULER-origin)/m.k/minor); origin+n*minor*m.k <= length; n++){
-    var at = Math.round(origin + n*minor*m.k) + 0.5, major = (n % parts === 0);
-    var from = major ? 0 : RULER-5;
-    d += horizontal ? 'M'+at+' '+from+'V'+RULER : 'M'+from+' '+at+'H'+RULER;
-    if(!major) continue;
-    var t = svgEl('text', {fill:pal.rulerText, 'font-size':11, 'font-weight':600,
-      transform: horizontal ? 'translate('+(at+3)+' 11)' : 'translate(11 '+(at-3)+') rotate(-90)'}, g);
-    t.textContent = Math.round(n*minor) || 0;
-  }
+  rulerTicks(origin, m.k, length).forEach(function(tick){
+    var at = Math.round(tick.at) + 0.5;
+    d += horizontal ? 'M'+at+' '+(RULER-6)+'V'+RULER : 'M'+(RULER-6)+' '+at+'H'+RULER;
+    svgEl('text', {fill:pal.rulerText, 'font-size':9, 'font-weight':400,
+      transform: horizontal ? 'translate('+(at+3)+' 12)' : 'translate(12 '+(at-3)+') rotate(-90)'}, g)
+      .textContent = tick.value;
+  });
   svgEl('path', {d:d, stroke:pal.rulerLine, 'stroke-width':1, fill:'none'}, g);
 }
 overlayLayer(100, function(g){

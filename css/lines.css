@@ -36,9 +36,13 @@
 }
 .ldel:hover{background:rgba(234,65,25,.10);color:var(--accent)}
 /* шрифт поля */
-.lfont{margin-top:var(--s2)}
-.lfont select{width:100%;height:40px;border:0;border-radius:var(--r);background:var(--chip);color:var(--ink);
+.lfont{display:flex;gap:var(--s2);margin-top:var(--s2)}
+.lfont select{flex:1;min-width:0;height:40px;border:0;border-radius:var(--r);background:var(--chip);color:var(--ink);
   font-family:var(--ui);font-size:14px;padding:0 var(--s3);cursor:pointer;text-overflow:ellipsis}
 .lfont select:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .lfont.missing select{color:var(--accent);font-weight:600}
 .lfont-err{margin:var(--s2) 0 0;color:var(--accent)}
+.lload{flex:0 0 auto;height:40px;padding:0 var(--s3);border:0;border-radius:var(--r);background:var(--chip);
+  color:var(--accent);font-family:var(--ui);font-size:14px;font-weight:600;cursor:pointer}
+.lload:hover{background:var(--chip-hover);color:var(--accent-hover)}
+.lload:focus-visible{outline:2px solid var(--ink);outline-offset:2px}

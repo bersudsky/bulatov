@@ -20,3 +20,13 @@ test('screen and canvas coordinates are inverses', () => {
   const p = c.canvasToScreen(40, 50), q = c.screenToCanvas(p.x, p.y);
   assert.ok(Math.abs(q.x-40) < 1e-9 && Math.abs(q.y-50) < 1e-9);
 });
+
+test('ruler marks exist only where there is a number', () => {
+  /* ноль на 500px, масштаб 1: подписи каждые 100 */
+  const t = c.rulerTicks(500, 1, 800);
+  assert.deepEqual(JSON.parse(JSON.stringify(t.map(x => x.value))), [-400,-300,-200,-100,0,100,200,300]);
+  assert.equal(t[4].at, 500);
+});
+test('zooming in brings new numbers', () => {
+  assert.deepEqual(JSON.parse(JSON.stringify(c.rulerTicks(20, 3, 140).map(x => x.value))), [0,20,40]);
+});

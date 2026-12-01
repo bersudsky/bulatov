@@ -18,8 +18,9 @@ function fieldFontHTML(L){
       opt('', 'Default font')+
       Object.keys(FONTS).map(function(id){ return opt(id, FONTS[id].name); }).join('')+
       (missing ? opt(L.font, 'Missing: '+(L.fontName || 'font')) : '')+
-      '<option value="__load">Load file…</option>'+
-    '</select></div>';
+    '</select>'+
+    '<button type="button" class="lload" data-act="loadfont" title="Load a font file for this field">Load</button>'+
+    '</div>';
 }
 /* высота прописных в px при смене шрифта сохраняется */
 function setLineFont(i, id){
@@ -54,14 +55,17 @@ lineHost.addEventListener('change', function(ev){
   var sel = ev.target;
   if(sel.tagName !== 'SELECT' || sel.dataset.f !== 'font') return;
   var i = rowIndex(sel); if(i<0) return;
-  if(sel.value === '__load'){
-    fieldFileTarget = S.lines[i];
-    sel.value = S.lines[i].font || '';
-    fieldFileInput.value = '';
-    fieldFileInput.click();
-    return;
-  }
   setLineFont(i, sel.value || null);
+});
+/* окно выбора файла браузер открывает только прямо из щелчка —
+   из смены значения в списке оно молча не появлялось */
+lineHost.addEventListener('click', function(ev){
+  var b = ev.target.closest('button');
+  if(!b || b.dataset.act !== 'loadfont') return;
+  var i = rowIndex(b); if(i<0) return;
+  fieldFileTarget = S.lines[i];
+  fieldFileInput.value = '';
+  fieldFileInput.click();
 });
 fieldFileInput.addEventListener('change', function(){
   assignFontFile(S.lines.indexOf(fieldFileTarget), this.files[0]);
