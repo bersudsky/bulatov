@@ -17,18 +17,21 @@ Open only the file for the mechanic you are changing.
 | `js/metrics.js` | Cap height, x-height, ascender, descender; Vertical trim frame. |
 | `js/layout.js` | Text fields and wrapped rows, Line height, Leading, kerning, glyph outlines. |
 | `js/curves.js` | Refits warped polylines into Bezier curves for display and export. |
-| `js/render.js` | `recompute()`, `render()`, `refit()`, `fitView()`. Grid, font lines, measurements, handles. |
+| `js/render.js` | `recompute()`, `render()`, `refit()`, `fitView()`. Letters, kerning cursor, envelope points. |
 | `js/overlay.js` | `#overlay` above the canvas: screen coordinates, layers, pointer tools by priority. |
 | `js/rulers.js` | Rulers, their zero point, `fitViewBox()`. |
 | `js/guides.js` | Guides pulled from the rulers, and snapping of envelope points to them. |
 | `js/leading.js` | On-canvas leading: junction zones, indicator, dragging. |
 | `js/resize.js` | Selecting a field on the canvas and scaling its type size by a corner marker. |
-| `js/view-toggles.js` | Canvas buttons for Grid & points and Font lines, Shift+G. |
+| `js/boxes.js` | Boxes layer: one warped outline per text field. |
+| `js/caret.js` | Cursor math for typing on the canvas (pure functions). |
+| `js/typing.js` | Typing on the canvas: hidden textarea, caret and selection along the warp. |
+| `js/view-toggles.js` | Canvas buttons for Points (`S.mesh`) and Boxes (`S.guides`), Shift+G. |
 | `js/viewport.js` | Zoom, pan, keyboard shortcuts, resize. |
 | `js/handles.js` | Point dragging, snapping to whole degrees, manual kerning, undo. |
 | `js/export.js` | SVG and PNG export. |
 | `js/controls.js` | Number scrubbing, sliders, toggles, Reset all, `syncUI()`. |
-| `js/lines-panel.js` | Text panel blocks: size chip, leading chip, alignment, reorder. |
+| `js/lines-panel.js` | Text panel blocks (one open at a time): chips, alignment, reorder. |
 | `js/storage.js` | Settings persistence and migrations: artifact `window.storage` or `localStorage`. Keys `typewarp:*`. |
 | `js/font-store.js` | Font bytes in IndexedDB (old storage as fallback), legacy migration, cleanup, startup. |
 | `js/field-fonts.js` | Font picker of a text field: list, file dialog, file drop. |
@@ -54,6 +57,9 @@ Checks for pure logic: `node --test tests/` (no dependencies). Not needed to run
   or states that cleanup stays off until Clear (`typewarp:keepFonts`).
 - Nothing above the canvas is drawn by `render()` itself: add a layer with `overlayLayer()` and take
   pointer presses with `overlayTool()`. Hovering must not call `recompute()`.
+- While typing on the canvas, redraw with `redrawInPlace()`, never `refit()`: the zoom must not
+  change under the cursor. A pointer tool that keeps typing going calls `ev.preventDefault()`.
+- The open panel field and the canvas selection go together: use `selectField()` / `openPanelField()`.
 - Field fonts: state stores only `L.font` (an id). Use `fontFor(L)`, never the global `font`,
   for anything that depends on a field's glyphs or metrics.
 - Saved state format version is in `storage.js` (`payload.v`); migrate old versions there, never drop data.

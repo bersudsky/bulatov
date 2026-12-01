@@ -1,8 +1,28 @@
-/* Text panel: one block per text field, size/leading/alignment, drag to reorder. */
+/* Text panel: one block per text field (one open at a time), size/leading/alignment, drag to reorder. */
 "use strict";
 
 /* ---------- панель строк ---------- */
 var lineHost = document.getElementById('lineRows');
+/* ---------- открытое поле ---------- */
+var openField = null;          /* само поле, а не номер: переживает перестановку */
+function openIndex(){
+  var i = S.lines.indexOf(openField);
+  if(i >= 0) return i;
+  i = S.lines[S.main] ? S.main : 0;
+  openField = S.lines[i];
+  return i;
+}
+/* только класс, без перестройки: фокус и курсор остаются на месте */
+function showOpenField(L){
+  openField = L;
+  var at = openIndex();
+  [].forEach.call(lineHost.children, function(b, i){ b.classList.toggle('open', i===at); });
+}
+/* открытое в панели выделяется и на холсте — видно, чьи это настройки */
+function openPanelField(L){
+  showOpenField(L);
+  if(selectedField !== L) selectField(L);
+}
 function buildLineRows(){
   var n = syncLines();
   lineHost.innerHTML = '';
@@ -12,6 +32,7 @@ function buildLineRows(){
     wrap.className = 'lblock';
     wrap.draggable = true;
     wrap.dataset.i = i;
+    wrap.classList.toggle('open', i===openIndex());
     wrap.innerHTML =
       '<div class="ltextrow">'+
         '<textarea class="ltext" data-f="text" spellcheck="false" rows="1">'+
@@ -146,27 +167,47 @@ lineHost.addEventListener('click', function(ev){
   var b = ev.target.closest('button'); if(!b) return;
   var i = rowIndex(b); if(i<0 || !S.lines[i]) return;
   var act = b.dataset.act;
-  if(act==='del'){
-    if(S.lines.length<2) return;
-    S.lines.splice(i,1);
-    if(S.main>=S.lines.length) S.main=S.lines.length-1;
-    else if(S.main>i) S.main--;
-    kernSel = null;
-    buildLineRows(); refit(); return;
-  }
+  if(act==='del'){ removeLine(i); return; }
   if(act==='main'){ S.main=i; buildLineRows(); render(); return; }
   if(!b.dataset.a) return;
   S.lines[i].align = b.dataset.a;
   [].forEach.call(b.parentNode.children,function(c){ c.classList.toggle('on', c===b); });
   refit();
 });
-document.getElementById('lineAdd').addEventListener('click', function(){
+/* redraw — чем перерисовать холст; набор на холсте не даёт виду подстраиваться */
+function removeLine(i, redraw){
+  if(S.lines.length<2) return;
+  var gone = S.lines.splice(i,1)[0];
+  if(S.main>=S.lines.length) S.main=S.lines.length-1;
+  else if(S.main>i) S.main--;
+  if(openField === gone) openField = S.lines[Math.min(i, S.lines.length-1)];
+  if(selectedField === gone) selectedField = null;
+  kernSel = null;
+  buildLineRows(); (redraw || refit)();
+}
+function addLine(redraw){
   syncLines();
   var last = S.lines[S.lines.length-1];
-  S.lines.push({text:'', scale:last.scale, vscale:last.vscale, align:last.align, gap:last.gap||100, space:S.softLead,
-                track:last.track===undefined ? S.track : last.track,
-                font:last.font||null, fontName:last.fontName||''});
-  buildLineRows(); refit();
+  var L = {text:'', scale:last.scale, vscale:last.vscale, align:last.align, gap:last.gap||100, space:S.softLead,
+           track:last.track===undefined ? S.track : last.track,
+           font:last.font||null, fontName:last.fontName||''};
+  S.lines.push(L);
+  openField = L;
+  buildLineRows(); (redraw || refit)();
+  openPanelField(L);
+  return L;
+}
+document.getElementById('lineAdd').addEventListener('click', function(){
+  addLine();
   var rows = lineHost.querySelectorAll('.ltext');
   if(rows.length) rows[rows.length-1].focus();
 });
+/* фокус или щелчок по блоку открывает поле; точка опорной строки и крестик — свои действия */
+function openFromEvent(ev){
+  var act = ev.target.dataset && ev.target.dataset.act;
+  if(act==='main' || act==='del') return;
+  var i = rowIndex(ev.target);
+  if(i>=0 && S.lines[i]) openPanelField(S.lines[i]);
+}
+lineHost.addEventListener('focusin', openFromEvent);
+lineHost.addEventListener('click', openFromEvent);

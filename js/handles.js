@@ -215,6 +215,9 @@ svg.addEventListener('pointerup', endDrag);
 svg.addEventListener('pointercancel', endDrag);
 svg.addEventListener('dblclick', function(ev){
   var key = ev.target.getAttribute && ev.target.getAttribute('data-key');
-  if(!key){ fitView(); render(false); return; }
+  if(!key){
+    if(typingDoubleClick(overlayPoint(ev))) return;
+    fitView(); render(false); return;
+  }
   pushUndo(); S.h[key] = defaultHandles()[key]; render();
 });

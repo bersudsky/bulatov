@@ -17,10 +17,7 @@ function chrome(){
   var light = isLightColor(S.bg);
   return {
     light:      light,
-    mesh:       light ? 'rgba(37,69,245,.35)' : 'rgba(120,140,255,.32)',
-    fontLine:   light ? 'rgba(196,110,0,.85)' : 'rgba(255,176,32,.85)',
-    measure:    light ? 'rgba(196,110,0,.95)' : 'rgba(255,176,32,.95)',
-    whisker:    light ? 'rgba(25,26,30,.35)' : 'rgba(255,255,255,.28)',
+    box:        light ? 'rgba(196,110,0,.85)' : 'rgba(255,176,32,.85)',
     handleFill: S.bg,
     rulerBg:    light ? '#ffffff' : '#222228',
     rulerLine:  light ? 'rgba(0,0,0,.18)' : 'rgba(255,255,255,.18)',

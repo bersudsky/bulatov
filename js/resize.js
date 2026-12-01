@@ -55,15 +55,22 @@ function sizeCorners(b){
           {id:'br', p:fieldPoint(b.x1,b.bottom), cursor:'nwse-resize'},
           {id:'bl', p:fieldPoint(b.x0,b.bottom), cursor:'nesw-resize'}];
 }
-/* щелчок по тексту выделяет поле, щелчок мимо — снимает */
-function selectFieldAt(p){
+function fieldAt(p){
   var found = null;
   if(!S.kernMode) S.lines.forEach(function(L, li){
     var b = currentBox(li, 2);
     if(b && pointInPolygon(p, boxOutline(b))) found = L;
   });
-  if(found === selectedField) return;
-  selectedField = found;
+  return found;
+}
+/* щелчок по тексту выделяет поле, щелчок мимо — снимает */
+function selectFieldAt(p){
+  var found = fieldAt(p);
+  if(found !== selectedField) selectField(found);
+}
+function selectField(L){
+  selectedField = L;
+  if(L) showOpenField(L);       /* панель открывает то же поле; снятие выделения его не закрывает */
   drawOverlay();
 }
 function deselectField(){
@@ -102,6 +109,7 @@ function sizeSession(corner, ev){
   };
 }
 overlayTool(90, function(p){
+  if(typingActive()) return null;               /* во время набора размер не тянут */
   var b = currentBox(selectedIndex(), 12); if(!b) return null;
   var hit = sizeCorners(b).filter(function(c){ return Math.hypot(c.p.x-p.x, c.p.y-p.y) <= 8; })[0];
   if(!hit) return null;
@@ -111,6 +119,7 @@ overlayLayer(70, function(g){
   var li = selectedIndex(), b = currentBox(li, 12); if(!b) return;
   var pts = boxOutline(b);
   svgEl('path', {d:pathOf(pts)+'Z', fill:'none', stroke:'#ea4119', 'stroke-width':0.75, 'data-field':li}, g);
+  if(typingActive()) return;                    /* при наборе остаётся только рамка */
   var corners = sizeCorners(b);
   corners.forEach(function(c){
     svgEl('rect', {x:c.p.x-4, y:c.p.y-4, width:8, height:8, fill:'#ffffff', stroke:'#ea4119',

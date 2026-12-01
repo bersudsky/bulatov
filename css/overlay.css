@@ -3,3 +3,8 @@
   font-family:var(--ui);user-select:none}
 .stage.rulers .nav{top:32px}
 .stage.rulers .hud{padding-left:34px}
+/* typing on the canvas: the real textarea stays invisible next to the drawn caret */
+.typeproxy{position:absolute;left:0;top:0;width:2px;height:20px;min-height:0;margin:0;padding:0;border:0;
+  opacity:0;pointer-events:none;resize:none;overflow:hidden;white-space:pre;font-size:16px}
+.type-caret{animation:caret-blink 1.1s step-end infinite}
+@keyframes caret-blink{50%{opacity:0}}

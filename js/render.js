@@ -1,4 +1,4 @@
-/* Recompute geometry and draw the canvas: outline, grid, font lines, measurements, handles. */
+/* Recompute geometry and draw the canvas: outline, kerning cursor, envelope points. */
 "use strict";
 
 /* ---------- рендер ---------- */
@@ -57,7 +57,9 @@ function hPos(k){ var bb=geo.bb; return [bb.x + S.h[k][0]*bb.w, bb.y + S.h[k][1]
 function render(recalc){
   if(recalc!==false) recompute(); else updateMatrix();
   var empty = document.getElementById('empty');
-  empty.style.display = (font && geo.bb) ? 'none' : 'flex';
+  /* пока на холсте набирают, стёртый текст — не повод просить шрифт */
+  var typingNow = typeof typing !== 'undefined' && typing;
+  empty.style.display = (font && (geo.bb || typingNow)) ? 'none' : 'flex';
   svg.innerHTML = '';
   var stage = document.querySelector('.stage');
   var pal = chrome();
@@ -106,134 +108,7 @@ function render(recalc){
     document.getElementById('hudDrag').textContent='';
   }
 
-  if(!S.mesh && !S.guides) return;
-
-  var bb=geo.bb, N=8;
-  if(S.mesh){
-  var meshG = document.createElementNS(NS,'g');
-  meshG.setAttribute('fill','none');
-  meshG.setAttribute('stroke', pal.mesh);
-  meshG.setAttribute('stroke-width', 1*k);
-  function line(pointsFn){
-    var d='', p;
-    for(var i=0;i<=40;i++){ p=pointsFn(i/40); d += (i?'L':'M') + (bb.x+p[0]*bb.w).toFixed(2) + ' ' + (bb.y+p[1]*bb.h).toFixed(2); }
-    var e=document.createElementNS(NS,'path'); e.setAttribute('d',d); meshG.appendChild(e);
-  }
-  for(var i=0;i<=N;i++){
-    (function(v){ line(function(t){return warpUV(t,v);}); })(i/N);
-    (function(u){ line(function(t){return warpUV(u,t);}); })(i/N);
-  }
-  svg.appendChild(meshG);
-  }
-
-  if(S.guides){
-    var gg = document.createElementNS(NS,'g');
-    gg.setAttribute('fill','none');
-    gg.setAttribute('stroke', pal.fontLine);
-    gg.setAttribute('stroke-width', 1*k);
-    gg.setAttribute('stroke-dasharray', (7*k)+' '+(4*k));
-    var nlL = lineLayout(), guides=[];
-    nlL.forEach(function(ln){
-      var m = ln.fe.metrics, km = ln.size/m.upm*ln.vs, gbase = ln.y;
-      guides.push(gbase);
-      guides.push(gbase-m.cap*km);
-      if(Math.abs(m.xh-m.cap)>1) guides.push(gbase-m.xh*km);
-      if(Math.abs(m.asc-m.cap)>1) guides.push(gbase-m.asc*km);
-      if(m.desc<-1) guides.push(gbase-m.desc*km);
-    });
-    guides.forEach(function(gy){
-      var v=(gy-bb.y)/bb.h, d='', p;
-      for(var i=0;i<=24;i++){
-        p = warpUV(i/24, v);
-        d += (i?'L':'M') + (bb.x+p[0]*bb.w).toFixed(2) + ' ' + (bb.y+p[1]*bb.h).toFixed(2);
-      }
-      var e=document.createElementNS(NS,'path'); e.setAttribute('d',d); gg.appendChild(e);
-    });
-    svg.appendChild(gg);
-
-    /* замер фактической высоты прописных в начале и конце каждой строки */
-    var mg = document.createElementNS(NS,'g');
-    var mcol = pal.measure;
-    nlL.forEach(function(ln, li){
-      var lx = LAYOUT_X[li];
-      if(!lx || !ln.text.trim() || Math.abs(lx.x1-lx.x0)<1e-6) return;
-      var capH = ln.fe.metrics.cap*ln.size/ln.fe.metrics.upm*ln.vs;
-      var vTop = (ln.y - capH - bb.y)/bb.h, vBase = (ln.y - bb.y)/bb.h;
-      [lx.x0, lx.x1].forEach(function(px, side){
-        var u = (px-bb.x)/bb.w;
-        var a = warpUV(u, vTop), b2 = warpUV(u, vBase);
-        var ax = bb.x+a[0]*bb.w, ay = bb.y+a[1]*bb.h;
-        var bx = bb.x+b2[0]*bb.w, by = bb.y+b2[1]*bb.h;
-        var e = document.createElementNS(NS,'line');
-        e.setAttribute('x1',ax); e.setAttribute('y1',ay);
-        e.setAttribute('x2',bx); e.setAttribute('y2',by);
-        e.setAttribute('stroke',mcol); e.setAttribute('stroke-width',1.5*k);
-        mg.appendChild(e);
-        var t = document.createElementNS(NS,'text');
-        t.setAttribute('x', (ax+bx)/2 + (side ? 8*k : -8*k));
-        t.setAttribute('y', (ay+by)/2 + 4*k);
-        t.setAttribute('text-anchor', side ? 'start' : 'end');
-        t.setAttribute('font-size', 12*k);
-        t.setAttribute('font-family','ui-monospace,Menlo,monospace');
-        t.setAttribute('fill', mcol); t.setAttribute('stroke','none');
-        t.textContent = Math.round(Math.hypot(bx-ax, by-ay));
-        mg.appendChild(t);
-      });
-
-      /* просвет между строками: от базовой линии верхней до прописной нижней */
-      if(li>0){
-        var pv = nlL[li-1];
-        var topPrev = pv.y - pv.fe.metrics.cap*pv.size/pv.fe.metrics.upm*pv.vs;     // прописная предыдущей
-        var yFrom, yTo;
-        if(ln.y < pv.y){                          // базовая текущей выше — строка сверху
-          yFrom = ln.y;                           // базовая текущей (верхней)
-          yTo   = topPrev;                        // прописная предыдущей (нижней)
-        } else {
-          yFrom = pv.y;                           // базовая предыдущей (верхней)
-          yTo   = ln.y - capH;                    // прописная текущей (нижней)
-        }
-        var vFrom = (yFrom - bb.y)/bb.h, vTo = (yTo - bb.y)/bb.h;
-        [lx.x0, lx.x1].forEach(function(px, side){
-          var u = (px-bb.x)/bb.w;
-          var a = warpUV(u, vFrom), b2 = warpUV(u, vTo);
-          var ax = bb.x+a[0]*bb.w, ay = bb.y+a[1]*bb.h;
-          var bx = bb.x+b2[0]*bb.w, by = bb.y+b2[1]*bb.h;
-          var e = document.createElementNS(NS,'line');
-          e.setAttribute('x1',ax); e.setAttribute('y1',ay);
-          e.setAttribute('x2',bx); e.setAttribute('y2',by);
-          e.setAttribute('stroke',mcol); e.setAttribute('stroke-width',1*k);
-          e.setAttribute('stroke-dasharray',(3*k)+' '+(3*k));
-          mg.appendChild(e);
-          var t = document.createElementNS(NS,'text');
-          t.setAttribute('x', (ax+bx)/2 + (side ? 8*k : -8*k));
-          t.setAttribute('y', (ay+by)/2 + 4*k);
-          t.setAttribute('text-anchor', side ? 'start' : 'end');
-          t.setAttribute('font-size', 11*k);
-          t.setAttribute('font-family','ui-monospace,Menlo,monospace');
-          t.setAttribute('fill', mcol); t.setAttribute('stroke','none');
-          t.setAttribute('opacity','0.85');
-          t.textContent = Math.round(Math.hypot(bx-ax, by-ay));
-          mg.appendChild(t);
-        });
-      }
-    });
-    svg.appendChild(mg);
-  }
-
   if(!S.mesh) return;
-
-  // усы от углов к контрольным точкам рёбер
-  var whisk = document.createElementNS(NS,'g');
-  whisk.setAttribute('stroke', pal.whisker);
-  whisk.setAttribute('stroke-width', 1*k);
-  whisk.setAttribute('stroke-dasharray', (3*k)+' '+(3*k));
-  [['c00','t1'],['c10','t2'],['c00','l1'],['c01','l2'],['c10','r1'],['c11','r2'],['c01','b1'],['c11','b2']].forEach(function(pair){
-    var a=hPos(pair[0]), b=hPos(pair[1]);
-    var e=document.createElementNS(NS,'line');
-    e.setAttribute('x1',a[0]);e.setAttribute('y1',a[1]);e.setAttribute('x2',b[0]);e.setAttribute('y2',b[1]);
-    whisk.appendChild(e);
-  });
-  svg.appendChild(whisk);
 
   // точки
   var hg = document.createElementNS(NS,'g');
