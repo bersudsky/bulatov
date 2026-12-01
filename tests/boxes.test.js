@@ -13,7 +13,7 @@ test('every field with text gets one box, cap height to last baseline, blank fie
   assert.deepEqual(plain(c.textBoxes(rows, xs, 3)),
     [{x0:0, x1:80, top:-70, bottom:0}, {x0:0, x1:60, top:130, bottom:300}]);
 });
-test('with both layers on, the canvas itself holds only the letters and the 12 points', () => {
+test('with both layers on, the canvas itself holds the letters, the area outline and the 12 points', () => {
   const c = load(FILES);
   const made = [];
   c.document.createElementNS = (ns, tag) => {
@@ -26,5 +26,14 @@ test('with both layers on, the canvas itself holds only the letters and the 12 p
   c.geo = {bb:{x:0,y:0,w:100,h:50}, d:'M0 0Z', warped:[]};
   c.render(false);
   assert.deepEqual(made.sort(), ['circle','circle','circle','circle','circle','circle','circle','circle',
-    'g','g','path','rect','rect','rect','rect'].sort());
+    'g','g','path','path','rect','rect','rect','rect'].sort());
+});
+test('the area outline follows the bent edges all the way round and closes', () => {
+  const c = load(FILES);
+  c.updateMatrix = () => {};
+  c.warpUV = (u, v) => [u, v + u*(1-u)];
+  const d = c.framePath({x:10, y:20, w:100, h:50});
+  assert.ok(d.startsWith('M10.00 20.00'));
+  assert.ok(d.endsWith('Z'));
+  ['110.00 20.00', '110.00 70.00', '10.00 70.00', '60.00 32.50', '60.00 82.50'].forEach(p => assert.ok(d.includes(p), p));
 });

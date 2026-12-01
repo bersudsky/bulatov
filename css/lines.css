@@ -19,11 +19,12 @@
   color:#c2d3e2;width:16px;text-align:center}
 .lmain:active{cursor:grabbing}
 .lmain.on{color:var(--accent)}
-.lctl{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s2)}
+/* у Cap бывают сотые — ему нужна ширина под «999.99» */
+.lctl{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:var(--s2)}
 .lalign{display:flex;align-items:center;gap:var(--s2);margin-top:var(--s2)}
 .lalign .seg{flex:1}
 .lchip{background:var(--chip);border-radius:var(--r);height:40px;display:flex;
-  align-items:center;gap:var(--s1);padding:0 var(--s3);min-width:0}
+  align-items:center;gap:var(--s1);padding:0 var(--s2);min-width:0}
 .lchip span{font-size:12px;color:var(--ink-soft)}
 .lchip .num{flex:1;width:100%;min-width:0;text-align:right;background:none;border:0;
   font-family:var(--mono);font-size:14px;font-weight:600;color:var(--ink);cursor:ew-resize}

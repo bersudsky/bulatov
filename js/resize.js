@@ -23,10 +23,13 @@ function resizeFactor(c, p0, p){
   var dx = p0.x-c.x, dy = p0.y-c.y, d = dx*dx+dy*dy;
   return d ? ((p.x-c.x)*dx + (p.y-c.y)*dy)/d : 1;
 }
-/* высота прописных в целых px, не меньше 4; пока целое не изменилось — ничего не трогаем */
-function resizedCap(start, factor){
-  var cap = Math.max(4, Math.round(start*factor));
-  return cap === Math.round(start) ? start : cap;
+/* высота прописных не меньше 4 px: с прилипанием — целые, без него — сотые.
+   Пока округлённое значение не изменилось, ничего не трогаем */
+function resizedCap(start, factor, snap){
+  var q = snap ? 1 : 100;
+  function round(v){ return Math.round(v*q)/q; }
+  var cap = Math.max(4, round(start*factor));
+  return cap === round(start) ? start : cap;
 }
 
 /* ---------- на холсте ---------- */
@@ -90,11 +93,11 @@ function sizeSession(corner, ev){
   }
   return {
     move: function(e){
-      var cap = resizedCap(startCap, resizeFactor(centre, p0, overlayPoint(e)));
+      var cap = resizedCap(startCap, resizeFactor(centre, p0, overlayPoint(e)), S.snap);
       var next = cap === startCap ? startScale : capPxToScale(cap, L);
       if(next === L.scale) return;
       L.scale = next;
-      document.getElementById('hudDrag').innerHTML = 'SIZE <b>'+Math.round(cap)+' px</b>';
+      document.getElementById('hudDrag').innerHTML = 'SIZE <b>'+Math.round(cap*100)/100+' px</b>';
       refreshCapChips();
       render();
     },

@@ -17,10 +17,11 @@ Open only the file for the mechanic you are changing.
 | `js/metrics.js` | Cap height, x-height, ascender, descender; Vertical trim frame. |
 | `js/layout.js` | Text fields and wrapped rows, Line height, Leading, kerning, glyph outlines. |
 | `js/curves.js` | Refits warped polylines into Bezier curves for display and export. |
-| `js/render.js` | `recompute()`, `render()`, `refit()`, `fitView()`. Letters, kerning cursor, envelope points. |
+| `js/render.js` | `recompute()`, `render()`, `refit()`, `fitView()`. Letters, kerning cursor, area outline, envelope points. |
 | `js/overlay.js` | `#overlay` above the canvas: screen coordinates, layers, pointer tools by priority. |
 | `js/rulers.js` | Rulers, their zero point, `fitViewBox()`. |
-| `js/guides.js` | Guides pulled from the rulers, and snapping of envelope points to them. |
+| `js/letter-points.js` | Nodes and curve tips of the warped letters that guides stick to. |
+| `js/guides.js` | Guides pulled from the rulers; sticking to letter points; envelope points snap to them. |
 | `js/leading.js` | On-canvas leading: junction zones, indicator, dragging. |
 | `js/resize.js` | Selecting a field on the canvas and scaling its type size by a corner marker. |
 | `js/boxes.js` | Boxes layer: one warped outline per text field. |

@@ -18,11 +18,26 @@ test('size follows the pointer along the diagonal from the field centre', () => 
   assert.equal(c.resizeFactor(o, p0, {x:50,y:25}), 0.5);
   assert.equal(c.resizeFactor(o, o, {x:9,y:9}), 1);
 });
-test('cap height is whole px, at least 4, and a click changes nothing', () => {
+test('with Snapping on, cap height is whole px, at least 4, and a click changes nothing', () => {
   const c = setup();
-  assert.equal(c.resizedCap(100.4, 1.5), 151);
-  assert.equal(c.resizedCap(100.4, -3), 4);
-  assert.equal(c.resizedCap(100.4, 1.0001), 100.4);
+  assert.equal(c.resizedCap(100.4, 1.5, true), 151);
+  assert.equal(c.resizedCap(100.4, -3, true), 4);
+  assert.equal(c.resizedCap(100.4, 1.0001, true), 100.4);
+});
+test('with Snapping off, cap height goes to hundredths', () => {
+  const c = setup();
+  assert.equal(c.resizedCap(100, 1.23456, false), 123.46);
+  assert.equal(c.resizedCap(100, 1.0001, false), 100.01);
+  assert.equal(c.resizedCap(100.404, 1.000001, false), 100.404);
+  assert.equal(c.resizedCap(100, -3, false), 4);
+});
+test('the Cap chip and size label show hundredths, and only when there are any', () => {
+  const c = setup();
+  const L = {text:'A', scale:100};
+  L.scale = c.capPxToScale(123.46, L);
+  assert.equal(c.lineCapPx(L), 123.46);
+  L.scale = c.capPxToScale(129, L);
+  assert.equal(String(c.lineCapPx(L)), '129');
 });
 test('the box of a field spans all its wrapped rows and skips blank ones', () => {
   const c = setup();

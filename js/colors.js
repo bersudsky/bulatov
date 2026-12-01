@@ -18,6 +18,7 @@ function chrome(){
   return {
     light:      light,
     box:        light ? 'rgba(196,110,0,.85)' : 'rgba(255,176,32,.85)',
+    frame:      light ? 'rgba(37,69,245,.55)' : 'rgba(120,140,255,.6)',
     handleFill: S.bg,
     rulerBg:    light ? '#ffffff' : '#222228',
     rulerLine:  light ? 'rgba(0,0,0,.18)' : 'rgba(255,255,255,.18)',

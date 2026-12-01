@@ -2,10 +2,16 @@
 "use strict";
 
 /* ---------- числовые поля с протяжкой ---------- */
+/* v0 плюс n шагов: сотые, уже набранные в поле, не теряются */
+function decimalsOf(v, step){
+  function count(x){ return (String(Math.round(x*100)/100).split('.')[1]||'').length; }
+  return Math.max(count(v), count(step));
+}
+function stepped(v0, n, step){ return (v0 + n*step).toFixed(decimalsOf(v0, step)); }
 function scrubbable(inp){
   if(inp.dataset.scrub) return;
   inp.dataset.scrub = '1';
-  var step = parseFloat(inp.step)||1, dec = (String(step).split('.')[1]||'').length;
+  var step = parseFloat(inp.step)||1;
   var snap = inp.dataset.snap!==undefined ? parseFloat(inp.dataset.snap) : null;
   function magnet(v){ return (snap!==null && Math.abs(v-snap)<=2) ? snap : v; }
   inp.addEventListener('pointerdown', function(ev){
@@ -23,8 +29,8 @@ function scrubbable(inp){
       var d=e.clientX-sx;
       if(!moved && Math.abs(d)<3) return;
       moved = true;
-      var unit = e.shiftKey ? step*10 : step;
-      inp.value = magnet(clamp(v0 + Math.round(d/2)*unit)).toFixed(dec);
+      var n = Math.round(d/2) * (e.shiftKey ? 10 : 1);
+      inp.value = magnet(clamp(parseFloat(stepped(v0, n, step)))).toFixed(decimalsOf(v0, step));
       inp.dispatchEvent(new Event('input',{bubbles:true}));
     }
     function up(){
@@ -40,12 +46,12 @@ function scrubbable(inp){
   inp.addEventListener('keydown', function(ev){
     if(ev.key!=='ArrowUp' && ev.key!=='ArrowDown') return;
     ev.preventDefault();
-    var unit = ev.shiftKey ? step*10 : step;
-    var v = (parseFloat(inp.value)||0) + (ev.key==='ArrowUp'?unit:-unit);
+    var v0 = parseFloat(inp.value)||0, n = (ev.key==='ArrowUp'?1:-1) * (ev.shiftKey ? 10 : 1);
+    var v = parseFloat(stepped(v0, n, step));
     var mn=parseFloat(inp.min), mx=parseFloat(inp.max);
     if(!isNaN(mn)) v=Math.max(v,mn);
     if(!isNaN(mx)) v=Math.min(v,mx);
-    inp.value = magnet(v).toFixed(dec);
+    inp.value = magnet(v).toFixed(decimalsOf(v0, step));
     inp.dispatchEvent(new Event('input',{bubbles:true}));
     inp.dispatchEvent(new Event('change',{bubbles:true}));
   });

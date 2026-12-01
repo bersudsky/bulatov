@@ -59,3 +59,13 @@ test('a new field is added at the end, inherits the last one and opens', () => {
   assert.equal(L.track, 7);
   assert.deepEqual(open(c), [false,false,false,true]);
 });
+test('scrubbing a number keeps the decimals it already had', () => {
+  const c = load(['js/state.js']);
+  const vm = require('vm'), fs = require('fs');
+  const src = fs.readFileSync(__dirname + '/../js/controls.js','utf8');
+  vm.runInContext(src.slice(0, src.indexOf('function scrubAll')), c);
+  assert.equal(c.stepped(129.37, 1, 1), '130.37');
+  assert.equal(c.stepped(129, -2, 1), '127');
+  assert.equal(c.stepped(2.5, 1, 0.1), '2.6');
+  assert.equal(c.stepped(2.55, 1, 0.1), '2.65');
+});

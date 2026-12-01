@@ -1,9 +1,9 @@
-/* Guides: pull from a ruler, move, delete, and snapping of envelope points. */
+/* Guides: pull from a ruler, move, delete, snapping to letters and of envelope points. */
 "use strict";
 
 /* ---------- направляющие ---------- */
 /* S.rulerGuides: {id, axis, pos}. axis 'y' — горизонтальная (из верхней линейки),
-   'x' — вертикальная; pos — целые px от нуля линеек */
+   'x' — вертикальная; pos — px от нуля линеек: целые, а на точке буквы — точные */
 var guideSel = null, guideTip = null;
 
 /* ближайшая направляющая в пределах tol, по каждой оси отдельно */
@@ -25,9 +25,14 @@ function guideScreen(g){
   var z = rulerZero(), at = z[g.axis] + g.pos;
   return canvasToScreen(at, at)[g.axis];
 }
-function guideValue(axis, p){
-  return Math.round(screenToCanvas(p.x, p.y)[axis] - rulerZero()[axis]) || 0;
+/* куда встаёт перетаскиваемая направляющая: на точку буквы в 6 px (при Snapping), иначе на целый px */
+function placeGuide(axis, p){
+  var c = screenToCanvas(p.x, p.y), zero = rulerZero()[axis];
+  var point = (S.snap && typeof geo !== 'undefined' && geo.bb)
+    ? nearestLetterPoint(letterPoints(geo.subs, geo.warped, axis), axis, c, 6*unitsPerPx()) : null;
+  return {pos: point ? point[axis]-zero : (Math.round(c[axis]-zero) || 0), point:point};
 }
+function guideText(pos){ return String(Math.round(pos*100)/100 || 0); }
 function guideAt(p){
   for(var i=S.rulerGuides.length-1;i>=0;i--){
     var g = S.rulerGuides[i];
@@ -62,9 +67,10 @@ function guideSession(g, before){
   return {
     move: function(ev){
       var p = overlayPoint(ev);
-      g.pos = guideValue(g.axis, p);
-      guideTip = {x:p.x, y:p.y, text:String(g.pos)};
-      document.getElementById('hudDrag').innerHTML = 'GUIDE <b>'+g.pos+'</b>';
+      var placed = placeGuide(g.axis, p);
+      g.pos = placed.pos;
+      guideTip = {x:p.x, y:p.y, text:guideText(g.pos), point:placed.point};
+      document.getElementById('hudDrag').innerHTML = 'GUIDE <b>'+guideTip.text+'</b>';
       drawOverlay();
     },
     end: function(ev){
@@ -83,7 +89,7 @@ function guideSession(g, before){
 function startGuide(axis, ev){
   var before = undoSnapshot();
   var id = S.rulerGuides.reduce(function(m,g){ return Math.max(m,g.id); }, 0) + 1;
-  var g = {id:id, axis:axis, pos:guideValue(axis, overlayPoint(ev))};
+  var g = {id:id, axis:axis, pos:placeGuide(axis, overlayPoint(ev)).pos};
   S.rulerGuides.push(g);
   return guideSession(g, before);
 }
@@ -102,6 +108,11 @@ overlayLayer(50, function(grp){
                    stroke: sel ? '#ff3b15' : pal.guide, 'stroke-width': 0.5,
                    fill:'none', 'data-guide':g.id}, grp);
   });
+  if(guideTip && guideTip.point){               /* к какой точке прилипли */
+    var q = canvasToScreen(guideTip.point.x, guideTip.point.y);
+    svgEl('circle', {cx:q.x, cy:q.y, r:4, fill:'none', stroke:pal.guide, 'stroke-width':1.5,
+                     'data-stuck':''}, grp);
+  }
   if(guideTip){
     svgEl('text', {x:guideTip.x+12, y:guideTip.y-10, fill:pal.guide, 'font-size':12, 'font-weight':600}, grp)
       .textContent = guideTip.text;

@@ -110,6 +110,8 @@ function render(recalc){
 
   if(!S.mesh) return;
 
+  svg.appendChild(svgEl('path', {d:framePath(geo.bb), fill:'none', stroke:pal.frame,
+                                 'stroke-width':1*k, 'data-frame':''}));
   // точки
   var hg = document.createElementNS(NS,'g');
   KEYS.forEach(function(key){
@@ -148,6 +150,20 @@ function render(recalc){
     });
     svg.appendChild(lab);
   }
+}
+
+/* граница всей области: четыре ребра огибающей по кругу */
+function framePath(bb){
+  var N = 40, d = '', i;
+  function to(u, v){
+    var q = warpUV(u, v);
+    d += (d?'L':'M') + (bb.x+q[0]*bb.w).toFixed(2) + ' ' + (bb.y+q[1]*bb.h).toFixed(2);
+  }
+  for(i=0;i<N;i++) to(i/N, 0);
+  for(i=0;i<N;i++) to(1, i/N);
+  for(i=0;i<N;i++) to(1-i/N, 1);
+  for(i=0;i<=N;i++) to(0, 1-i/N);
+  return d+'Z';
 }
 
 /* ---------- вписать ---------- */
