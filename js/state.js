@@ -14,7 +14,7 @@ function defaultHandles(){
 }
 var S = {
   size:180, track:0, softLead:120, align:'center', kern:true,
-  lines:[{text:'TYPE WARP', scale:100, vscale:100, align:null, gap:100, space:120}],
+  lines:[{text:'TYPE WARP', scale:100, vscale:100, align:null, gap:100, space:120, track:0}],
   main:0,
   vscaleAll:100,
   h:defaultHandles(), mode:'persp', box:'metrics', capBox:true, snap:true, vlock:false, kernMode:false, expFrame:true,

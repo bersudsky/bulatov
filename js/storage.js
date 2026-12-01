@@ -107,7 +107,8 @@ function migrateStateShape(st){
   }
   if(st.lines) st.lines.forEach(function(L){
     if(L.font===undefined) L.font = null;   /* null — общий шрифт */
-    /* раньше зазор между полями был один на всех */
+    /* раньше трекинг и зазор между полями были одни на всех */
+    if(L.track===undefined) L.track = st.track || 0;
     if(L.space===undefined) L.space = (st.softLead===undefined ? 120 : st.softLead);
   });
   return st;

@@ -81,7 +81,12 @@ function pairNum(rangeId,numId,key,apply){
   n.addEventListener('change',function(){set(n.value,true);});
 }
 
-pairNum('track','trackN','track');
+function setAllTracking(v){
+  S.track = v;
+  S.lines.forEach(function(L){ L.track = v; });
+  refreshTrackChips();
+}
+pairNum('track','trackN','track',setAllTracking);
 function setAllSpacing(v){
   S.softLead = v;
   S.lines.forEach(function(L){ L.space = v; });
@@ -193,6 +198,7 @@ resetBtn.addEventListener('click',function(){
   S.remember = keepMem;
   S.rulerGuides = keepGuides;
   setAllSpacing(S.softLead);
+  setAllTracking(S.track);
   drag={key:null,start:null,axis:null};
   syncUI(); refit();
 });

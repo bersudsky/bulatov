@@ -19,9 +19,13 @@ function buildLineRows(){
         '<button class="lmain lgrip'+(i===S.main?' on':'')+'" data-act="main" title="Anchor line, drag to reorder">●</button>'+
       '</div>'+
       '<div class="lctl">'+
-        '<div class="lchip" title="Cap height, px"><input class="num" data-f="capPx" type="number" step="1" min="1" value="'+lineCapPx(L)+'"></div>'+
-        '<div class="lchip" title="Leading — spacing between wrapped lines in this field, % of size">'+
-          '<input class="num" data-f="gap" type="number" step="1" value="'+L.gap+'"></div>'+
+        '<label class="lchip" title="Cap height, px"><span>Cap</span><input class="num" data-f="capPx" type="number" step="1" min="1" value="'+lineCapPx(L)+'"></label>'+
+        '<label class="lchip" title="Leading — spacing between wrapped lines in this field, % of size"><span>Lead</span>'+
+          '<input class="num" data-f="gap" type="number" step="1" value="'+L.gap+'"></label>'+
+        '<label class="lchip" title="Tracking of this field, % of size"><span>Track</span>'+
+          '<input class="num" data-f="track" type="number" step="0.1" value="'+(L.track===undefined ? S.track : L.track)+'"></label>'+
+      '</div>'+
+      '<div class="lalign">'+
         '<span class="seg mini align">'+
           '<button data-a="left" title="Align left"'+(al==='left'?' class="on"':'')+'><i class="ico-l"></i></button>'+
           '<button data-a="center" title="Align centre"'+(al==='center'?' class="on"':'')+'><i class="ico-c"></i></button>'+
@@ -50,6 +54,13 @@ function refreshCapChips(){
     if(inp === document.activeElement) return;
     var i = rowIndex(inp);
     if(S.lines[i]) inp.value = lineCapPx(S.lines[i]);
+  });
+}
+function refreshTrackChips(){
+  lineHost.querySelectorAll('input[data-f="track"]').forEach(function(inp){
+    if(inp === document.activeElement) return;
+    var i = rowIndex(inp);
+    if(S.lines[i]) inp.value = S.lines[i].track;
   });
 }
 function refreshLeadingChips(){
@@ -153,6 +164,7 @@ document.getElementById('lineAdd').addEventListener('click', function(){
   syncLines();
   var last = S.lines[S.lines.length-1];
   S.lines.push({text:'', scale:last.scale, vscale:last.vscale, align:last.align, gap:last.gap||100, space:S.softLead,
+                track:last.track===undefined ? S.track : last.track,
                 font:last.font||null, fontName:last.fontName||''});
   buildLineRows(); refit();
   var rows = lineHost.querySelectorAll('.ltext');

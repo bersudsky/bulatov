@@ -24,7 +24,7 @@ function lineLayout(){
     var parts = String(L.text).split('\n'), off = 0, fe = fontFor(L);
     if(li === S.main) mainRow = out.length;
     parts.forEach(function(t, k){
-      out.push({text:t, size:S.size*scaleRel, track:S.track,
+      out.push({text:t, size:S.size*scaleRel, track:(L.track===undefined ? S.track : L.track),
                 align:(L.align||S.align), y:0, vs:vs,
                 gap:(k===0 ? (L.space===undefined ? between : L.space) : L.gap), li:li, off:off, fe:fe, capK:capKOf(fe)});
       off += Array.from(t).length + 1;   /* +1 — сам перенос */
