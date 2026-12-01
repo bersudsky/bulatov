@@ -96,3 +96,34 @@ test('a font left in the old storage is still found and removed once IndexedDB w
   await c.fontStore.clear();
   assert.equal(ls.m.has('typewarp:font:x'), false);
 });
+
+for(const [label, a, b] of [['settings',false,true], ['states',true,false]]){
+  test('after ' + label + ' failed to load once, later starts do not delete fonts either', async () => {
+    const {c, removed} = bootable();
+    await c.bootFonts(Promise.resolve(a), Promise.resolve(b));
+    await c.bootFonts(Promise.resolve(true), Promise.resolve(true));   /* следующий запуск */
+    assert.deepEqual(removed, []);
+  });
+}
+test('Clear lifts the cleanup hold', async () => {
+  const {c, ls} = setup();
+  const {c:b, removed} = bootable();
+  await b.bootFonts(Promise.resolve(false), Promise.resolve(true));
+  await b.fontStore.clear(); removed.length = 0;
+  await b.bootFonts(Promise.resolve(true), Promise.resolve(true));
+  assert.deepEqual(removed, ['orphan']);
+});
+test('inside a Claude artifact fonts stay in window.storage even if IndexedDB opens', async () => {
+  const m = new Map();
+  const storage = {get:async k => m.has(k) ? {value:m.get(k)} : null, set:async (k,v) => { m.set(k,v); },
+    delete:async k => { m.delete(k); }, list:async p => ({keys:[...m.keys()].filter(k => k.startsWith(p))})};
+  let opened = false;
+  const c = load(['js/state.js','js/font-library.js','js/storage.js','js/font-store.js'],
+    {storage, atob, btoa, indexedDB:{open(){ opened = true; return {}; }}});
+  const ok = await Promise.race([
+    c.fontStore.put({id:'x', name:'n', size:3, buf:new TextEncoder().encode('abc').buffer}),
+    new Promise(r => setTimeout(() => r('hung'), 300))]);
+  assert.equal(ok, true);
+  assert.equal(opened, false);
+  assert.equal(m.has('typewarp:font:x'), true);
+});

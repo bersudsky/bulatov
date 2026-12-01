@@ -92,11 +92,10 @@ function leadingAt(p){
   return best && best.junction;
 }
 function leadingSession(grabbed, ev){
-  var rows = lineLayout(), before = undoSnapshot();
+  var rows = lineLayout(), before = undoSnapshot(grabbed);
   var anchor = anchorRowOf(rows), junctions = leadingJunctions(rows);
   var dir = leadingDirection(grabbed.lower, anchor), steps = leadingSteps(junctions, grabbed, anchor);
   var L = S.lines[grabbed.li], start = L[grabbed.prop];
-  if(start === undefined) start = (grabbed.prop==='space' ? S.softLead : 100);
   var size = rows[grabbed.lower].size, p0 = overlayPoint(ev);
   /* масштаб берётся один раз: во время перетаскивания рамка и огибающая меняются */
   var u = Math.max(0, Math.min(1, (screenToCanvas(p0.x,p0.y).x - geo.bb.x)/geo.bb.w));

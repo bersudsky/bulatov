@@ -46,7 +46,10 @@ Checks for pure logic: `node --test tests/` (no dependencies). Not needed to run
 - Envelope handles are stored as fractions of the frame. `recompute()` rescales them when the frame
   size changes so edge angles stay put. Set `PREV = null` when replacing `S` wholesale (apply state, restore).
 - An undo snapshot holds envelope points together with `PREV` (the frame they are fractions of).
-  Restore both, or `recompute()` rescales the restored points a second time.
+  Restore both, or `recompute()` rescales the restored points a second time. It carries a spacing
+  value only for the step that changed it (`undoSnapshot({li, prop})`).
+- Font files are deleted at startup only if nothing refers to them. After any failed read of settings
+  or states that cleanup stays off until Clear (`typewarp:keepFonts`).
 - Nothing above the canvas is drawn by `render()` itself: add a layer with `overlayLayer()` and take
   pointer presses with `overlayTool()`. Hovering must not call `recompute()`.
 - Field fonts: state stores only `L.font` (an id). Use `fontFor(L)`, never the global `font`,

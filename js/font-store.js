@@ -3,6 +3,7 @@
 
 /* ---------- хранилище файлов шрифтов ---------- */
 var K_DEFAULT_FONT = 'typewarp:defaultFont', FONT_PREFIX = 'typewarp:font:';
+var K_KEEP_FONTS = 'typewarp:keepFonts';
 var FONT_BYTES = {};          /* id -> {id,name,size,buf} — чтобы дописать при включении Remember */
 
 var idbPromise = null;
@@ -10,7 +11,8 @@ function openFontDB(){
   if(idbPromise) return idbPromise;
   idbPromise = new Promise(function(resolve){
     try{
-      if(!window.indexedDB) return resolve(null);
+      /* в артефакте надёжность IndexedDB не проверена, а window.storage уже хранил шрифт */
+      if(STORE_KIND === 'artifact' || !window.indexedDB) return resolve(null);
       var rq = window.indexedDB.open('typewarp', 1);
       rq.onupgradeneeded = function(){ rq.result.createObjectStore('fonts', {keyPath:'id'}); };
       rq.onsuccess = function(){ resolve(rq.result); };
@@ -81,6 +83,7 @@ var fontStore = {
     if(STORE){
       STORE['delete'](K_DEFAULT_FONT, false).catch(function(){});
       STORE['delete'](K_FONT, false).catch(function(){});
+      STORE['delete'](K_KEEP_FONTS, false).catch(function(){});
     }
     return self.ids().then(function(ids){
       return Promise.all(ids.map(function(id){ return self.remove(id); }));
@@ -164,9 +167,23 @@ function useStoredFont(rec){
     return entry;
   }catch(e){ return null; }
 }
+/* Если настройки или States хоть раз не прочитались, их место займут пустые, и на
+   следующем запуске нужные файлы будут выглядеть лишними. Поэтому запрет на очистку
+   запоминается и снимается только кнопкой Clear.
+   Возвращает true, если удалять можно */
+function cleanupAllowed(readOk){
+  if(!STORE) return Promise.resolve(false);
+  if(!readOk){
+    return STORE.set(K_KEEP_FONTS, '1', false).catch(function(){}).then(function(){ return false; });
+  }
+  return STORE.get(K_KEEP_FONTS, false).then(
+    function(r){ return !(r && r.value); },
+    function(){ return false; });
+}
 /* настройки и States → перенос старого шрифта → загрузка нужных → очистка */
 function bootFonts(stateRead, statesRead){
   return Promise.all([stateRead, statesRead]).then(function(ok){
+    var allowed = cleanupAllowed(ok[0] && ok[1]);
     if(!S.remember){ memSay('Not storing anything.'); return; }
     return migrateLegacyFont().then(function(legacy){
       return fontStore.getDefault().then(
@@ -190,12 +207,14 @@ function bootFonts(stateRead, statesRead){
           }
           refreshCapChips(); buildLineRows(); refit();
           /* удалять можно, только когда точно известно всё, что на что-то ссылается */
-          if(!(ok[0] && ok[1] && def.known)) return;
-          return fontStore.ids().then(function(ids){
-            var keep = DEFAULT_FONT_ID || def.id;
-            return Promise.all(unusedFontIds(ids, S.lines, PRESETS, keep)
-              .filter(function(id){ return id !== def.id; })
-              .map(function(id){ return fontStore.remove(id); }));
+          return allowed.then(function(may){
+            if(!(may && def.known)) return;
+            return fontStore.ids().then(function(ids){
+              var keep = DEFAULT_FONT_ID || def.id;
+              return Promise.all(unusedFontIds(ids, S.lines, PRESETS, keep)
+                .filter(function(id){ return id !== def.id; })
+                .map(function(id){ return fontStore.remove(id); }));
+            });
           });
         });
       });

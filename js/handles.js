@@ -47,12 +47,15 @@ function cornerAngles(key){
 
 /* ---------- отмена ---------- */
 var UNDO=[];
-/* в снимке — огибающая вместе с рамкой, в долях которой она записана, кернинг,
-   интервалы и направляющие */
-function undoSnapshot(){
+/* в снимке — огибающая вместе с рамкой, в долях которой она записана, кернинг и
+   направляющие. spaced = {li, prop} добавляет один интервал — только для шага,
+   который его менял: слайдер и чипы шагов отмены не пишут, и чужой шаг не должен
+   откатывать сделанное ими */
+function undoSnapshot(spaced){
   return JSON.stringify({h:S.h, prev:PREV,
     kern:S.lines.map(function(L){ return L.kern || {}; }),
-    spacing:S.lines.map(function(L){ return {gap:L.gap, space:L.space}; }),
+    spacing: spaced ? {li:spaced.li, prop:spaced.prop, value:S.lines[spaced.li][spaced.prop],
+                       count:S.lines.length} : null,
     guides:S.rulerGuides});
 }
 function pushUndo(snap){
@@ -65,12 +68,12 @@ function restoreSnapshot(snap){
   /* без этого recompute() пересчитал бы уже возвращённые точки с рамки «после» на рамку «до» */
   PREV = u.prev;
   S.rulerGuides = u.guides;
-  if(u.kern.length === S.lines.length) S.lines.forEach(function(L,i){
-    L.kern = u.kern[i];
-    if(L.gap !== u.spacing[i].gap || L.space !== u.spacing[i].space) respaced = true;
-    L.gap = u.spacing[i].gap;
-    if(u.spacing[i].space !== undefined) L.space = u.spacing[i].space;
-  });
+  if(u.kern.length === S.lines.length) S.lines.forEach(function(L,i){ L.kern = u.kern[i]; });
+  var sp = u.spacing;
+  if(sp && sp.count === S.lines.length && sp.value !== undefined){
+    respaced = S.lines[sp.li][sp.prop] !== sp.value;
+    S.lines[sp.li][sp.prop] = sp.value;
+  }
   if(respaced) buildLineRows();          /* чипы Leading должны показать возвращённое */
   render();
 }

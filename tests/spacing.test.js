@@ -42,11 +42,26 @@ test('undo after a spacing change brings distorted points and outline back exact
   const c = setup();
   c.PREV = null; c.recompute();
   c.S.h.c10 = [1.1,-0.3]; c.S.h.t2 = [0.7,-0.2]; c.recompute();
-  const h = JSON.stringify(c.S.h), d = c.geo.d, snap = c.undoSnapshot();
+  const h = JSON.stringify(c.S.h), d = c.geo.d, snap = c.undoSnapshot({li:1, prop:'space'});
   c.S.lines[1].space = 260; c.recompute();
   assert.notEqual(c.geo.d, d);
   c.restoreSnapshot(snap);
   const a = JSON.parse(h);
   c.KEYS.forEach(k => [0,1].forEach(i => assert.ok(Math.abs(c.S.h[k][i]-a[k][i]) < 1e-9, k)));
   assert.equal(c.geo.d, d);
+});
+test('undoing an unrelated step keeps later spacing edits', () => {
+  const c = setup(); c.PREV = null; c.recompute();
+  c.pushUndo();                               /* например, перетащили точку */
+  c.setAllSpacing(200); c.S.lines[1].gap = 77;
+  c.undo();
+  assert.deepEqual(plain(c.S.lines.map(l => [l.space, l.gap])), [[200,90],[200,77],[200,110]]);
+});
+test('undoing a leading drag restores only the value that was dragged', () => {
+  const c = setup(); c.PREV = null; c.recompute();
+  const snap = c.undoSnapshot({li:1, prop:'space'});
+  c.S.lines[1].space = 260; c.pushUndo(snap);
+  c.S.lines[2].space = 44;                    /* позже — правка в другом месте */
+  c.undo();
+  assert.deepEqual(plain(c.S.lines.map(l => l.space)), [120,150,44]);
 });
