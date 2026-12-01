@@ -21,29 +21,28 @@ function lineLayout(){
   S.lines.forEach(function(L, li){
     var vs = Math.max(80, Math.min(120, L.vscale===undefined?100:L.vscale))/100;
     var scaleRel = L.scale/100;
-    var parts = String(L.text).split('\n'), off = 0;
+    var parts = String(L.text).split('\n'), off = 0, fe = fontFor(L);
     if(li === S.main) mainRow = out.length;
     parts.forEach(function(t, k){
       out.push({text:t, size:S.size*scaleRel, track:S.track,
                 align:(L.align||S.align), y:0, vs:vs,
-                gap:(k===0 ? between : L.gap), li:li, off:off});
+                gap:(k===0 ? between : L.gap), li:li, off:off, fe:fe, capK:capKOf(fe)});
       off += Array.from(t).length + 1;   /* +1 — сам перенос */
     });
   });
   var m = mainRow;
   out[m].y = 0;
-  var capK = METRICS ? METRICS.cap/METRICS.upm : 0.7;
   /* интерлиньяж от кегля (как в Фигме), но с поправкой на сжатие букв:
      базовая едет вместе с высотой прописных, поэтому визуальный просвет
      между краями строк не зависит от «Высота всех строк» */
   for(var i=m+1;i<out.length;i++){
     var lead = (out[i].gap/100)*out[i].size;
-    var shrink = capK*out[i].size*(1 - out[i].vs);   // насколько ниже стали буквы
+    var shrink = out[i].capK*out[i].size*(1 - out[i].vs);   // насколько ниже стали буквы
     out[i].y = out[i-1].y + lead - shrink;
   }
   for(var j=m-1;j>=0;j--){
     var lead2 = (out[j+1].gap/100)*out[j+1].size;
-    var shrink2 = capK*out[j+1].size*(1 - out[j+1].vs);
+    var shrink2 = out[j+1].capK*out[j+1].size*(1 - out[j+1].vs);
     out[j].y = out[j+1].y - lead2 + shrink2;
   }
   return out;
@@ -67,15 +66,15 @@ function buildPath(){
   var LL = lineLayout();
   GLYPH_HIT = [];
   var data = LL.map(function(ln){
-    var sc = ln.size/font.unitsPerEm, trk = ln.track/100*ln.size;
+    var f = ln.fe.font, sc = ln.size/f.unitsPerEm, trk = ln.track/100*ln.size;
     var chars = Array.from(ln.text);
-    var glyphs = chars.map(function(c){return font.charToGlyph(c);});
+    var glyphs = chars.map(function(c){return f.charToGlyph(c);});
     var kern = (S.lines[ln.li] && S.lines[ln.li].kern) || {};
     var adv=[], w=0;
     for(var i=0;i<glyphs.length;i++){
       var a = (glyphs[i].advanceWidth||0)*sc;
       if(S.kern && i<glyphs.length-1){
-        try{ a += font.getKerningValue(glyphs[i],glyphs[i+1])*sc; }catch(e){}
+        try{ a += f.getKerningValue(glyphs[i],glyphs[i+1])*sc; }catch(e){}
       }
       a += trk;
       if(kern[ln.off+i]) a += kern[ln.off+i]/100*ln.size;    // ручной кернинг после буквы i
@@ -94,7 +93,7 @@ function buildPath(){
     var x = offset(d.ln.align, maxW, d.w), x0 = x;
     d.chars.forEach(function(ch,j){
       if(ch !== ' '){
-        var cs = font.getPath(ch, x, d.ln.y, d.ln.size, {kerning:false}).commands;
+        var cs = d.ln.fe.font.getPath(ch, x, d.ln.y, d.ln.size, {kerning:false}).commands;
         if(d.ln.vs !== 1) cs = squashY(cs, d.ln.y, d.ln.vs);
         cmds = cmds.concat(cs);
       }

@@ -3,17 +3,16 @@
 
 /* ---------- загрузка шрифта ---------- */
 function loadBuffer(buf, name, fromStore){
+  var entry;
   try{
-    font = opentype.parse(buf);
+    entry = registerFont(buf, name);
   }catch(err){
     document.getElementById('fontinfo').innerHTML='<b style="color:var(--accent)">Can\u2019t read this file.</b> If it\u2019s woff2, re-save it as ttf or otf.';
     return;
   }
-  computeMetrics();
+  setDefaultFont(entry.id);
   refreshCapChips();
-  var fam = (font.names.fullName && (font.names.fullName.ru||font.names.fullName.en)) ||
-            (font.names.fontFamily && (font.names.fontFamily.ru||font.names.fontFamily.en)) || name;
-  showFontCard(fam);
+  showFontCard(entry.name);
   refit();
   if(!fromStore) saveFont(buf, name);
 }

@@ -124,7 +124,7 @@ function render(recalc){
   svg.appendChild(meshG);
   }
 
-  if(S.guides && METRICS){
+  if(S.guides){
     var gg = document.createElementNS(NS,'g');
     gg.setAttribute('fill','none');
     gg.setAttribute('stroke', pal.fontLine);
@@ -132,12 +132,12 @@ function render(recalc){
     gg.setAttribute('stroke-dasharray', (7*k)+' '+(4*k));
     var nlL = lineLayout(), guides=[];
     nlL.forEach(function(ln){
-      var km = ln.size/METRICS.upm*ln.vs, gbase = ln.y;
+      var m = ln.fe.metrics, km = ln.size/m.upm*ln.vs, gbase = ln.y;
       guides.push(gbase);
-      guides.push(gbase-METRICS.cap*km);
-      if(Math.abs(METRICS.xh-METRICS.cap)>1) guides.push(gbase-METRICS.xh*km);
-      if(Math.abs(METRICS.asc-METRICS.cap)>1) guides.push(gbase-METRICS.asc*km);
-      if(METRICS.desc<-1) guides.push(gbase-METRICS.desc*km);
+      guides.push(gbase-m.cap*km);
+      if(Math.abs(m.xh-m.cap)>1) guides.push(gbase-m.xh*km);
+      if(Math.abs(m.asc-m.cap)>1) guides.push(gbase-m.asc*km);
+      if(m.desc<-1) guides.push(gbase-m.desc*km);
     });
     guides.forEach(function(gy){
       var v=(gy-bb.y)/bb.h, d='', p;
@@ -155,8 +155,8 @@ function render(recalc){
     nlL.forEach(function(ln, li){
       var lx = LAYOUT_X[li];
       if(!lx || !ln.text.trim() || Math.abs(lx.x1-lx.x0)<1e-6) return;
-      var km2 = ln.size/METRICS.upm*ln.vs;
-      var vTop = (ln.y - METRICS.cap*km2 - bb.y)/bb.h, vBase = (ln.y - bb.y)/bb.h;
+      var capH = ln.fe.metrics.cap*ln.size/ln.fe.metrics.upm*ln.vs;
+      var vTop = (ln.y - capH - bb.y)/bb.h, vBase = (ln.y - bb.y)/bb.h;
       [lx.x0, lx.x1].forEach(function(px, side){
         var u = (px-bb.x)/bb.w;
         var a = warpUV(u, vTop), b2 = warpUV(u, vBase);
@@ -181,15 +181,14 @@ function render(recalc){
       /* просвет между строками: от базовой линии верхней до прописной нижней */
       if(li>0){
         var pv = nlL[li-1];
-        var kmP = pv.size/METRICS.upm*pv.vs;
-        var topPrev = pv.y - METRICS.cap*kmP;     // прописная предыдущей
+        var topPrev = pv.y - pv.fe.metrics.cap*pv.size/pv.fe.metrics.upm*pv.vs;     // прописная предыдущей
         var yFrom, yTo;
         if(ln.y < pv.y){                          // базовая текущей выше — строка сверху
           yFrom = ln.y;                           // базовая текущей (верхней)
           yTo   = topPrev;                        // прописная предыдущей (нижней)
         } else {
           yFrom = pv.y;                           // базовая предыдущей (верхней)
-          yTo   = ln.y - METRICS.cap*km2;         // прописная текущей (нижней)
+          yTo   = ln.y - capH;                    // прописная текущей (нижней)
         }
         var vFrom = (yFrom - bb.y)/bb.h, vTo = (yTo - bb.y)/bb.h;
         [lx.x0, lx.x1].forEach(function(px, side){

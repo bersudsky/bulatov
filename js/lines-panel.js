@@ -38,13 +38,10 @@ function buildLineRows(){
 /* чип показывает высоту прописных в px — с учётом вертикального растяжения,
    как и замер на холсте */
 function lineVs(L){ return Math.max(80, Math.min(120, L.vscale===undefined?100:L.vscale))/100; }
-function lineCapPx(L){
-  var capK = METRICS ? METRICS.cap/METRICS.upm : 0.7;
-  return Math.round(S.size*(L.scale/100)*capK*lineVs(L));
-}
+function lineCapExact(L){ return S.size*(L.scale/100)*capKOf(fontFor(L))*lineVs(L); }
+function lineCapPx(L){ return Math.round(lineCapExact(L)); }
 function capPxToScale(px, L){
-  var capK = METRICS ? METRICS.cap/METRICS.upm : 0.7;
-  return Math.max(1, px/(S.size*capK*lineVs(L))*100);
+  return Math.max(1, px/(S.size*capKOf(fontFor(L))*lineVs(L))*100);
 }
 /* обновить значения чипов без перестройки — фокус и курсор не теряются */
 function refreshCapChips(){
@@ -146,7 +143,8 @@ lineHost.addEventListener('click', function(ev){
 document.getElementById('lineAdd').addEventListener('click', function(){
   syncLines();
   var last = S.lines[S.lines.length-1];
-  S.lines.push({text:'', scale:last.scale, vscale:last.vscale, align:last.align, gap:last.gap||100});
+  S.lines.push({text:'', scale:last.scale, vscale:last.vscale, align:last.align, gap:last.gap||100,
+                font:last.font||null, fontName:last.fontName||''});
   buildLineRows(); refit();
   var rows = lineHost.querySelectorAll('.ltext');
   if(rows.length) rows[rows.length-1].focus();

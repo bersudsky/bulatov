@@ -13,6 +13,7 @@ Open only the file for the mechanic you are changing.
 | `js/state.js` | Settings object `S`, defaults, canvas `view`. Loaded first. |
 | `js/colors.js` | Background and text colors, palette for canvas chrome (`chrome()`). |
 | `js/geometry.js` | Envelope math: Bezier edges, Coons patch, homography (Converging mode). |
+| `js/font-library.js` | Registry of parsed fonts (`FONTS`), metrics per font, `fontFor(line)`. |
 | `js/metrics.js` | Cap height, x-height, ascender, descender; Vertical trim frame. |
 | `js/layout.js` | Text fields and wrapped rows, Line height, Leading, kerning, glyph outlines. |
 | `js/curves.js` | Refits warped polylines into Bezier curves for display and export. |

@@ -2,8 +2,7 @@
 "use strict";
 
 /* ---------- метрики шрифта ---------- */
-var METRICS = null;
-function glyphBox(chars){
+function glyphBox(font, chars){
   for(var i=0;i<chars.length;i++){
     var idx = font.charToGlyphIndex(chars[i]);
     if(!idx) continue;
@@ -14,13 +13,12 @@ function glyphBox(chars){
   }
   return null;
 }
-function computeMetrics(){
-  if(!font){ METRICS=null; return; }
+function computeMetrics(font){
   var os2 = (font.tables && font.tables.os2) || {};
-  var flatCap = glyphBox(['Н','H','Е','E','П','I','B','Т']);
-  var flatX   = glyphBox(['н','x','и','z','п','v']);
-  var tallAsc = glyphBox(['б','l','h','k','b','d','f']);
-  var deep    = glyphBox(['у','р','p','y','g','q','ц','щ','j']);
+  var flatCap = glyphBox(font, ['Н','H','Е','E','П','I','B','Т']);
+  var flatX   = glyphBox(font, ['н','x','и','z','п','v']);
+  var tallAsc = glyphBox(font, ['б','l','h','k','b','d','f']);
+  var deep    = glyphBox(font, ['у','р','p','y','g','q','ц','щ','j']);
   /* измерение по плоским глифам надёжнее OS/2 — её часто заполняют небрежно */
   var cap = (flatCap ? flatCap.y2 : 0) || (os2.sCapHeight>0 ? os2.sCapHeight : 0) || font.ascender*0.7;
   var xh  = (flatX ? flatX.y2 : 0)  || (os2.sxHeight>0 ? os2.sxHeight : 0)  || cap*0.72;
@@ -34,12 +32,12 @@ function computeMetrics(){
      «глубина» тогда равна овершуту, а не выносному элементу. Настоящий выносной
      уходит на 150–250‰ em, овершут — на 10–30‰, поэтому отсекаем по 60‰. */
   var desc = descRaw < -0.06*font.unitsPerEm ? descRaw : 0;
-  METRICS = {cap:cap, xh:xh, asc:asc, desc:desc, upm:font.unitsPerEm};
+  return {cap:cap, xh:xh, asc:asc, desc:desc, upm:font.unitsPerEm};
 }
 /* Вертикальные границы — от линии прописных до базовой, а не по крайним точкам. */
 function metricExtents(){
-  if(!METRICS || !font) return null;
-  var LL = lineLayout();
+  if(!font) return null;
+  var LL = lineLayout().filter(function(ln){ return ln.fe; });
   var minY=1e9, maxY=-1e9, used=false;
 
   if(S.capBox){
@@ -49,12 +47,12 @@ function metricExtents(){
       var hasGlyph = false;
       Array.from(ln.text).forEach(function(ch){
         if(!ch.trim()) return;
-        if(font.charToGlyphIndex(ch)) hasGlyph = true;
+        if(ln.fe.font.charToGlyphIndex(ch)) hasGlyph = true;
       });
       if(!hasGlyph) return;
       used = true;
-      var k = ln.size/METRICS.upm*ln.vs;
-      var ty = ln.y - METRICS.cap*k;
+      var m = ln.fe.metrics, k = ln.size/m.upm*ln.vs;
+      var ty = ln.y - m.cap*k;
       if(ty < minY) minY = ty;
       if(ln.y > maxY) maxY = ln.y;
     });
@@ -63,31 +61,32 @@ function metricExtents(){
 
   /* по всем опорным линиям: каждый глиф относится к своей линии, рамка
      захватывает выносные, но овершуты и подрезки остаются снаружи */
-  var topRefs=[];
-  function addRef(v){
-    for(var i=0;i<topRefs.length;i++) if(Math.abs(topRefs[i]-v)<=1) return;
-    topRefs.push(v);
+  function topRefsOf(m){
+    var refs=[];
+    [m.cap, m.xh, m.asc].forEach(function(v){
+      if(!refs.some(function(r){ return Math.abs(r-v)<=1; })) refs.push(v);
+    });
+    return refs;
   }
-  addRef(METRICS.cap); addRef(METRICS.xh); addRef(METRICS.asc);
-  function nearestRef(v){
-    var bv=topRefs[0], bd=Infinity;
-    for(var i=0;i<topRefs.length;i++){ var d=Math.abs(topRefs[i]-v); if(d<bd){ bd=d; bv=topRefs[i]; } }
+  function nearestRef(refs, v){
+    var bv=refs[0], bd=Infinity;
+    for(var i=0;i<refs.length;i++){ var d=Math.abs(refs[i]-v); if(d<bd){ bd=d; bv=refs[i]; } }
     return bv;
   }
-  var hasDesc = METRICS.desc < -1;
   LL.forEach(function(ln){
-    var k = ln.size/METRICS.upm*ln.vs, base = ln.y;
+    var m = ln.fe.metrics, k = ln.size/m.upm*ln.vs, base = ln.y;
+    var topRefs = topRefsOf(m), hasDesc = m.desc < -1;
     Array.from(ln.text).forEach(function(ch){
       if(!ch.trim()) return;
-      var idx = font.charToGlyphIndex(ch); if(!idx) return;
-      var bb; try{ bb = font.glyphs.get(idx).getBoundingBox(); }catch(e){ return; }
+      var idx = ln.fe.font.charToGlyphIndex(ch); if(!idx) return;
+      var bb; try{ bb = ln.fe.font.glyphs.get(idx).getBoundingBox(); }catch(e){ return; }
       if(!bb || !isFinite(bb.y1) || !isFinite(bb.y2) || (bb.y2-bb.y1)<=0) return;
       used = true;
       /* на линию выносных глиф уходит только если опустился заметно ниже
          половины пути до неё — иначе это овершут круглой, место ему на базовой */
-      var deepGlyph = hasDesc && bb.y1 < 0.45*METRICS.desc;
-      var ty = base - nearestRef(bb.y2)*k;
-      var by = base - (deepGlyph ? METRICS.desc : 0)*k;
+      var deepGlyph = hasDesc && bb.y1 < 0.45*m.desc;
+      var ty = base - nearestRef(topRefs, bb.y2)*k;
+      var by = base - (deepGlyph ? m.desc : 0)*k;
       if(ty < minY) minY = ty;
       if(by > maxY) maxY = by;
     });

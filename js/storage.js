@@ -126,6 +126,9 @@ function migrateStateShape(st){
     if(!st.bg)  st.bg  = st.inv ? '#f2f1ec' : '#16161a';
     delete st.inv;
   }
+  if(st.lines) st.lines.forEach(function(L){
+    if(L.font===undefined) L.font = null;   /* null — общий шрифт */
+  });
   return st;
 }
 /* сохранённые настройки: цепочка 8 → 9 → 10 */
