@@ -21,6 +21,7 @@ Open only the file for the mechanic you are changing.
 | `js/overlay.js` | `#overlay` above the canvas: screen coordinates, layers, pointer tools by priority. |
 | `js/rulers.js` | Rulers, their zero point, `fitViewBox()`. |
 | `js/guides.js` | Guides pulled from the rulers, and snapping of envelope points to them. |
+| `js/leading.js` | On-canvas leading: junction zones, indicator, dragging. |
 | `js/viewport.js` | Zoom, pan, keyboard shortcuts, resize. |
 | `js/handles.js` | Point dragging, snapping to whole degrees, manual kerning, undo. |
 | `js/export.js` | SVG and PNG export. |

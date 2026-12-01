@@ -52,6 +52,13 @@ function refreshCapChips(){
     if(S.lines[i]) inp.value = lineCapPx(S.lines[i]);
   });
 }
+function refreshLeadingChips(){
+  lineHost.querySelectorAll('input[data-f="gap"]').forEach(function(inp){
+    if(inp === document.activeElement) return;
+    var i = rowIndex(inp);
+    if(S.lines[i]) inp.value = S.lines[i].gap;
+  });
+}
 function autoGrow(ta){
   if(!ta) return;
   ta.style.height = '0px';

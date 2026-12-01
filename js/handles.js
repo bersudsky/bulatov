@@ -75,7 +75,7 @@ function restoreSnapshot(snap){
   render();
 }
 function undo(){
-  if(UNDO.length) restoreSnapshot(UNDO.pop());
+  if(UNDO.length && !isInteracting()) restoreSnapshot(UNDO.pop());
 }
 
 /* ---------- перетаскивание точек ---------- */
