@@ -10,5 +10,4 @@ scrubAll();
 renderPresets();
 initFills();
 render();
-restore();
-loadPresets();
+bootFonts(restore(), loadPresets());

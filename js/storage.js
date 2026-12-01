@@ -47,7 +47,6 @@ var STORE = (function(){
 var K_FONT='typewarp:font', K_STATE='typewarp:state';
 /* у localStorage запас куда меньше, чем у хранилища артефакта */
 var MAX_B64 = (STORE_KIND==='local' ? 2.2*1024*1024 : 4.4*1024*1024);
-var lastFontBlob = null;
 var memInfo = document.getElementById('memInfo');
 var forgetBtn = document.getElementById('forget');
 
@@ -69,25 +68,6 @@ function bufFromB64(s){
 }
 function kb(n){ return n>=1048576 ? (n/1048576).toFixed(1)+' MB' : Math.round(n/1024)+' KB'; }
 
-function saveFont(buf, name){
-  if(!STORE || !S.remember) return;
-  var b64;
-  try{ b64 = b64FromBuf(buf); }catch(e){ return; }
-  if(b64.length > MAX_B64){
-    memSay('Too large to store ('+kb(buf.byteLength)+') — load it again after a refresh. '+
-           'Your states are still saved.');
-    return;
-  }
-  lastFontBlob = {name:name, size:buf.byteLength, b64:b64};
-  STORE.set(K_FONT, JSON.stringify(lastFontBlob), false)
-    .then(function(){ memSay('Font stored — '+kb(buf.byteLength)+'. Refreshing the page will not clear it.'); })
-    .catch(function(){
-      lastFontBlob = null;
-      memSay(STORE_KIND==='local'
-        ? 'Browser storage is full, so the font was not saved — your states are still stored.'
-        : 'Could not store the font.');
-    });
-}
 var saveTimer=null, storeReady=false;
 function scheduleSave(){
   if(!STORE || !storeReady) return;
@@ -100,8 +80,7 @@ function scheduleSave(){
 }
 function forgetAll(){
   if(!STORE) return;
-  lastFontBlob=null;
-  STORE['delete'](K_FONT,false).catch(function(){});
+  fontStore.clear();
   STORE['delete'](K_STATE,false).catch(function(){});
   memSay('Storage cleared. Saved states were kept.');
 }
@@ -111,7 +90,7 @@ document.getElementById('remember').addEventListener('change', function(){
   if(!S.remember){ forgetAll(); memSay('Not storing anything.'); }
   else {
     memSay('');
-    if(font && lastFontBlob) STORE && STORE.set(K_FONT, JSON.stringify(lastFontBlob), false).catch(function(){});
+    persistAllFonts();
     scheduleSave();
   }
 });
@@ -172,23 +151,18 @@ function restore(){
     document.getElementById('remember').checked = false;
     document.getElementById('remember').disabled = true;
     memSay('Persistent storage is unavailable here — the font lasts until you reload.', true);
-    return;
+    return Promise.resolve(false);
   }
-  STORE.get(K_STATE,false).then(function(r){
+  /* результат: удалось ли прочитать настройки (их отсутствие — тоже удача) */
+  return STORE.get(K_STATE,false).then(function(r){
     if(!r || !r.value) return;
     var saved = JSON.parse(r.value);
     migrateSettings(saved);
     Object.keys(saved).forEach(function(k){ if(k in S) S[k]=saved[k]; });
     PREV = null;
     syncUI(); render();
-  }).catch(function(){}).then(function(){
-    if(!S.remember){ memSay('Not storing anything.'); return; }
-    return STORE.get(K_FONT,false).then(function(r){
-      if(!r || !r.value) return;
-      var f = JSON.parse(r.value);
-      lastFontBlob = f;
-      loadBuffer(bufFromB64(f.b64), f.name, true);
-      memSay('Font restored from storage — '+kb(f.size)+'.');
-    }).catch(function(){});
-  }).catch(function(){}).then(function(){ storeReady = true; });
+  }).then(function(){ return true; }, function(){ return false; }).then(function(ok){
+    storeReady = true;
+    return ok;
+  });
 }

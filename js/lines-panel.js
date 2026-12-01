@@ -28,6 +28,7 @@ function buildLineRows(){
           '<button data-a="right" title="Align right"'+(al==='right'?' class="on"':'')+'><i class="ico-r"></i></button></span>'+
         (n>1 ? '<button class="ldel" data-act="del" title="Delete line">×</button>' : '')+
       '</div>';
+    wrap.insertAdjacentHTML('beforeend', fieldFontHTML(L));
     lineHost.appendChild(wrap);
   });
   scrubAll();

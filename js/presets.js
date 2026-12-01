@@ -185,8 +185,9 @@ function migratePresets(list){
   return list;
 }
 function loadPresets(){
-  if(!STORE){ renderPresets(); return; }
-  STORE.get(K_PRESETS,false).then(function(r){
+  if(!STORE){ renderPresets(); return Promise.resolve(false); }
+  return STORE.get(K_PRESETS,false).then(function(r){
     if(r && r.value){ var a=JSON.parse(r.value); if(Array.isArray(a)) PRESETS=migratePresets(a); }
-  }).catch(function(){}).then(function(){ renderPresets(); });
+    return true;
+  }).catch(function(){ return false; }).then(function(ok){ renderPresets(); return ok; });
 }

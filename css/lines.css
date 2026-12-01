@@ -35,3 +35,10 @@
   cursor:pointer;color:#c2d3e2;font-size:16px;line-height:1;transition:background .12s,color .12s;
 }
 .ldel:hover{background:rgba(234,65,25,.10);color:var(--accent)}
+/* шрифт поля */
+.lfont{margin-top:var(--s2)}
+.lfont select{width:100%;height:40px;border:0;border-radius:var(--r);background:var(--chip);color:var(--ink);
+  font-family:var(--ui);font-size:14px;padding:0 var(--s3);cursor:pointer;text-overflow:ellipsis}
+.lfont select:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.lfont.missing select{color:var(--accent);font-weight:600}
+.lfont-err{margin:var(--s2) 0 0;color:var(--accent)}

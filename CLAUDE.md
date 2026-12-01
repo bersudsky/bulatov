@@ -23,7 +23,9 @@ Open only the file for the mechanic you are changing.
 | `js/export.js` | SVG and PNG export. |
 | `js/controls.js` | Number scrubbing, sliders, toggles, Reset all, `syncUI()`. |
 | `js/lines-panel.js` | Text panel blocks: size chip, leading chip, alignment, reorder. |
-| `js/storage.js` | Persistence: artifact `window.storage` or `localStorage`. Keys `typewarp:*`. |
+| `js/storage.js` | Settings persistence and migrations: artifact `window.storage` or `localStorage`. Keys `typewarp:*`. |
+| `js/font-store.js` | Font bytes in IndexedDB (old storage as fallback), legacy migration, cleanup, startup. |
+| `js/field-fonts.js` | Font picker of a text field: list, file dialog, file drop. |
 | `js/presets.js` | Saved states and sets of four mirrored variations. |
 | `js/font.js` | Font loading and the font card. |
 | `js/main.js` | Startup. Loaded last. |

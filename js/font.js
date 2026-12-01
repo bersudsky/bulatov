@@ -2,7 +2,7 @@
 "use strict";
 
 /* ---------- загрузка шрифта ---------- */
-function loadBuffer(buf, name, fromStore){
+function loadBuffer(buf, name){
   var entry;
   try{
     entry = registerFont(buf, name);
@@ -11,10 +11,10 @@ function loadBuffer(buf, name, fromStore){
     return;
   }
   setDefaultFont(entry.id);
-  refreshCapChips();
   showFontCard(entry.name);
+  buildLineRows();       /* списки шрифтов и чипы высоты зависят от общего шрифта */
   refit();
-  if(!fromStore) saveFont(buf, name);
+  storeFont(entry, buf, true);
 }
 /* карточка шрифта: имя плюс образец, набранный самим шрифтом */
 function hasAll(t){
