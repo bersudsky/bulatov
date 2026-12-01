@@ -182,10 +182,11 @@ resetBtn.addEventListener('click',function(){
   }
   clearTimeout(armed); armed=null;
   resetBtn.classList.remove('armed'); resetBtn.textContent='Reset all settings';
-  var keepLines=JSON.parse(JSON.stringify(S.lines)), keepMain=S.main, keepMem=S.remember;
+  var keepLines=JSON.parse(JSON.stringify(S.lines)), keepMain=S.main, keepMem=S.remember, keepGuides=S.rulerGuides;
   S = JSON.parse(JSON.stringify(DEF));
   S.lines = keepLines; S.main = keepMain;
   S.remember = keepMem;
+  S.rulerGuides = keepGuides;
   drag={key:null,start:null,axis:null};
   syncUI(); refit();
 });

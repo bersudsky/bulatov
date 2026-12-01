@@ -43,6 +43,8 @@ document.addEventListener('keydown', function(ev){
   if(ev.key==='Escape' && overlayCancel()){ ev.preventDefault(); return; }
   var t=ev.target.tagName;
   if(t==='INPUT'||t==='TEXTAREA'||t==='SELECT') return;   /* в полях — обычная отмена ввода */
+  if(ev.key==='Escape' && deselectGuide()){ ev.preventDefault(); return; }
+  if((ev.key==='Delete'||ev.key==='Backspace') && deleteSelectedGuide()){ ev.preventDefault(); return; }
   if((ev.metaKey||ev.ctrlKey) && (ev.key==='z'||ev.key==='Z'||ev.key==='я'||ev.key==='Я')){
     ev.preventDefault(); undo(); return;
   }

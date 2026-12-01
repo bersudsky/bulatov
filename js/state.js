@@ -18,7 +18,7 @@ var S = {
   main:0,
   vscaleAll:100,
   h:defaultHandles(), mode:'persp', box:'metrics', capBox:true, snap:true, vlock:false, kernMode:false, expFrame:true,
-  mesh:true, guides:false, rulers:true, bg:'#16161a', ink:'#f4f3ef', remember:true
+  mesh:true, guides:false, rulers:true, rulerGuides:[], bg:'#16161a', ink:'#f4f3ef', remember:true
 };
 var QUALITY = 8;   /* плотность выборки контура */
 var DEF = JSON.parse(JSON.stringify(S));

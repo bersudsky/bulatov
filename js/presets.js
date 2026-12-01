@@ -9,7 +9,7 @@ var presetName=document.getElementById('presetName');
 function presetSnapshot(){
   var o=JSON.parse(JSON.stringify(S));
   delete o.remember; delete o.vscaleAll;
-  delete o.rulers;                     /* настройка холста, а не композиции */
+  delete o.rulers; delete o.rulerGuides;   /* общие для холста, а не часть композиции */
   return o;
 }
 /* зеркальные варианты огибающей: точки меняются местами так,

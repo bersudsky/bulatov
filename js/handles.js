@@ -47,17 +47,35 @@ function cornerAngles(key){
 
 /* ---------- отмена ---------- */
 var UNDO=[];
-/* в снимке — огибающая и ручной кернинг */
-function pushUndo(){
-  UNDO.push(JSON.stringify({h:S.h, kern:S.lines.map(function(L){ return L.kern || {}; })}));
+/* в снимке — огибающая вместе с рамкой, в долях которой она записана, кернинг,
+   интервалы и направляющие */
+function undoSnapshot(){
+  return JSON.stringify({h:S.h, prev:PREV,
+    kern:S.lines.map(function(L){ return L.kern || {}; }),
+    spacing:S.lines.map(function(L){ return {gap:L.gap, space:L.space}; }),
+    guides:S.rulerGuides});
+}
+function pushUndo(snap){
+  UNDO.push(snap || undoSnapshot());
   if(UNDO.length>60) UNDO.shift();
 }
-function undo(){
-  if(!UNDO.length) return;
-  var u = JSON.parse(UNDO.pop());
+function restoreSnapshot(snap){
+  var u = JSON.parse(snap), respaced = false;
   S.h = u.h;
-  if(u.kern && u.kern.length === S.lines.length) S.lines.forEach(function(L,i){ L.kern = u.kern[i]; });
+  /* без этого recompute() пересчитал бы уже возвращённые точки с рамки «после» на рамку «до» */
+  PREV = u.prev;
+  S.rulerGuides = u.guides;
+  if(u.kern.length === S.lines.length) S.lines.forEach(function(L,i){
+    L.kern = u.kern[i];
+    if(L.gap !== u.spacing[i].gap || L.space !== u.spacing[i].space) respaced = true;
+    L.gap = u.spacing[i].gap;
+    if(u.spacing[i].space !== undefined) L.space = u.spacing[i].space;
+  });
+  if(respaced) buildLineRows();          /* чипы Leading должны показать возвращённое */
   render();
+}
+function undo(){
+  if(UNDO.length) restoreSnapshot(UNDO.pop());
 }
 
 /* ---------- перетаскивание точек ---------- */
@@ -76,6 +94,7 @@ var pan = {on:false, x:0, y:0, vx:0, vy:0};
 svg.addEventListener('pointerdown', function(ev){
   var key = ev.target.getAttribute && ev.target.getAttribute('data-key');
   /* порядок: линейки, точки искажения, остальные инструменты слоя, кернинг, сдвиг холста */
+  deselectGuide();                      /* нажатие на направляющую выделит её снова */
   if(overlayPointerDown(ev, key ? 100 : 0)) return;
   if(S.kernMode && !key){
     var hit = glyphAt(toSvg(ev));
@@ -153,6 +172,13 @@ svg.addEventListener('pointermove', function(ev){
     drag.axis = null;
   }
   if(S.snap && drag.key.charAt(0)==='c'){ var q=snapCorner(drag.key, nu, nv); nu=q[0]; nv=q[1]; }
+  if(S.snap && S.rulers){
+    /* направляющая главнее целых градусов; меряем от курсора, заблокированная ось не липнет */
+    var gs = snapPointToGuides(p, S.rulerGuides, rulerZero(), 6*unitsPerPx(),
+                               {x: axis!=='VERTICAL', y: axis!=='HORIZONTAL'});
+    if(gs.sx) nu = (gs.x-bb.x)/bb.w;
+    if(gs.sy) nv = (gs.y-bb.y)/bb.h;
+  }
   document.getElementById('hudDrag').innerHTML =
     'POINT <b>'+drag.key.toUpperCase()+'</b>' + (axis ? '&nbsp;&nbsp; AXIS <b>'+axis+'</b>' : '') +
     (drag.key.charAt(0)==='c' && geo.bb ?

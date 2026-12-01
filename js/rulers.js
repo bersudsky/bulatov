@@ -66,5 +66,6 @@ overlayTool(100, function(p){
   if(!S.rulers || (p.x >= RULER && p.y >= RULER)) return null;
   var corner = p.x < RULER && p.y < RULER;
   var axis = p.y < RULER ? 'y' : 'x';          /* из верхней тянется горизонтальная */
-  return {key:'ruler-'+(corner?'c':axis), cursor:'default', start:function(){ return null; }};
+  return {key:'ruler-'+(corner?'c':axis), cursor: corner ? 'default' : (axis==='y' ? 'ns-resize' : 'ew-resize'),
+          start:function(ev){ return corner ? null : startGuide(axis, ev); }};
 });
