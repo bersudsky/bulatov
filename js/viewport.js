@@ -49,6 +49,9 @@ document.addEventListener('keydown', function(ev){
     ev.preventDefault(); undo(); return;
   }
   if(ev.metaKey||ev.ctrlKey) return;
+  if(ev.shiftKey && ev.code==='KeyG'){
+    ev.preventDefault(); toggleBothLayers(); return;
+  }
   if(ev.shiftKey && ev.code==='KeyR'){         /* code, а не key: в русской раскладке тоже */
     ev.preventDefault();
     S.rulers = !S.rulers;

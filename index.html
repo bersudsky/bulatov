@@ -32,6 +32,7 @@
 <script defer src="js/handles.js?v=11"></script>
 <script defer src="js/export.js?v=11"></script>
 <script defer src="js/controls.js?v=11"></script>
+<script defer src="js/view-toggles.js?v=11"></script>
 <script defer src="js/lines-panel.js?v=11"></script>
 <script defer src="js/field-fonts.js?v=11"></script>
 <script defer src="js/storage.js?v=11"></script>
@@ -115,8 +116,6 @@
 
     <div class="group">
       <h2>View</h2>
-      <label class="toggle"><input type="checkbox" id="mesh" checked>Grid & points</label>
-      <label class="toggle"><input type="checkbox" id="guides">Font lines</label>
       <label class="toggle" title="Shift+R"><input type="checkbox" id="rulers" checked>Rulers</label>
       <div class="colorrow">
         <span>Background</span>
@@ -164,6 +163,9 @@
       <p>The tool parses the file into glyph outlines and bends them along the envelope. Formats: ttf, otf or woff — woff2 is not supported.</p>
     </div>
     <div class="nav">
+      <button class="navbtn" id="btnMesh" title="Grid & points. Shift+G hides or shows both layers">Grid</button>
+      <button class="navbtn" id="btnGuides" title="Font lines. Shift+G hides or shows both layers">Lines</button>
+      <span class="navgap"></span>
       <button class="navbtn" id="zoomOut" title="Zoom out">–</button>
       <button class="navbtn wide" id="zoomVal" title="Reset to 100%">100%</button>
       <button class="navbtn" id="zoomIn" title="Zoom in">+</button>

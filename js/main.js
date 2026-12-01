@@ -6,6 +6,7 @@ if(typeof opentype==='undefined'){
 }
 buildLineRows();
 syncColorsUI();
+syncViewButtons();
 scrubAll();
 renderPresets();
 initFills();

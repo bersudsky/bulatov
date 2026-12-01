@@ -27,6 +27,9 @@
 .navbtn:hover{background:rgba(255,255,255,.2);color:#fff}
 .navbtn:active{background:rgba(255,255,255,.28)}
 .navbtn.wide{min-width:64px}
+.navgap{width:var(--s2)}
+.navbtn.on,.navbtn.on:hover{background:var(--accent);color:#fff}
+.stage.light .navbtn.on,.stage.light .navbtn.on:hover{background:var(--accent);color:#fff}
 .stage.light .navbtn{background:rgba(0,0,0,.06);color:#4a4b50}
 .stage.light .navbtn:hover{background:rgba(0,0,0,.12)}
 
