@@ -47,7 +47,7 @@ function recompute(){
     d += 'Z';
   });
   geo = {subs:subs, bb:bb, warped:warped, d:d, pts:pts};
-  if(!(drag&&drag.key) && !(typeof pan!=='undefined' && pan.on)){ var cd = curvePathData(QUALITY*2); if(cd) geo.d = cd; }
+  if(!(drag&&drag.key) && !(typeof pan!=='undefined' && pan.on) && !isInteracting()){ var cd = curvePathData(QUALITY*2); if(cd) geo.d = cd; }
   document.getElementById('hudPts').textContent = pts;
   document.getElementById('hudSub').textContent = warped.length;
 }
@@ -64,8 +64,10 @@ function render(recalc){
   stage.style.background = S.bg;
   stage.classList.toggle('light', pal.light);
   stage.classList.toggle('kern', S.kernMode);
+  stage.classList.toggle('rulers', S.rulers);
   updateZoomLabel();
   scheduleSave();
+  drawOverlay();
   if(!geo.bb) return;
 
   svg.setAttribute('viewBox', view.x+' '+view.y+' '+view.w+' '+view.h);
@@ -288,9 +290,6 @@ function fitView(){
     if(p[0]<minX)minX=p[0]; if(p[0]>maxX)maxX=p[0];
     if(p[1]<minY)minY=p[1]; if(p[1]>maxY)maxY=p[1];
   });
-  var w=Math.max(maxX-minX,1), h=Math.max(maxY-minY,1), pad=Math.max(w,h)*0.09+20;
-  var cw=svg.clientWidth||1000, ch=svg.clientHeight||600, ar=cw/ch;
-  var vw=w+pad*2, vh=h+pad*2;
-  if(vw/vh < ar) vw = vh*ar; else vh = vw/ar;
-  view = {x:(minX+maxX)/2 - vw/2, y:(minY+maxY)/2 - vh/2, w:vw, h:vh};
+  view = fitViewBox({minX:minX, minY:minY, maxX:maxX, maxY:maxY},
+                    svg.clientWidth||1000, svg.clientHeight||600, rulerInset());
 }

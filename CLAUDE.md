@@ -18,6 +18,8 @@ Open only the file for the mechanic you are changing.
 | `js/layout.js` | Text fields and wrapped rows, Line height, Leading, kerning, glyph outlines. |
 | `js/curves.js` | Refits warped polylines into Bezier curves for display and export. |
 | `js/render.js` | `recompute()`, `render()`, `refit()`, `fitView()`. Grid, font lines, measurements, handles. |
+| `js/overlay.js` | `#overlay` above the canvas: screen coordinates, layers, pointer tools by priority. |
+| `js/rulers.js` | Rulers, their zero point, `fitViewBox()`. |
 | `js/viewport.js` | Zoom, pan, keyboard shortcuts, resize. |
 | `js/handles.js` | Point dragging, snapping to whole degrees, manual kerning, undo. |
 | `js/export.js` | SVG and PNG export. |
@@ -29,7 +31,7 @@ Open only the file for the mechanic you are changing.
 | `js/presets.js` | Saved states and sets of four mirrored variations. |
 | `js/font.js` | Font loading and the font card. |
 | `js/main.js` | Startup. Loaded last. |
-| `css/*.css` | Split by area, loaded in cascade order: base, panel, lines, controls, states, stage. |
+| `css/*.css` | Split by area, loaded in cascade order: base, panel, lines, controls, states, stage, overlay. |
 
 Checks for pure logic: `node --test tests/` (no dependencies). Not needed to run the site.
 

@@ -145,7 +145,7 @@ document.getElementById('kernReset').addEventListener('click',function(){
   S.lines.forEach(function(L){ L.kern = {}; });
   kernSel = null; render();
 });
-['kern','kernMode','snap','vlock','expFrame','mesh','guides'].forEach(function(id){
+['kern','kernMode','snap','vlock','expFrame','mesh','guides','rulers'].forEach(function(id){
   document.getElementById(id).addEventListener('change',function(){
     S[id]=this.checked;
     if(id==='kernMode' && !this.checked) kernSel=null;
@@ -163,7 +163,7 @@ function syncUI(){
   document.getElementById('vsAll').value=S.vscaleAll;
   document.getElementById('vsAllN').value=S.vscaleAll;
   document.querySelectorAll('.row input[type=range]').forEach(fillFor);
-  ['kern','kernMode','snap','vlock','expFrame','mesh','guides','remember'].forEach(function(id){ document.getElementById(id).checked=S[id]; });
+  ['kern','kernMode','snap','vlock','expFrame','mesh','guides','rulers','remember'].forEach(function(id){ document.getElementById(id).checked=S[id]; });
   buildLineRows();
   [].forEach.call(document.getElementById('mode').children,function(c){
     c.classList.toggle('on', c.dataset.m===S.mode);

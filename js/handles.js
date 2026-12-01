@@ -75,6 +75,8 @@ function toSvg(ev){
 var pan = {on:false, x:0, y:0, vx:0, vy:0};
 svg.addEventListener('pointerdown', function(ev){
   var key = ev.target.getAttribute && ev.target.getAttribute('data-key');
+  /* порядок: линейки, точки искажения, остальные инструменты слоя, кернинг, сдвиг холста */
+  if(overlayPointerDown(ev, key ? 100 : 0)) return;
   if(S.kernMode && !key){
     var hit = glyphAt(toSvg(ev));
     if(hit){
@@ -118,6 +120,7 @@ function glyphAt(p){
   return null;
 }
 svg.addEventListener('pointermove', function(ev){
+  if(overlayPointerMove(ev, !!(drag.key || pan.on || kernDrag))) return;
   if(kernDrag && kernSel){
     var ln = S.lines[kernSel.li];
     if(!ln.kern) ln.kern = {};
@@ -162,6 +165,7 @@ svg.addEventListener('pointermove', function(ev){
   render();
 });
 function endDrag(ev){
+  if(ev.type==='pointercancel') overlayCancel(); else if(overlayPointerUp(ev)) return;
   if(kernDrag){ kernDrag=null; }
   if(pan.on){ pan.on=false; document.querySelector('.stage').classList.remove('panning'); }
   if(!drag.key) return;

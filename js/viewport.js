@@ -18,10 +18,10 @@ function zoomAt(cx, cy, f){
   view.y = cy - (cy-view.y)*(nh/view.h);
   view.w = nw; view.h = nh;
 }
-function zoomCenter(f){ zoomAt(view.x+view.w/2, view.y+view.h/2, f); render(false); }
+function zoomCenter(f){ var c=viewCenter(); zoomAt(c.x, c.y, f); render(false); }
 function zoomTo(scale){
-  var f = scale/(1/unitsPerPx());
-  zoomAt(view.x+view.w/2, view.y+view.h/2, f); render(false);
+  var f = scale/(1/unitsPerPx()), c = viewCenter();
+  zoomAt(c.x, c.y, f); render(false);
 }
 svg.addEventListener('wheel', function(ev){
   ev.preventDefault();
@@ -40,12 +40,20 @@ document.getElementById('zoomIn').addEventListener('click',function(){ zoomCente
 document.getElementById('zoomOut').addEventListener('click',function(){ zoomCenter(1/1.25); });
 document.getElementById('zoomVal').addEventListener('click',function(){ zoomTo(1); });
 document.addEventListener('keydown', function(ev){
+  if(ev.key==='Escape' && overlayCancel()){ ev.preventDefault(); return; }
   var t=ev.target.tagName;
-  if(t==='INPUT'||t==='TEXTAREA') return;   /* в полях — обычная отмена ввода */
+  if(t==='INPUT'||t==='TEXTAREA'||t==='SELECT') return;   /* в полях — обычная отмена ввода */
   if((ev.metaKey||ev.ctrlKey) && (ev.key==='z'||ev.key==='Z'||ev.key==='я'||ev.key==='Я')){
     ev.preventDefault(); undo(); return;
   }
   if(ev.metaKey||ev.ctrlKey) return;
+  if(ev.shiftKey && ev.code==='KeyR'){         /* code, а не key: в русской раскладке тоже */
+    ev.preventDefault();
+    S.rulers = !S.rulers;
+    document.getElementById('rulers').checked = S.rulers;
+    render(false);
+    return;
+  }
   if(ev.key==='='||ev.key==='+') { zoomCenter(1.25); }
   else if(ev.key==='-'||ev.key==='_') { zoomCenter(1/1.25); }
   else if(ev.key==='0') { fitView(); render(false); }
