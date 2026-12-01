@@ -22,6 +22,8 @@ Open only the file for the mechanic you are changing.
 | `js/rulers.js` | Rulers, their zero point, `fitViewBox()`. |
 | `js/guides.js` | Guides pulled from the rulers, and snapping of envelope points to them. |
 | `js/leading.js` | On-canvas leading: junction zones, indicator, dragging. |
+| `js/resize.js` | Selecting a field on the canvas and scaling its type size by a corner marker. |
+| `js/view-toggles.js` | Canvas buttons for Grid & points and Font lines, Shift+G. |
 | `js/viewport.js` | Zoom, pan, keyboard shortcuts, resize. |
 | `js/handles.js` | Point dragging, snapping to whole degrees, manual kerning, undo. |
 | `js/export.js` | SVG and PNG export. |
@@ -47,7 +49,7 @@ Checks for pure logic: `node --test tests/` (no dependencies). Not needed to run
   size changes so edge angles stay put. Set `PREV = null` when replacing `S` wholesale (apply state, restore).
 - An undo snapshot holds envelope points together with `PREV` (the frame they are fractions of).
   Restore both, or `recompute()` rescales the restored points a second time. It carries a spacing
-  value only for the step that changed it (`undoSnapshot({li, prop})`).
+  value only for the step that changed it (`undoSnapshot({li, prop})`), found again by `L.uid`.
 - Font files are deleted at startup only if nothing refers to them. After any failed read of settings
   or states that cleanup stays off until Clear (`typewarp:keepFonts`).
 - Nothing above the canvas is drawn by `render()` itself: add a layer with `overlayLayer()` and take
@@ -63,3 +65,4 @@ Checks for pure logic: `node --test tests/` (no dependencies). Not needed to run
 - Interface text is English. Never use the middle dot «·» anywhere in the UI.
 - Spacing scale is `--s1..--s5` (4/8/12/16/24); vertical gaps are 8px.
 - Type scale: 11px/600 uppercase headings, 12px hints, 14px everything else, weights 400 and 600 only.
+  One exception: ruler numbers are 9px/400.

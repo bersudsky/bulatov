@@ -54,9 +54,14 @@ var UNDO=[];
 function undoSnapshot(spaced){
   return JSON.stringify({h:S.h, prev:PREV,
     kern:S.lines.map(function(L){ return L.kern || {}; }),
-    spacing: spaced ? {li:spaced.li, prop:spaced.prop, value:S.lines[spaced.li][spaced.prop],
-                       count:S.lines.length} : null,
+    spacing: spaced ? {uid:fieldUid(S.lines[spaced.li]), prop:spaced.prop,
+                       value:S.lines[spaced.li][spaced.prop]} : null,
     guides:S.rulerGuides});
+}
+/* метка поля: номер после перестановки указывал бы уже на другое */
+function fieldUid(L){
+  if(!L.uid) L.uid = Math.random().toString(36).slice(2,10);
+  return L.uid;
 }
 function pushUndo(snap){
   UNDO.push(snap || undoSnapshot());
@@ -70,9 +75,10 @@ function restoreSnapshot(snap){
   S.rulerGuides = u.guides;
   if(u.kern.length === S.lines.length) S.lines.forEach(function(L,i){ L.kern = u.kern[i]; });
   var sp = u.spacing;
-  if(sp && sp.count === S.lines.length && sp.value !== undefined){
-    respaced = S.lines[sp.li][sp.prop] !== sp.value;
-    S.lines[sp.li][sp.prop] = sp.value;
+  var target = sp && S.lines.filter(function(L){ return L.uid === sp.uid; })[0];
+  if(target && sp.value !== undefined){
+    respaced = target[sp.prop] !== sp.value;
+    target[sp.prop] = sp.value;
   }
   if(respaced) buildLineRows();          /* чипы Leading должны показать возвращённое */
   render();
@@ -196,7 +202,11 @@ svg.addEventListener('pointermove', function(ev){
 function endDrag(ev){
   if(ev.type==='pointercancel') overlayCancel(); else if(overlayPointerUp(ev)) return;
   if(kernDrag){ kernDrag=null; }
-  if(pan.on){ pan.on=false; document.querySelector('.stage').classList.remove('panning'); }
+  if(pan.on){
+    pan.on=false; document.querySelector('.stage').classList.remove('panning');
+    /* не сдвинули — значит щёлкнули: выбрать поле под курсором */
+    if(ev.type==='pointerup' && Math.hypot(ev.clientX-pan.x, ev.clientY-pan.y) < 3) selectFieldAt(overlayPoint(ev));
+  }
   if(!drag.key) return;
   drag.key=null; drag.start=null; drag.axis=null; document.getElementById('hudDrag').textContent='';
   render();
