@@ -39,8 +39,12 @@ Open only the file for the mechanic you are changing.
 | `js/presets.js` | Saved states and sets of four mirrored variations. |
 | `js/font.js` | Adding font files (several at once) to the library, and the font card. |
 | `js/fonts-panel.js` | Font group: default font pickers and the library list with removal. |
+| `js/google-catalog.js` | Google Fonts catalog (`data/google-fonts.json`), filtering, file URLs, downloading a family. |
+| `js/google-dialog.js` | Google Fonts dialog: search, filters, list, Add. |
 | `js/main.js` | Startup. Loaded last. |
 | `css/*.css` | Split by area, loaded in cascade order: base, panel, lines, fonts, controls, states, stage, overlay. |
+
+`tools/build-google-catalog.py` regenerates `data/google-fonts.json` (run when the list should be refreshed).
 
 Checks for pure logic: `node --test tests/` (no dependencies). Not needed to run the site.
 

@@ -19,3 +19,20 @@
 /* оси вариативного шрифта: плашки по две в ряд */
 .lax{display:grid;grid-template-columns:1fr 1fr;gap:var(--s2);margin-top:var(--s2);flex:0 0 100%}
 .lax .lchip{height:40px}
+/* Google Fonts dialog */
+.gfdlg{width:min(560px,92vw);height:min(80vh,680px);flex-direction:column}
+.gfdlg[open]{display:flex}
+.gfbar{padding:var(--s3) var(--s4) 0;display:grid;gap:var(--s2)}
+.gfsearch{height:40px;border:0;border-radius:var(--r);background:var(--chip);padding:0 var(--s3);
+  font-family:var(--ui);font-size:14px;color:var(--ink);width:100%}
+.gfsearch:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.gfrow2{display:flex;gap:var(--s2)}
+.gfrow2 .toggle{flex:0 0 auto;width:140px;margin:0}
+.gfbar .hint{margin:0}
+.gflist{flex:1;overflow-y:auto;padding:var(--s2) var(--s4)}
+.gffoot{margin:0;padding:var(--s3) var(--s4);border-top:1px solid var(--line)}
+.gfrow{flex-wrap:wrap}
+.gfrow .gferr{flex:0 0 100%;margin:0;padding-bottom:var(--s2)}
+.gfadd{height:28px;padding:0 var(--s3);color:var(--accent);font-weight:600;min-width:0}
+.gfadd.armed{color:#fff}
+.gfdone{flex:0 0 auto;font-size:12px;color:var(--ink-soft)}
