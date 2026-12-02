@@ -69,6 +69,25 @@ function gfPress(font){
   return 'adding';
 }
 
+/* ---------- превью ---------- */
+/* Имя семейства набрано им самим. Образец — маленький файл только с нужными буквами из
+   сервиса Google: он отдаёт woff2, который браузер рисует сам. Берётся лишь для строк на экране */
+var GF_PREVIEWED = {};
+function gfPreviewText(f){ return f.n + (f.s.indexOf('cyrillic') >= 0 ? ' Привет' : ''); }
+function gfPreviewUrl(f){
+  return 'https://fonts.googleapis.com/css2?family='+encodeURIComponent(f.n).replace(/%20/g, '+')+
+    '&text='+encodeURIComponent(gfPreviewText(f))+'&display=swap';
+}
+function gfPreview(f){
+  if(GF_PREVIEWED[f.n]) return false;
+  GF_PREVIEWED[f.n] = 1;
+  var link = document.createElement('link');
+  link.rel = 'stylesheet';
+  link.href = gfPreviewUrl(f);
+  document.head.appendChild(link);
+  return true;
+}
+
 /* ---------- строки списка ---------- */
 function gfEsc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;'); }
 function gfRowsHTML(list, ctx){
@@ -84,7 +103,10 @@ function gfRowsHTML(list, ctx){
       action = '<button type="button" class="lrm gfadd" data-name="'+gfEsc(f.n)+'" disabled>Adding</button>';
     else action = '<button type="button" class="lrm gfadd'+(armed ? ' armed' : '')+'" data-name="'+gfEsc(f.n)+'">'+
       (armed ? 'Add '+kb(f.z)+'?' : (st ? 'Retry' : 'Add'))+'</button>';
-    return '<div class="lrow gfrow"><span class="lname">'+gfEsc(f.n)+'</span><span class="lnote hint">'+meta+'</span>'+action+
+    var face = 'style="font-family:&quot;'+gfEsc(f.n)+'&quot;,var(--ui)"';
+    return '<div class="lrow gfrow" data-fname="'+gfEsc(f.n)+'"><span class="lname"><span class="gfn" '+face+'>'+gfEsc(f.n)+'</span>'+
+      (f.s.indexOf('cyrillic') >= 0 ? ' <span class="gfs" '+face+'>Привет</span>' : '')+
+      '</span><span class="lnote hint">'+meta+'</span>'+action+
       (st && st.status === 'error' ? '<div class="hint lfont-err gferr">'+gfEsc(st.text)+'</div>' : '')+'</div>';
   }).join('');
 }

@@ -27,7 +27,12 @@ Date: 2026-12-02. Approved in chat ("Yes, start step 3"). Plan for step 3.
 5. **Disclosure.** The dialog says fonts come from the open google/fonts repository through jsDelivr, which can
    see the request, and that Google's fonts are under open licenses (OFL, Apache, UFL).
 
-Not in this step: previews of unadded fonts, picking single styles of a static family, updating added fonts.
+6. **Previews (added after step 3 shipped).** Each row draws the family name in its own typeface, plus
+   "Привет" for families with Cyrillic. The face is a tiny sample file (`css2?family=…&text=…`) from
+   Google's font service, requested once per family and only when its row scrolls into view. Google can
+   see which fonts are browsed; the dialog says so. Offline, rows keep the interface font.
+
+Not in this step: picking single styles of a static family, updating added fonts.
 
 ## Modules
 `js/google-catalog.js` (loading, filtering, URLs, downloading), `js/google-dialog.js` (dialog), `data/`,

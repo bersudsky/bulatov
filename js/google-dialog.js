@@ -18,6 +18,24 @@ function gfRenderList(){
       (all.length > gfShown ? '<button type="button" class="btn ghost full" id="gfMore">Show more ('+(all.length-gfShown)+')</button>' : '') :
     '<div class="hint">No families match.</div>';
   gfCount.textContent = plural(all.length, 'family', 'families');
+  gfWatchRows();
+}
+/* образец просим, когда строка попала на экран */
+var gfObserver = null;
+function gfWatchRows(){
+  if(gfObserver) gfObserver.disconnect();
+  var rows = [].slice.call(gfListEl.querySelectorAll('.gfrow'));
+  function show(row){
+    var font = GF.fonts.filter(function(f){ return f.n === row.dataset.fname; })[0];
+    if(font) gfPreview(font);
+  }
+  if(typeof IntersectionObserver === 'undefined'){ rows.slice(0, 20).forEach(show); return; }
+  gfObserver = new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+      if(e.isIntersecting){ show(e.target); gfObserver.unobserve(e.target); }
+    });
+  }, {root:gfListEl, rootMargin:'120px'});
+  rows.forEach(function(r){ gfObserver.observe(r); });
 }
 function gfOpen(){
   gfDlg.showModal();
