@@ -21,11 +21,17 @@ function libraryRowsHTML(families, usedIds, defaultKey, armedKey){
         (armed ? 'Remove?' : '×')+'</button></div>';
   }).join('');
 }
+function defaultPickHTML(){
+  var fe = FONTS[DEFAULT_FONT_ID];
+  if(!fe) return '';
+  return '<select class="fsel" data-pick="family" aria-label="Font family">'+familyOptionsHTML(familyKey(fe.family))+'</select>'+
+    styleSelectHTML(fe.id, DEFAULT_AXES, 'class="fsel" data-pick="style"')+
+    axisChipsHTML(fe, DEFAULT_AXES, 'data-pick="axis"');
+}
 function renderFontsPanel(){
   var fe = FONTS[DEFAULT_FONT_ID];
-  fontPickHost.innerHTML = fe ?
-    '<select class="fsel" data-pick="family" aria-label="Font family">'+familyOptionsHTML(familyKey(fe.family))+'</select>'+
-    (styleSelectHTML(fe.id, 'class="fsel" data-pick="style"')) : '';
+  fontPickHost.innerHTML = defaultPickHTML();
+  if(typeof scrubAll === 'function') scrubAll();
   libSummary.textContent = LIB.length ? 'Library ('+plural(groupFamilies(LIB).length, 'family', 'families')+')' : 'Library';
   libListHost.innerHTML = LIB.length ?
     libraryRowsHTML(groupFamilies(LIB), referencedFontIds(S.lines, PRESETS), fe ? familyKey(fe.family) : null, libArmed) :
@@ -41,19 +47,37 @@ function removeFamily(key){
     .then(function(){ return saveLibrary(); })
     .then(function(){ buildLineRows(); refit(); renderFontsPanel(); return true; });
 }
-function chooseDefault(id){
-  ensureFont(id).then(function(e){
+function chooseDefault(value){
+  if(value === '__custom') return;
+  var v = parseStyleValue(value);
+  ensureFont(v.id).then(function(e){
     if(!e){ renderFontsPanel(); return; }
-    useAsDefault(e);
+    useAsDefault(e, v.axes);
     buildLineRows(); refit(); renderFontsPanel();
   });
 }
 fontPickHost.addEventListener('change', function(ev){
   var sel = ev.target, fe = FONTS[DEFAULT_FONT_ID];
+  if(sel.dataset.pick === 'axis'){ defaultAxisChanged(); return; }
   if(sel.tagName !== 'SELECT') return;
   if(sel.dataset.pick === 'style'){ chooseDefault(sel.value); return; }
   var fam = groupFamilies(LIB).filter(function(f){ return f.key === sel.value; })[0];
   if(fam) chooseDefault(pickStyle(fam.styles, fe ? {weight:fe.weight, italic:fe.italic} : {weight:400, italic:false}));
+});
+/* ввод закончен: списки начертаний, карточка и блоки полей, наследующих общий шрифт, догоняют значение */
+function defaultAxisChanged(){
+  var fe = FONTS[DEFAULT_FONT_ID];
+  if(fe) showFontCard(fontLabel(fe));
+  buildLineRows();
+  renderFontsPanel();
+}
+/* ось общего шрифта: меняется и сохраняется сразу, вид не перестраивается, пока идёт ввод */
+fontPickHost.addEventListener('input', function(ev){
+  var inp = ev.target, fe = FONTS[DEFAULT_FONT_ID];
+  if(inp.dataset.pick !== 'axis' || !fe) return;
+  setDefaultAxes(withAxis(fe, DEFAULT_AXES, inp.dataset.tag, inp.value));
+  if(STORE && S.remember) fontStore.setDefaultAxes(DEFAULT_AXES);
+  refit();
 });
 /* удаление — вторым нажатием: первое только спрашивает */
 libListHost.addEventListener('click', function(ev){

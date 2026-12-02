@@ -23,10 +23,12 @@ function lineLayout(){
     var scaleRel = L.scale/100;
     var parts = String(L.text).split('\n'), off = 0, fe = fontFor(L);
     if(li === S.main) mainRow = out.length;
+    var coords = effectiveCoords(fe, (L.font && FONTS[L.font]) ? L.axes : DEFAULT_AXES);
     parts.forEach(function(t, k){
       out.push({text:t, size:S.size*scaleRel, track:(L.track===undefined ? S.track : L.track),
                 align:(L.align||S.align), y:0, vs:vs,
-                gap:(k===0 ? (L.space===undefined ? between : L.space) : L.gap), li:li, off:off, fe:fe, capK:capKOf(fe)});
+                gap:(k===0 ? (L.space===undefined ? between : L.space) : L.gap), li:li, off:off, fe:fe, capK:capKOf(fe),
+                axes:coords});
       off += Array.from(t).length + 1;   /* +1 — сам перенос */
     });
   });
@@ -46,6 +48,17 @@ function lineLayout(){
     out[j].y = out[j+1].y - lead2 + shrink2;
   }
   return out;
+}
+
+/* контуры одной буквы. Вся строка в opentype.js 2.x бывает не по силам шрифту с контекстными
+   заменами (тот бросает «not yet supported») — тогда берём контур прямо у глифа */
+function charCommands(fe, ch, x, y, size, coords){
+  var opts = coords ? {kerning:false, variation:coords} : {kerning:false};
+  try{
+    return fe.font.getPath(ch, x, y, size, opts).commands;
+  }catch(e){
+    return fe.font.charToGlyph(ch).getPath(x, y, size, opts, fe.font).commands;
+  }
 }
 
 /* ---------- контуры текста ---------- */
@@ -72,7 +85,8 @@ function buildPath(){
     var kern = (S.lines[ln.li] && S.lines[ln.li].kern) || {};
     var adv=[], w=0;
     for(var i=0;i<glyphs.length;i++){
-      var a = (glyphs[i].advanceWidth||0)*sc;
+      /* вариативный шрифт: ширина зависит от координат, и общая буква хранит последнюю */
+      var a = ((ln.axes ? f.variation.getTransform(glyphs[i], ln.axes).advanceWidth : glyphs[i].advanceWidth)||0)*sc;
       if(S.kern && i<glyphs.length-1){
         try{ a += f.getKerningValue(glyphs[i],glyphs[i+1])*sc; }catch(e){}
       }
@@ -93,7 +107,7 @@ function buildPath(){
     var x = offset(d.ln.align, maxW, d.w), x0 = x;
     d.chars.forEach(function(ch,j){
       if(ch !== ' '){
-        var cs = d.ln.fe.font.getPath(ch, x, d.ln.y, d.ln.size, {kerning:false}).commands;
+        var cs = charCommands(d.ln.fe, ch, x, d.ln.y, d.ln.size, d.ln.axes);
         if(d.ln.vs !== 1) cs = squashY(cs, d.ln.y, d.ln.vs);
         cmds = cmds.concat(cs);
       }

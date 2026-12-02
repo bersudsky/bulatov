@@ -1,5 +1,5 @@
 /* Font group: default font pickers and the library list. */
-.fpick{display:flex;gap:var(--s2);margin-top:var(--s2)}
+.fpick{display:flex;flex-wrap:wrap;gap:var(--s2);margin-top:var(--s2)}
 .fpick:empty{display:none}
 .fsel,.lstyle select{flex:1;min-width:0;height:40px;border:0;border-radius:var(--r);background:var(--chip);color:var(--ink);
   font-family:var(--ui);font-size:14px;padding:0 var(--s3);cursor:pointer;text-overflow:ellipsis}
@@ -16,3 +16,6 @@
 .lrm.armed{background:var(--accent);color:#fff;font-weight:600;padding:0 var(--s2)}
 .lrm[disabled]{opacity:.35;pointer-events:none}
 .lrm:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+/* оси вариативного шрифта: плашки по две в ряд */
+.lax{display:grid;grid-template-columns:1fr 1fr;gap:var(--s2);margin-top:var(--s2);flex:0 0 100%}
+.lax .lchip{height:40px}

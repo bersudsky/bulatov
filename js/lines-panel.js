@@ -156,12 +156,23 @@ lineHost.addEventListener('input', function(ev){
   }
   var v = parseFloat(inp.value);
   if(isNaN(v)) return;
+  if(inp.dataset.f === 'axis'){ setFieldAxis(S.lines[i], inp.dataset.tag, v); return; }
   if(inp.dataset.f === 'capPx'){ S.lines[i].scale = capPxToScale(v, S.lines[i]); refit(); return; }
   S.lines[i][inp.dataset.f] = v;
   render();
 });
+/* значение оси: поле «Default font» при правке получает свой шрифт, равный общему */
+function setFieldAxis(L, tag, value){
+  var fe = fontFor(L); if(!fe) return;
+  if(!L.font){ L.font = fe.id; L.fontName = fontLabel(fe); L.axes = DEFAULT_AXES; }
+  L.axes = withAxis(fe, L.axes, tag, value);
+  refit();
+}
 lineHost.addEventListener('change', function(ev){
-  if(ev.target.tagName==='INPUT'){ refit(); }
+  if(ev.target.tagName==='INPUT'){
+    refit();
+    if(ev.target.dataset.f === 'axis') buildLineRows();     /* список начертаний покажет новое значение */
+  }
 });
 lineHost.addEventListener('click', function(ev){
   var b = ev.target.closest('button'); if(!b) return;

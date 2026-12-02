@@ -107,7 +107,7 @@ test('stored fonts missing from the index join the library and the index is save
   assert.equal(JSON.parse(ls.m.get('typewarp:library'))[0].family, 'Solo');
 });
 test('the index is read at startup without parsing fonts nobody needs yet', async () => {
-  const meta = [{id:'f1', name:'Solo Bold', family:'Solo', style:'Bold', weight:700, italic:false, size:3}];
+  const meta = [{id:'f1', name:'Solo Bold', family:'Solo', style:'Bold', weight:700, italic:false, size:3, axes:[], instances:[], v:2}];
   const {c} = booting({'typewarp:library':JSON.stringify(meta)});
   await c.fontStore.put({id:'f1', name:'n', size:3, buf:bytes('Solo|Bold|700')});
   let parsed = 0; const parse = c.opentype.parse; c.opentype.parse = b => { parsed++; return parse(b); };

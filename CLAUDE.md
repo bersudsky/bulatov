@@ -15,7 +15,7 @@ Open only the file for the mechanic you are changing.
 | `js/geometry.js` | Envelope math: Bezier edges, Coons patch, homography (Converging mode). |
 | `js/font-library.js` | Registry of parsed fonts (`FONTS`), the library index (`LIB`), families and styles, metrics per font, `fontFor(line)`. |
 | `js/metrics.js` | Cap height, x-height, ascender, descender; Vertical trim frame. |
-| `js/layout.js` | Text fields and wrapped rows, Line height, Leading, kerning, glyph outlines. |
+| `js/layout.js` | Text fields and wrapped rows, Line height, Leading, kerning, glyph outlines (`charCommands`). |
 | `js/curves.js` | Refits warped polylines into Bezier curves for display and export. |
 | `js/render.js` | `recompute()`, `render()`, `refit()`, `fitView()`. Letters, kerning cursor, area outline, envelope points. |
 | `js/overlay.js` | `#overlay` above the canvas: screen coordinates, layers, pointer tools by priority. |
@@ -64,6 +64,13 @@ Checks for pure logic: `node --test tests/` (no dependencies). Not needed to run
 - While typing on the canvas, redraw with `redrawInPlace()`, never `refit()`: the zoom must not
   change under the cursor. A pointer tool that keeps typing going calls `ev.preventDefault()`.
 - The open panel field and the canvas selection go together: use `selectField()` / `openPanelField()`.
+- opentype.js is 2.0.0 (jsDelivr; cdnjs only has 1.3.4). Names come keyed by platform (`flatNames()`),
+  and drawing a whole string can throw on contextual substitutions: draw letter by letter with
+  `charCommands()`. A variable font's glyph keeps the advance of the last call, so always pass full
+  coordinates (`effectiveCoords()`) when measuring or drawing it.
+- Variable fonts: `L.axes` (field) and `DEFAULT_AXES` (stored beside the default pointer, not in `S`)
+  hold coordinates; `L.font` is still only an id. Library entries carry `v: META_V`; older ones are
+  re-read once at startup.
 - Field fonts: state stores only `L.font` (an id). Use `fontFor(L)`, never the global `font`,
   for anything that depends on a field's glyphs or metrics.
 - Saved state format version is in `storage.js` (`payload.v`); migrate old versions there, never drop data.

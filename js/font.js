@@ -18,10 +18,11 @@ function addFontBuffer(buf, name, pending){
   pending.push(storeFont(entry, buf, false, true));
   return entry;
 }
-function useAsDefault(entry){
+function useAsDefault(entry, axes){
   setDefaultFont(entry.id);
+  setDefaultAxes(axes);
   showFontCard(fontLabel(entry));
-  if(STORE && S.remember) fontStore.setDefault(entry.id);
+  if(STORE && S.remember){ fontStore.setDefault(entry.id); fontStore.setDefaultAxes(DEFAULT_AXES); }
 }
 /* Файлы идут в библиотеку все. Ведущим становится обычное начертание: общим шрифтом
    (opts.asDefault или пока общего нет) или шрифтом поля (opts.field) */
@@ -58,6 +59,29 @@ function addFontFiles(files, opts){
     });
   });
 }
+/* образец по буквам: контуры, границы и строка пути */
+function sampleShape(fe, text, coords){
+  var cmds = [], x = 0, upm = fe.font.unitsPerEm;
+  Array.from(text).forEach(function(ch){
+    var g = fe.font.charToGlyph(ch);
+    var adv = coords ? fe.font.variation.getTransform(g, coords).advanceWidth : g.advanceWidth;
+    try{ cmds = cmds.concat(charCommands(fe, ch, x, 0, 100, coords)); }catch(e){}
+    x += (adv||0) * 100/upm;
+  });
+  var x1=1e9, y1=1e9, x2=-1e9, y2=-1e9, d='';
+  function n(v){ return Math.round(v*100)/100; }
+  cmds.forEach(function(c){
+    [['x','y'],['x1','y1'],['x2','y2']].forEach(function(k){
+      if(typeof c[k[0]] !== 'number') return;
+      x1 = Math.min(x1, c[k[0]]); x2 = Math.max(x2, c[k[0]]);
+      y1 = Math.min(y1, c[k[1]]); y2 = Math.max(y2, c[k[1]]);
+    });
+    d += c.type === 'Z' ? 'Z' : c.type + [c.x1, c.y1, c.x2, c.y2, c.x, c.y]
+      .filter(function(v){ return v !== undefined; }).map(n).join(' ');
+  });
+  if(!isFinite(x1) || x2-x1 <= 0 || y2-y1 <= 0) return null;
+  return {d:d, bb:{x1:x1, y1:y1, x2:x2, y2:y2}};
+}
 /* карточка шрифта: имя плюс образец, набранный самим шрифтом */
 function hasAll(t){
   for(var i=0;i<t.length;i++){
@@ -78,16 +102,15 @@ function showFontCard(fam){
   svg.innerHTML = '';
   var sample = ['AaBbCc', 'АаБбВв', fam].filter(hasAll)[0];
   if(!sample) return;
-  var d;
-  try{ d = font.getPath(sample, 0, 0, 100, {kerning:true}); }catch(e){ return; }
-  var bb;
-  try{ bb = d.getBoundingBox(); }catch(e){ return; }
-  if(!bb || !isFinite(bb.x1) || (bb.x2-bb.x1)<=0 || (bb.y2-bb.y1)<=0) return;
+  /* вариативному шрифту нужны явные координаты: без них буквы получаются пустыми */
+  var sp = sampleShape(FONTS[DEFAULT_FONT_ID], sample, effectiveCoords(FONTS[DEFAULT_FONT_ID], DEFAULT_AXES));
+  if(!sp) return;
+  var bb = sp.bb;
   var pad = 4;
   svg.setAttribute('viewBox',
     (bb.x1-pad)+' '+(bb.y1-pad)+' '+((bb.x2-bb.x1)+pad*2)+' '+((bb.y2-bb.y1)+pad*2));
   var el = document.createElementNS('http://www.w3.org/2000/svg','path');
-  el.setAttribute('d', d.toPathData(2));
+  el.setAttribute('d', sp.d);
   el.setAttribute('fill','currentColor');
   svg.appendChild(el);
 }

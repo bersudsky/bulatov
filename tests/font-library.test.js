@@ -77,3 +77,9 @@ test('a font is labelled by family and style, without "Regular"', () => {
   assert.equal(c.fontLabel(c.add('Oswald|Regular|400|')), 'Oswald');
   assert.equal(c.fontLabel(c.add('Oswald|Bold Italic|700|i')), 'Oswald Bold Italic');
 });
+test('names keyed by platform (opentype.js 2.x) are read too, Windows names first', () => {
+  const c = setup();
+  c.opentype = {parse: () => fakeFont(1000, 700, {family:'Oswald', style:'Bold', weight:700, byPlatform:true})};
+  const e = c.registerFont(new TextEncoder().encode('x').buffer, 'f.ttf');
+  assert.deepEqual(plain([e.family, e.style, e.name]), ['Oswald', 'Bold', 'Oswald Bold']);
+});

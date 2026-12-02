@@ -5,6 +5,7 @@
 var K_DEFAULT_FONT = 'typewarp:defaultFont', FONT_PREFIX = 'typewarp:font:';
 var K_KEEP_FONTS = 'typewarp:keepFonts';   /* ключ прежних версий: очистки больше нет, но Clear его убирает */
 var K_LIBRARY = 'typewarp:library';
+var K_DEFAULT_AXES = 'typewarp:defaultAxes';
 var FONT_BYTES = {};          /* id -> {id,name,size,buf} — чтобы дописать при включении Remember */
 
 var idbPromise = null;
@@ -86,6 +87,7 @@ var fontStore = {
       STORE['delete'](K_FONT, false).catch(function(){});
       STORE['delete'](K_KEEP_FONTS, false).catch(function(){});
       STORE['delete'](K_LIBRARY, false).catch(function(){});
+      STORE['delete'](K_DEFAULT_AXES, false).catch(function(){});
     }
     return self.ids().then(function(ids){
       return Promise.all(ids.map(function(id){ return self.remove(id); }));
@@ -94,6 +96,18 @@ var fontStore = {
   setDefault: function(id){
     if(!STORE) return Promise.resolve(false);
     return STORE.set(K_DEFAULT_FONT, id, false).then(function(){ return true; }, function(){ return false; });
+  },
+  /* оси общего шрифта лежат рядом с указателем на него */
+  setDefaultAxes: function(axes){
+    if(!STORE) return Promise.resolve(false);
+    var op = axes ? STORE.set(K_DEFAULT_AXES, JSON.stringify(axes), false) : STORE['delete'](K_DEFAULT_AXES, false);
+    return op.then(function(){ return true; }, function(){ return false; });
+  },
+  getDefaultAxes: function(){
+    if(!STORE) return Promise.resolve(null);
+    return STORE.get(K_DEFAULT_AXES, false).then(function(r){
+      try{ return (r && r.value) ? JSON.parse(r.value) : null; }catch(e){ return null; }
+    }, function(){ return null; });
   },
   /* null — указателя нет; отклонение — прочитать не удалось, и это не одно и то же */
   getDefault: function(){
@@ -198,10 +212,11 @@ function bootFonts(stateRead, statesRead){
     if(!S.remember){ memSay('Not storing anything.'); return; }
     return migrateLegacyFont().then(function(legacy){
       var defRead = fontStore.getDefault().then(function(id){ return id; }, function(){ return null; });
+      var axesRead = fontStore.getDefaultAxes();
       var libRead = loadLibrary().then(function(list){ return {ok:true, list:list}; },
                                        function(){ return {ok:false, list:[]}; });
-      return Promise.all([defRead, libRead]).then(function(both){
-        var defId = both[0], lib = both[1];
+      return Promise.all([defRead, libRead, axesRead]).then(function(both){
+        var defId = both[0], lib = both[1], defAxes = both[2];
         /* пока читали, пользователь мог уже добавить свои файлы — они остаются */
         lib.list.forEach(function(m){ if(!LIB.some(function(x){ return x.id === m.id; })) LIB.push(m); });
         var want = referencedFontIds(S.lines, PRESETS);
@@ -211,7 +226,11 @@ function bootFonts(stateRead, statesRead){
           var unindexed = lib.ok ? stored.filter(function(id){
             return !LIB.some(function(m){ return m.id === id; });
           }) : [];
-          var load = want.concat(unindexed.filter(function(id){ return want.indexOf(id) < 0; }));
+          /* записи прежних версий описывались иначе (без осей, по именам 1.x): читаем один раз заново */
+          var rescan = LIB.filter(function(m){ return m.v !== META_V; }).map(function(m){ return m.id; });
+          var load = want.concat(unindexed.concat(rescan).filter(function(id, i, all){
+            return want.indexOf(id) < 0 && all.indexOf(id) === i;
+          }));
           return Promise.all(load.map(function(id){
             return fontStore.get(id).catch(function(){ return null; }).then(useStoredFont);
           })).then(function(){
@@ -220,6 +239,7 @@ function bootFonts(stateRead, statesRead){
               var pick = (defId && FONTS[defId]) ? FONTS[defId] : old;
               if(pick){
                 setDefaultFont(pick.id);
+                if(pick.id === defId) setDefaultAxes(defAxes);
                 showFontCard(fontLabel(pick));
                 memSay('Font restored from storage — '+kb(pick.size)+'.');
               }
