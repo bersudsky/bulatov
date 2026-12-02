@@ -81,6 +81,7 @@ function scheduleSave(){
 function forgetAll(){
   if(!STORE) return;
   fontStore.clear();
+  LIB = [];                    /* файлов больше нет — в списке им делать нечего */
   STORE['delete'](K_STATE,false).catch(function(){});
   memSay('Storage cleared. Saved states were kept.');
 }

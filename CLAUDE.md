@@ -13,7 +13,7 @@ Open only the file for the mechanic you are changing.
 | `js/state.js` | Settings object `S`, defaults, canvas `view`. Loaded first. |
 | `js/colors.js` | Background and text colors, palette for canvas chrome (`chrome()`). |
 | `js/geometry.js` | Envelope math: Bezier edges, Coons patch, homography (Converging mode). |
-| `js/font-library.js` | Registry of parsed fonts (`FONTS`), metrics per font, `fontFor(line)`. |
+| `js/font-library.js` | Registry of parsed fonts (`FONTS`), the library index (`LIB`), families and styles, metrics per font, `fontFor(line)`. |
 | `js/metrics.js` | Cap height, x-height, ascender, descender; Vertical trim frame. |
 | `js/layout.js` | Text fields and wrapped rows, Line height, Leading, kerning, glyph outlines. |
 | `js/curves.js` | Refits warped polylines into Bezier curves for display and export. |
@@ -34,12 +34,13 @@ Open only the file for the mechanic you are changing.
 | `js/controls.js` | Number scrubbing, sliders, toggles, Reset all, `syncUI()`. |
 | `js/lines-panel.js` | Text panel blocks (one open at a time): chips, alignment, reorder. |
 | `js/storage.js` | Settings persistence and migrations: artifact `window.storage` or `localStorage`. Keys `typewarp:*`. |
-| `js/font-store.js` | Font bytes in IndexedDB (old storage as fallback), legacy migration, cleanup, startup. |
-| `js/field-fonts.js` | Font picker of a text field: list, file dialog, file drop. |
+| `js/font-store.js` | Font bytes in IndexedDB (old storage as fallback), the library index, `ensureFont()`, legacy migration, startup. |
+| `js/field-fonts.js` | Family and style pickers of a text field, shared list builders, file dialog, file drop. |
 | `js/presets.js` | Saved states and sets of four mirrored variations. |
-| `js/font.js` | Font loading and the font card. |
+| `js/font.js` | Adding font files (several at once) to the library, and the font card. |
+| `js/fonts-panel.js` | Font group: default font pickers and the library list with removal. |
 | `js/main.js` | Startup. Loaded last. |
-| `css/*.css` | Split by area, loaded in cascade order: base, panel, lines, controls, states, stage, overlay. |
+| `css/*.css` | Split by area, loaded in cascade order: base, panel, lines, fonts, controls, states, stage, overlay. |
 
 Checks for pure logic: `node --test tests/` (no dependencies). Not needed to run the site.
 
@@ -54,8 +55,10 @@ Checks for pure logic: `node --test tests/` (no dependencies). Not needed to run
 - An undo snapshot holds envelope points together with `PREV` (the frame they are fractions of).
   Restore both, or `recompute()` rescales the restored points a second time. It carries a spacing
   value only for the step that changed it (`undoSnapshot({li, prop})`), found again by `L.uid`.
-- Font files are deleted at startup only if nothing refers to them. After any failed read of settings
-  or states that cleanup stays off until Clear (`typewarp:keepFonts`).
+- Fonts are never deleted automatically: the library (`typewarp:library`, metadata only) keeps every font
+  until the user removes it or presses Clear. Only fonts that fields or the default need are parsed at
+  startup; others are parsed by `ensureFont(id)` when picked. A failed read of the index is never
+  overwritten.
 - Nothing above the canvas is drawn by `render()` itself: add a layer with `overlayLayer()` and take
   pointer presses with `overlayTool()`. Hovering must not call `recompute()`.
 - While typing on the canvas, redraw with `redrawInPlace()`, never `refit()`: the zoom must not

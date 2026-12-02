@@ -8,43 +8,45 @@
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=3">
 <link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png?v=3">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=3">
-<link rel="stylesheet" href="css/base.css?v=14">
-<link rel="stylesheet" href="css/panel.css?v=14">
-<link rel="stylesheet" href="css/lines.css?v=14">
-<link rel="stylesheet" href="css/controls.css?v=14">
-<link rel="stylesheet" href="css/states.css?v=14">
-<link rel="stylesheet" href="css/stage.css?v=14">
-<link rel="stylesheet" href="css/overlay.css?v=14">
+<link rel="stylesheet" href="css/base.css?v=15">
+<link rel="stylesheet" href="css/panel.css?v=15">
+<link rel="stylesheet" href="css/lines.css?v=15">
+<link rel="stylesheet" href="css/fonts.css?v=15">
+<link rel="stylesheet" href="css/controls.css?v=15">
+<link rel="stylesheet" href="css/states.css?v=15">
+<link rel="stylesheet" href="css/stage.css?v=15">
+<link rel="stylesheet" href="css/overlay.css?v=15">
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/opentype.js/1.3.4/opentype.min.js"></script>
-<script defer src="js/state.js?v=14"></script>
-<script defer src="js/colors.js?v=14"></script>
-<script defer src="js/geometry.js?v=14"></script>
-<script defer src="js/font-library.js?v=14"></script>
-<script defer src="js/metrics.js?v=14"></script>
-<script defer src="js/layout.js?v=14"></script>
-<script defer src="js/curves.js?v=14"></script>
-<script defer src="js/render.js?v=14"></script>
-<script defer src="js/overlay.js?v=14"></script>
-<script defer src="js/rulers.js?v=14"></script>
-<script defer src="js/letter-points.js?v=14"></script>
-<script defer src="js/guides.js?v=14"></script>
-<script defer src="js/leading.js?v=14"></script>
-<script defer src="js/resize.js?v=14"></script>
-<script defer src="js/boxes.js?v=14"></script>
-<script defer src="js/caret.js?v=14"></script>
-<script defer src="js/typing.js?v=14"></script>
-<script defer src="js/viewport.js?v=14"></script>
-<script defer src="js/handles.js?v=14"></script>
-<script defer src="js/export.js?v=14"></script>
-<script defer src="js/controls.js?v=14"></script>
-<script defer src="js/view-toggles.js?v=14"></script>
-<script defer src="js/lines-panel.js?v=14"></script>
-<script defer src="js/field-fonts.js?v=14"></script>
-<script defer src="js/storage.js?v=14"></script>
-<script defer src="js/font-store.js?v=14"></script>
-<script defer src="js/presets.js?v=14"></script>
-<script defer src="js/font.js?v=14"></script>
-<script defer src="js/main.js?v=14"></script>
+<script defer src="js/state.js?v=15"></script>
+<script defer src="js/colors.js?v=15"></script>
+<script defer src="js/geometry.js?v=15"></script>
+<script defer src="js/font-library.js?v=15"></script>
+<script defer src="js/metrics.js?v=15"></script>
+<script defer src="js/layout.js?v=15"></script>
+<script defer src="js/curves.js?v=15"></script>
+<script defer src="js/render.js?v=15"></script>
+<script defer src="js/overlay.js?v=15"></script>
+<script defer src="js/rulers.js?v=15"></script>
+<script defer src="js/letter-points.js?v=15"></script>
+<script defer src="js/guides.js?v=15"></script>
+<script defer src="js/leading.js?v=15"></script>
+<script defer src="js/resize.js?v=15"></script>
+<script defer src="js/boxes.js?v=15"></script>
+<script defer src="js/caret.js?v=15"></script>
+<script defer src="js/typing.js?v=15"></script>
+<script defer src="js/viewport.js?v=15"></script>
+<script defer src="js/handles.js?v=15"></script>
+<script defer src="js/export.js?v=15"></script>
+<script defer src="js/controls.js?v=15"></script>
+<script defer src="js/view-toggles.js?v=15"></script>
+<script defer src="js/lines-panel.js?v=15"></script>
+<script defer src="js/field-fonts.js?v=15"></script>
+<script defer src="js/storage.js?v=15"></script>
+<script defer src="js/font-store.js?v=15"></script>
+<script defer src="js/presets.js?v=15"></script>
+<script defer src="js/font.js?v=15"></script>
+<script defer src="js/fonts-panel.js?v=15"></script>
+<script defer src="js/main.js?v=15"></script>
 </head>
 <body>
 <div class="app">
@@ -56,8 +58,8 @@
       <h2>Font</h2>
       <div class="drop" id="drop">
         <div id="dropEmpty">
-          <strong>Choose a font file</strong>
-          <small>ttf, otf, woff — or drop here</small>
+          <strong>Add font files</strong>
+          <small>ttf, otf, woff, several at once — or drop here</small>
         </div>
         <div id="dropLoaded" hidden>
           <svg class="fsample" id="fontSample" viewBox="0 0 300 60" preserveAspectRatio="xMidYMid meet"></svg>
@@ -67,8 +69,13 @@
           </div>
         </div>
       </div>
-      <input type="file" id="file" accept=".ttf,.otf,.woff,font/ttf,font/otf,font/woff" hidden>
+      <input type="file" id="file" accept=".ttf,.otf,.woff,font/ttf,font/otf,font/woff" multiple hidden>
       <div class="fontinfo" id="fontinfo"></div>
+      <div class="fpick" id="fontPick"></div>
+      <details class="adv" id="libDetails">
+        <summary id="libSummary">Library</summary>
+        <div class="liblist" id="libList"></div>
+      </details>
       <div class="memrow">
         <label class="toggle"><input type="checkbox" id="remember" checked>Remember font & settings</label>
         <button class="linkbtn" id="forget">Clear</button>
@@ -80,7 +87,7 @@
       <h2>Text</h2>
       <div id="lineRows"></div>
       <button class="btn ghost accent full" id="lineAdd">+ line</button>
-      <input type="file" id="fieldFile" accept=".ttf,.otf,.woff,font/ttf,font/otf,font/woff" hidden>
+      <input type="file" id="fieldFile" accept=".ttf,.otf,.woff,font/ttf,font/otf,font/woff" multiple hidden>
       <div class="sep"></div>
       <div class="row">
         <label><span>Tracking</span><input class="num" id="trackN" type="number" step="0.1" value="0"></label>

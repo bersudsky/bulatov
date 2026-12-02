@@ -1,0 +1,18 @@
+/* Font group: default font pickers and the library list. */
+.fpick{display:flex;gap:var(--s2);margin-top:var(--s2)}
+.fpick:empty{display:none}
+.fsel,.lstyle select{flex:1;min-width:0;height:40px;border:0;border-radius:var(--r);background:var(--chip);color:var(--ink);
+  font-family:var(--ui);font-size:14px;padding:0 var(--s3);cursor:pointer;text-overflow:ellipsis}
+.fsel:focus-visible,.lstyle select:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.lstyle{display:flex;margin-top:var(--s2)}
+.liblist{margin-top:var(--s2)}
+.lrow{display:flex;align-items:center;gap:var(--s2);background:var(--chip);border-radius:var(--r);
+  padding:0 var(--s3);min-height:40px;margin-bottom:var(--s2)}
+.lrow .lname{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lrow .lnote{margin:0;flex:0 0 auto}
+.lrm{flex:0 0 auto;min-width:24px;height:24px;border:0;border-radius:12px;background:none;padding:0 var(--s1);
+  cursor:pointer;color:var(--ink-soft);font-family:var(--ui);font-size:14px;line-height:1;transition:background .12s,color .12s}
+.lrm:hover{background:rgba(234,65,25,.10);color:var(--accent)}
+.lrm.armed{background:var(--accent);color:#fff;font-weight:600;padding:0 var(--s2)}
+.lrm[disabled]{opacity:.35;pointer-events:none}
+.lrm:focus-visible{outline:2px solid var(--ink);outline-offset:2px}

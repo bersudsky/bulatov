@@ -1,9 +1,10 @@
-/* Font file storage: IndexedDB (old storage as fallback), legacy migration, cleanup, startup. */
+/* Font file storage: IndexedDB (old storage as fallback), the library index, legacy migration, startup. */
 "use strict";
 
 /* ---------- хранилище файлов шрифтов ---------- */
 var K_DEFAULT_FONT = 'typewarp:defaultFont', FONT_PREFIX = 'typewarp:font:';
-var K_KEEP_FONTS = 'typewarp:keepFonts';
+var K_KEEP_FONTS = 'typewarp:keepFonts';   /* ключ прежних версий: очистки больше нет, но Clear его убирает */
+var K_LIBRARY = 'typewarp:library';
 var FONT_BYTES = {};          /* id -> {id,name,size,buf} — чтобы дописать при включении Remember */
 
 var idbPromise = null;
@@ -84,6 +85,7 @@ var fontStore = {
       STORE['delete'](K_DEFAULT_FONT, false).catch(function(){});
       STORE['delete'](K_FONT, false).catch(function(){});
       STORE['delete'](K_KEEP_FONTS, false).catch(function(){});
+      STORE['delete'](K_LIBRARY, false).catch(function(){});
     }
     return self.ids().then(function(ids){
       return Promise.all(ids.map(function(id){ return self.remove(id); }));
@@ -125,37 +127,45 @@ function referencedFontIds(lines, presets){
   });
   return Object.keys(used);
 }
-function unusedFontIds(storedIds, lines, presets, defaultId){
-  var used = referencedFontIds(lines, presets);
-  return storedIds.filter(function(id){ return id !== defaultId && used.indexOf(id) < 0; });
+
+/* ---------- индекс библиотеки ---------- */
+/* в хранилище лежит только описание шрифтов; сами файлы — рядом и разбираются, когда нужны */
+function saveLibrary(){
+  if(!STORE || !S.remember) return Promise.resolve(false);
+  return STORE.set(K_LIBRARY, JSON.stringify(LIB), false).then(function(){ return true; }, function(){ return false; });
+}
+/* отклонение — прочитать не удалось; пустая библиотека и нечитаемая — не одно и то же */
+function loadLibrary(){
+  if(!STORE) return Promise.resolve([]);
+  return STORE.get(K_LIBRARY, false).then(function(r){
+    var list = (r && r.value) ? JSON.parse(r.value) : [];
+    if(!Array.isArray(list)) throw new Error('bad library');
+    return list;
+  });
 }
 
 /* ---------- запись выбранного пользователем ---------- */
-function storeFont(entry, buf, asDefault){
+function storeFont(entry, buf, asDefault, quiet){
   var rec = {id:entry.id, name:entry.name, size:buf.byteLength, buf:buf};
   FONT_BYTES[rec.id] = rec;
   if(!STORE || !S.remember) return Promise.resolve(false);
   return fontStore.put(rec).then(function(ok){
     if(!ok){
-      memSay('The font could not be stored ('+kb(rec.size)+') — load it again after a refresh. '+
-             'Your states are still saved.');
+      if(!quiet) memSay('The font could not be stored ('+kb(rec.size)+') — load it again after a refresh. '+
+                        'Your states are still saved.');
       return false;
     }
-    memSay('Font stored — '+kb(rec.size)+'. Refreshing the page will not clear it.');
+    if(!quiet) memSay('Font stored — '+kb(rec.size)+'. Refreshing the page will not clear it.');
     if(!asDefault) return true;
-    return fontStore.setDefault(rec.id).then(function(set){
-      if(set) STORE['delete'](K_FONT, false).catch(function(){});
-      return set;
-    });
+    return fontStore.setDefault(rec.id);
   });
 }
-/* Remember снова включён — дописываем всё, что сейчас нужно */
+/* Remember снова включён — дописываем всё, что сейчас в библиотеке и известно */
 function persistAllFonts(){
-  var ids = referencedFontIds(S.lines, PRESETS);
-  if(DEFAULT_FONT_ID) ids.push(DEFAULT_FONT_ID);
-  ids.forEach(function(id){
-    if(FONT_BYTES[id]) storeFont(FONTS[id], FONT_BYTES[id].buf, id===DEFAULT_FONT_ID);
+  Object.keys(FONT_BYTES).forEach(function(id){
+    if(FONTS[id]) storeFont(FONTS[id], FONT_BYTES[id].buf, id === DEFAULT_FONT_ID, true);
   });
+  saveLibrary();
 }
 
 /* ---------- запуск ---------- */
@@ -167,54 +177,55 @@ function useStoredFont(rec){
     return entry;
   }catch(e){ return null; }
 }
-/* Если настройки или States хоть раз не прочитались, их место займут пустые, и на
-   следующем запуске нужные файлы будут выглядеть лишними. Поэтому запрет на очистку
-   запоминается и снимается только кнопкой Clear.
-   Возвращает true, если удалять можно */
-function cleanupAllowed(readOk){
-  if(!STORE) return Promise.resolve(false);
-  if(!readOk){
-    return STORE.set(K_KEEP_FONTS, '1', false).catch(function(){}).then(function(){ return false; });
-  }
-  return STORE.get(K_KEEP_FONTS, false).then(
-    function(r){ return !(r && r.value); },
-    function(){ return false; });
+/* шрифт из библиотеки — по требованию: файл читается и разбирается, когда его выбрали.
+   Если файла в хранилище уже нет, шрифт убирается из списка */
+function ensureFont(id){
+  if(FONTS[id]) return Promise.resolve(FONTS[id]);
+  return fontStore.get(id).catch(function(){ return null; }).then(function(rec){
+    var entry = useStoredFont(rec);
+    if(!entry){
+      libraryDrop(id); saveLibrary();
+      memSay('That font is no longer stored — add it again.');
+      renderFontsPanel();
+    }
+    return entry;
+  });
 }
-/* настройки и States → перенос старого шрифта → загрузка нужных → очистка */
+/* настройки и States → перенос старого шрифта → индекс → шрифты, нужные полям.
+   Файлы не удаляются никогда: убирает их только пользователь */
 function bootFonts(stateRead, statesRead){
-  return Promise.all([stateRead, statesRead]).then(function(ok){
-    var allowed = cleanupAllowed(ok[0] && ok[1]);
+  return Promise.all([stateRead, statesRead]).then(function(){
     if(!S.remember){ memSay('Not storing anything.'); return; }
     return migrateLegacyFont().then(function(legacy){
-      return fontStore.getDefault().then(
-        function(id){ return {id:id, known:true}; },
-        function(){ return {id:null, known:false}; }
-      ).then(function(def){
+      var defRead = fontStore.getDefault().then(function(id){ return id; }, function(){ return null; });
+      var libRead = loadLibrary().then(function(list){ return {ok:true, list:list}; },
+                                       function(){ return {ok:false, list:[]}; });
+      return Promise.all([defRead, libRead]).then(function(both){
+        var defId = both[0], lib = both[1];
+        /* пока читали, пользователь мог уже добавить свои файлы — они остаются */
+        lib.list.forEach(function(m){ if(!LIB.some(function(x){ return x.id === m.id; })) LIB.push(m); });
         var want = referencedFontIds(S.lines, PRESETS);
-        if(def.id && want.indexOf(def.id) < 0) want.push(def.id);
-        return Promise.all(want.map(function(id){
-          return fontStore.get(id).catch(function(){ return null; }).then(useStoredFont);
-        })).then(function(){
-          var old = useStoredFont(legacy);
-          /* пока читали, пользователь мог уже загрузить свой файл — он главнее */
-          if(!DEFAULT_FONT_ID){
-            var pick = (def.id && FONTS[def.id]) ? FONTS[def.id] : old;
-            if(pick){
-              setDefaultFont(pick.id);
-              showFontCard(pick.name);
-              memSay('Font restored from storage — '+kb(pick.size)+'.');
+        if(defId && want.indexOf(defId) < 0) want.push(defId);
+        return fontStore.ids().catch(function(){ return []; }).then(function(stored){
+          /* файлы без записи в индексе — от прежних версий: разбираем один раз, чтобы описать */
+          var unindexed = lib.ok ? stored.filter(function(id){
+            return !LIB.some(function(m){ return m.id === id; });
+          }) : [];
+          var load = want.concat(unindexed.filter(function(id){ return want.indexOf(id) < 0; }));
+          return Promise.all(load.map(function(id){
+            return fontStore.get(id).catch(function(){ return null; }).then(useStoredFont);
+          })).then(function(){
+            var old = useStoredFont(legacy);
+            if(!DEFAULT_FONT_ID){
+              var pick = (defId && FONTS[defId]) ? FONTS[defId] : old;
+              if(pick){
+                setDefaultFont(pick.id);
+                showFontCard(fontLabel(pick));
+                memSay('Font restored from storage — '+kb(pick.size)+'.');
+              }
             }
-          }
-          refreshCapChips(); buildLineRows(); refit();
-          /* удалять можно, только когда точно известно всё, что на что-то ссылается */
-          return allowed.then(function(may){
-            if(!(may && def.known)) return;
-            return fontStore.ids().then(function(ids){
-              var keep = DEFAULT_FONT_ID || def.id;
-              return Promise.all(unusedFontIds(ids, S.lines, PRESETS, keep)
-                .filter(function(id){ return id !== def.id; })
-                .map(function(id){ return fontStore.remove(id); }));
-            });
+            refreshCapChips(); buildLineRows(); refit(); renderFontsPanel();
+            if(lib.ok) saveLibrary();      /* нечитаемый индекс не затираем: он ещё может пригодиться */
           });
         });
       });

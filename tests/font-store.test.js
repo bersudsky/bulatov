@@ -1,5 +1,6 @@
 const test = require('node:test'), assert = require('node:assert/strict');
 const {load, plain} = require('./load');
+const {fakeFont} = require('./fakes');
 
 function memoryStorage(init){
   const m = new Map(Object.entries(init||{}));
@@ -9,17 +10,15 @@ function memoryStorage(init){
 const LEGACY = JSON.stringify({name:'old.ttf', size:3, b64:Buffer.from('abc').toString('base64')});
 function setup(init){
   const ls = memoryStorage(init);
-  const c = load(['js/state.js','js/font-library.js','js/storage.js','js/font-store.js'],
+  const c = load(['js/state.js','js/font-library.js','js/metrics.js','js/storage.js','js/font-store.js'],
                  {localStorage:ls, atob, btoa});
+  c.opentype = {parse: buf => {
+    const [family, style, weight] = Buffer.from(buf).toString().split('|');
+    return fakeFont(1000, 700, {family, style, weight:+weight});
+  }};
   return {c, ls};
 }
 
-test('unusedFontIds keeps fonts used by fields, states, set variants and the default', () => {
-  const {c} = setup();
-  const unused = c.unusedFontIds(['a','b','c','d','e'], [{font:'a'}],
-    [{state:{lines:[{font:'b'}]}}, {items:[{state:{lines:[{font:'c'}]}}]}], 'd');
-  assert.deepEqual(plain(unused), ['e']);
-});
 for(const [label, put] of [['returns false', async () => false],
                            ['rejects', async () => { throw new Error('quota'); }]]){
   test('legacy font is kept when the new write ' + label, async () => {
@@ -46,35 +45,6 @@ test('without IndexedDB the font goes to the old storage and survives reload', a
   assert.equal((await c.fontStore.get('x')).name, 'n');
 });
 
-function bootable(){
-  const {c} = setup();
-  const removed = [];
-  c.PRESETS = [];
-  ['refreshCapChips','buildLineRows','showFontCard','refit','render'].forEach(n => c[n] = () => {});
-  c.fontStore.ids = async () => ['orphan'];
-  c.fontStore.get = async () => null;
-  c.fontStore.remove = async id => { removed.push(id); };
-  return {c, removed};
-}
-test('cleanup removes orphans after both reads succeed', async () => {
-  const {c, removed} = bootable();
-  await c.bootFonts(Promise.resolve(true), Promise.resolve(true));
-  assert.deepEqual(removed, ['orphan']);
-});
-for(const [label, a, b] of [['settings',false,true], ['states',true,false]]){
-  test('cleanup is skipped when ' + label + ' could not be read', async () => {
-    const {c, removed} = bootable();
-    await c.bootFonts(Promise.resolve(a), Promise.resolve(b));
-    assert.deepEqual(removed, []);
-  });
-}
-test('cleanup is skipped when the default font pointer could not be read', async () => {
-  const {c, removed} = bootable();
-  c.fontStore.getDefault = async () => { throw new Error('read'); };
-  await c.bootFonts(Promise.resolve(true), Promise.resolve(true));
-  assert.deepEqual(removed, []);
-});
-
 function fakeDB(){
   const m = new Map();
   return {m, transaction(){
@@ -97,22 +67,6 @@ test('a font left in the old storage is still found and removed once IndexedDB w
   assert.equal(ls.m.has('typewarp:font:x'), false);
 });
 
-for(const [label, a, b] of [['settings',false,true], ['states',true,false]]){
-  test('after ' + label + ' failed to load once, later starts do not delete fonts either', async () => {
-    const {c, removed} = bootable();
-    await c.bootFonts(Promise.resolve(a), Promise.resolve(b));
-    await c.bootFonts(Promise.resolve(true), Promise.resolve(true));   /* следующий запуск */
-    assert.deepEqual(removed, []);
-  });
-}
-test('Clear lifts the cleanup hold', async () => {
-  const {c, ls} = setup();
-  const {c:b, removed} = bootable();
-  await b.bootFonts(Promise.resolve(false), Promise.resolve(true));
-  await b.fontStore.clear(); removed.length = 0;
-  await b.bootFonts(Promise.resolve(true), Promise.resolve(true));
-  assert.deepEqual(removed, ['orphan']);
-});
 test('inside a Claude artifact fonts stay in window.storage even if IndexedDB opens', async () => {
   const m = new Map();
   const storage = {get:async k => m.has(k) ? {value:m.get(k)} : null, set:async (k,v) => { m.set(k,v); },
@@ -126,4 +80,70 @@ test('inside a Claude artifact fonts stay in window.storage even if IndexedDB op
   assert.equal(ok, true);
   assert.equal(opened, false);
   assert.equal(m.has('typewarp:font:x'), true);
+});
+
+const bytes = text => new TextEncoder().encode(text).buffer;
+function booting(extra){
+  const {c, ls} = setup(extra);
+  const removed = [];
+  c.PRESETS = [];
+  ['refreshCapChips','buildLineRows','showFontCard','refit','render','renderFontsPanel'].forEach(n => c[n] = () => {});
+  const orig = c.fontStore.remove;
+  c.fontStore.remove = async id => { removed.push(id); return orig.call(c.fontStore, id); };
+  return {c, ls, removed};
+}
+test('fonts are never deleted at startup, used or not', async () => {
+  const {c, removed} = booting();
+  await c.fontStore.put({id:'orphan', name:'n', size:3, buf:bytes('Solo|Regular|400')});
+  await c.bootFonts(Promise.resolve(true), Promise.resolve(true));
+  assert.deepEqual(removed, []);
+  assert.deepEqual(plain(await c.fontStore.ids()), ['orphan']);
+});
+test('stored fonts missing from the index join the library and the index is saved', async () => {
+  const {c, ls} = booting();
+  await c.fontStore.put({id:'old', name:'n', size:3, buf:bytes('Solo|Bold|700')});
+  await c.bootFonts(Promise.resolve(true), Promise.resolve(true));
+  assert.deepEqual(plain(c.LIB.map(m => [m.family, m.style])), [['Solo','Bold']]);
+  assert.equal(JSON.parse(ls.m.get('typewarp:library'))[0].family, 'Solo');
+});
+test('the index is read at startup without parsing fonts nobody needs yet', async () => {
+  const meta = [{id:'f1', name:'Solo Bold', family:'Solo', style:'Bold', weight:700, italic:false, size:3}];
+  const {c} = booting({'typewarp:library':JSON.stringify(meta)});
+  await c.fontStore.put({id:'f1', name:'n', size:3, buf:bytes('Solo|Bold|700')});
+  let parsed = 0; const parse = c.opentype.parse; c.opentype.parse = b => { parsed++; return parse(b); };
+  await c.bootFonts(Promise.resolve(true), Promise.resolve(true));
+  assert.equal(c.LIB.length, 1);
+  assert.equal(parsed, 0);
+});
+test('a failed index read leaves the saved index alone', async () => {
+  const {c, ls} = booting({'typewarp:library':'{broken'});
+  await c.bootFonts(Promise.resolve(true), Promise.resolve(true));
+  assert.equal(ls.m.get('typewarp:library'), '{broken');
+});
+test('a library font is parsed from storage when picked, and forgotten when its file is gone', async () => {
+  const {c} = booting();
+  const id = c.fontId(bytes('Solo|Bold|700'));
+  c.LIB = [{id, name:'x', family:'Solo', style:'Bold', weight:700, italic:false, size:3},
+           {id:'gone', name:'y', family:'Solo', style:'Thin', weight:100, italic:false, size:3}];
+  await c.fontStore.put({id, name:'n', size:3, buf:bytes('Solo|Bold|700')});
+  const e = await c.ensureFont(id);
+  assert.equal(e.style, 'Bold');
+  assert.equal(await c.ensureFont('gone'), null);
+  assert.deepEqual(plain(c.LIB.map(m => m.id)), [id]);
+});
+test('Clear removes the library index with the fonts', async () => {
+  const {c, ls} = booting({'typewarp:library':'[]'});
+  await c.fontStore.clear();
+  assert.equal(ls.m.has('typewarp:library'), false);
+});
+test('turning Remember back on writes every font that is in the library, not only the used ones', async () => {
+  const {c} = booting();
+  const stored = [];
+  c.fontStore.put = async r => { stored.push(r.id); return true; };
+  const a = c.registerFont(bytes('A|Regular|400'), 'a'), b = c.registerFont(bytes('B|Regular|400'), 'b');
+  c.FONT_BYTES[a.id] = {buf:bytes('A|Regular|400')}; c.FONT_BYTES[b.id] = {buf:bytes('B|Regular|400')};
+  c.S.remember = true; c.setDefaultFont(a.id);
+  c.persistAllFonts();
+  await new Promise(r => setTimeout(r, 20));
+  assert.deepEqual(stored.sort(), [a.id, b.id].sort());
 });

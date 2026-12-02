@@ -1,4 +1,4 @@
-/* Per-field font picker inside the text blocks: select, file dialog, file drop. */
+/* Font pickers of a text field and the shared family and style lists: family, style, file dialog, file drop. */
 "use strict";
 
 /* ---------- шрифт поля ---------- */
@@ -8,54 +8,77 @@ var fieldFileTarget = null;     /* само поле, а не номер: пок
 function escHtml(s){
   return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
 }
+function opt(value, label, selected){
+  return '<option value="'+escHtml(value)+'"'+(selected ? ' selected' : '')+'>'+escHtml(label)+'</option>';
+}
+/* начертания семейства, к которому относится шрифт id; когда оно одно, выбирать нечего */
+function styleSelectHTML(id, attrs){
+  var m = LIB.filter(function(x){ return x.id === id; })[0];
+  if(!m) return '';
+  var fam = groupFamilies(LIB).filter(function(f){ return f.key === familyKey(m.family); })[0];
+  if(!fam || fam.styles.length < 2) return '';
+  return '<select '+attrs+' aria-label="Font style">'+
+    fam.styles.map(function(s){ return opt(s.id, s.label, s.id === id); }).join('')+'</select>';
+}
+function familyOptionsHTML(selectedKey){
+  return groupFamilies(LIB).map(function(f){ return opt(f.key, f.family, f.key === selectedKey); }).join('');
+}
 function fieldFontHTML(L){
-  function opt(value, label){
-    return '<option value="'+escHtml(value)+'"'+((L.font||'')===value ? ' selected' : '')+'>'+escHtml(label)+'</option>';
-  }
-  var missing = isFontMissing(L);
+  var fe = fontFor(L), missing = isFontMissing(L);
+  var own = !!L.font && !missing;
+  var style = (!missing && fe) ? styleSelectHTML(fe.id, 'data-f="fontStyle"') : '';
   return '<div class="lfont'+(missing ? ' missing' : '')+'">'+
-    '<select data-f="font" aria-label="Field font">'+
-      opt('', 'Default font')+
-      Object.keys(FONTS).map(function(id){ return opt(id, FONTS[id].name); }).join('')+
-      (missing ? opt(L.font, 'Missing: '+(L.fontName || 'font')) : '')+
+    '<select data-f="fontFamily" aria-label="Field font family">'+
+      opt('', 'Default font', !L.font)+
+      (missing ? opt('__missing', 'Missing: '+(L.fontName || 'font'), true) : '')+
+      familyOptionsHTML(own && fe ? familyKey(fe.family) : null)+
     '</select>'+
-    '<button type="button" class="lload" data-act="loadfont" title="Load a font file for this field">Load</button>'+
-    '</div>';
+    '<button type="button" class="lload" data-act="loadfont" title="Add font files for this field">Load</button>'+
+    '</div>'+
+    (style ? '<div class="lstyle">'+style+'</div>' : '');
 }
 /* высота прописных в px при смене шрифта сохраняется */
 function setLineFont(i, id){
   var L = S.lines[i]; if(!L) return;
   var px = lineCapExact(L);
   L.font = id || null;
-  L.fontName = (id && FONTS[id]) ? FONTS[id].name : '';
+  L.fontName = (id && FONTS[id]) ? fontLabel(FONTS[id]) : '';
   L.scale = capPxToScale(px, L);
   kernSel = null;
   buildLineRows(); refit();
 }
-function assignFontFile(i, file){
-  var L = S.lines[i]; if(!L || !file) return;
-  var reader = new FileReader();
-  reader.onload = function(){
-    var entry;
-    try{ entry = registerFont(reader.result, file.name); }
-    catch(e){
-      buildLineRows();                        /* выбор в списке возвращается к прежнему */
-      var row = lineHost.children[S.lines.indexOf(L)];
-      if(row) row.querySelector('.lfont').insertAdjacentHTML('afterend',
-        '<div class="hint lfont-err">Can’t read this file. If it’s woff2, re-save it as ttf or otf.</div>');
-      return;
-    }
-    var at = S.lines.indexOf(L); if(at < 0) return;
-    storeFont(entry, reader.result, false);
-    setLineFont(at, entry.id);
-  };
-  reader.readAsArrayBuffer(file);
+/* то же поле после ожидания: за это время его могли переставить или удалить */
+function setFieldFont(L, id){
+  var at = S.lines.indexOf(L);
+  if(at >= 0) setLineFont(at, id);
+}
+function showFieldFontError(L, failed){
+  var row = lineHost.children[S.lines.indexOf(L)];
+  if(!row || !failed.length) return;
+  row.querySelector('.lfont').insertAdjacentHTML('afterend',
+    '<div class="hint lfont-err">Can’t read '+escHtml(failed.join(', '))+'. If it’s woff2, re-save it as ttf or otf.</div>');
+}
+/* смена семейства: тот же вес и наклон, а если такого нет — ближайшие */
+function chooseFieldFamily(L, key){
+  if(key === '__missing') return;
+  if(key === ''){ setFieldFont(L, null); return; }
+  var fam = groupFamilies(LIB).filter(function(f){ return f.key === key; })[0];
+  if(!fam) return;
+  var cur = fontFor(L);
+  var id = pickStyle(fam.styles, cur ? {weight:cur.weight, italic:cur.italic} : {weight:400, italic:false});
+  ensureFont(id).then(function(e){
+    if(e) setFieldFont(L, e.id); else buildLineRows();
+  });
 }
 lineHost.addEventListener('change', function(ev){
   var sel = ev.target;
-  if(sel.tagName !== 'SELECT' || sel.dataset.f !== 'font') return;
+  if(sel.tagName !== 'SELECT') return;
   var i = rowIndex(sel); if(i<0) return;
-  setLineFont(i, sel.value || null);
+  var L = S.lines[i];
+  if(sel.dataset.f === 'fontFamily') chooseFieldFamily(L, sel.value);
+  else if(sel.dataset.f === 'fontStyle') ensureFont(sel.value).then(function(e){
+    if(e) setFieldFont(L, e.id); else buildLineRows();
+  });
 });
 /* окно выбора файла браузер открывает только прямо из щелчка —
    из смены значения в списке оно молча не появлялось */
@@ -67,15 +90,18 @@ lineHost.addEventListener('click', function(ev){
   fieldFileInput.value = '';
   fieldFileInput.click();
 });
+function addFieldFonts(L, files){
+  return addFontFiles(files, {field:L}).then(function(r){ showFieldFontError(L, r.failed); });
+}
 fieldFileInput.addEventListener('change', function(){
-  assignFontFile(S.lines.indexOf(fieldFileTarget), this.files[0]);
+  addFieldFonts(fieldFileTarget, this.files);
 });
-/* файл, брошенный на блок поля, достаётся этому полю и не доходит до общего обработчика */
+/* файлы, брошенные на блок поля, достаются этому полю и не доходят до общего обработчика */
 lineHost.addEventListener('drop', function(ev){
   if(dragRow !== null || !ev.dataTransfer.files.length) return;
   var block = ev.target.closest('.lblock'); if(!block) return;
   ev.preventDefault(); ev.stopPropagation();
-  assignFontFile(+block.dataset.i, ev.dataTransfer.files[0]);
+  addFieldFonts(S.lines[+block.dataset.i], ev.dataTransfer.files);
 });
 lineHost.addEventListener('dragover', function(ev){
   if(dragRow === null) ev.preventDefault();
