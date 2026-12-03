@@ -145,3 +145,17 @@ Each step leaves the app working.
 ## Left to the builder
 
 File boundaries beyond the two new modules, divider limits, how the current pane is outlined.
+
+## Change, approved after first use: closing the editor keeps the bend
+
+Replaces "Off: the single canvas of today, each layer with its own shape again."
+
+- **Plane** creates the plane the first time, then only opens and closes the flat editor.
+- Closed: one canvas with the bent composition and its 12 points. Text, fonts, sizes and colors
+  change through the panel; typing and moving on the canvas need the editor open.
+- **Release plane**, a button under Distortion shown while a plane exists, removes the shared bend and
+  returns each layer's own shape. The plane's points are kept for the next time **(my call)**.
+- Whether the editor is open is a view setting: saved with the settings, not part of a State **(my call)**.
+- Settings saved with the plane on open with the editor open.
+
+Approaches: editing text through the bend on the single canvas was the alternative; much larger, not chosen.
