@@ -12,6 +12,16 @@ function presetSnapshot(){
   delete o.rulers; delete o.rulerGuides;   /* общие для холста, а не часть композиции */
   return o;
 }
+/* неискажённые рамки всех слоёв: по ним отражаются места и рисуется значок */
+function layerBoxes(){
+  ensureLayers();
+  var out = {};
+  S.layers.forEach(function(r){
+    var shape = layerShape(r.uid); if(!shape) return;
+    out[r.uid] = {x:shape.bb.x, y:shape.bb.y, w:shape.bb.w, h:shape.bb.h};
+  });
+  return out;
+}
 /* зеркальные варианты огибающей: точки меняются местами так,
    чтобы сохранился порядок обхода и роли контрольных точек рёбер */
 function mirrorX(h){
@@ -26,33 +36,64 @@ function mirrorY(h){
           r1:P('r2'), r2:P('r1'), c11:P('c10'), b2:P('t2'), b1:P('t1'),
           c01:P('c00'), l2:P('l1'), l1:P('l2')};
 }
-/* иконка: силуэт огибающей, вписанный в рамку превью */
-function presetIcon(st, ar){
-  var of = stateLayer(st), h = of && of.h; if(!h) return '';
-  ar = (isFinite(ar) && ar>0.05) ? ar : 4;
+/* вся композиция в зеркале: каждая огибающая и место слоя относительно середины всех рамок */
+function mirrorLayers(layers, rects, flipX, flipY){
+  var all = unionRect(layers.map(function(r){ return rects[r.uid]; }));
+  return layers.map(function(r){
+    var o = JSON.parse(JSON.stringify(r)), b = rects[r.uid];
+    if(flipX){ o.h = mirrorX(o.h); if(b) o.x += 2*(all.x+all.w/2 - (b.x+b.w/2)); }
+    if(flipY){ o.h = mirrorY(o.h); if(b) o.y += 2*(all.y+all.h/2 - (b.y+b.h/2)); }
+    return o;
+  });
+}
+function mirrorItems(){
+  var boxes = layerBoxes(), ar = (geo.bb ? geo.bb.w/geo.bb.h : 4);
+  return [['Original',false,false], ['Mirrored',true,false], ['Flipped',false,true], ['Flipped mirrored',true,true]]
+    .map(function(v){
+      var st = presetSnapshot(), moved = {};
+      var layers = mirrorLayers(st.layers, boxes, v[1], v[2]);
+      layers.forEach(function(r, i){
+        var b = boxes[r.uid];
+        if(b) moved[r.uid] = {x:b.x + r.x - st.layers[i].x, y:b.y + r.y - st.layers[i].y, w:b.w, h:b.h};
+      });
+      st.layers = layers;
+      return {label:v[0], state:st, ar:ar, boxes:moved};
+    });
+}
+/* точки края огибающей, растянутой на прямоугольник b */
+function silhouette(h, b){
   var pts=[];
-  function edge(a,b,c,d){
-    for(var i=0;i<=12;i++){ var q=bez(h[a],h[b],h[c],h[d],i/12); pts.push([q[0]*ar, q[1]]); }
-  }
-  edge('c00','t1','t2','c10');
-  edge('c10','r1','r2','c11');
-  edge('c11','b2','b1','c01');
-  edge('c01','l2','l1','c00');
+  [['c00','t1','t2','c10'], ['c10','r1','r2','c11'], ['c11','b2','b1','c01'], ['c01','l2','l1','c00']].forEach(function(e){
+    for(var i=0;i<=12;i++){
+      var q=bez(h[e[0]],h[e[1]],h[e[2]],h[e[3]],i/12);
+      pts.push([b.x+q[0]*b.w, b.y+q[1]*b.h]);
+    }
+  });
+  return pts;
+}
+/* иконка: силуэты слоёв на своих местах (один слой — по пропорции ar), вписанные в превью */
+function presetIcon(st, ar, boxes){
+  var one = stateLayer(st); if(!one || !one.h) return '';
+  ar = (isFinite(ar) && ar>0.05) ? ar : 4;
+  var shapes = [];
+  if(st.layers && st.layers.length>1 && boxes) st.layers.forEach(function(r){
+    if(r.visible !== false && boxes[r.uid]) shapes.push(silhouette(r.h, boxes[r.uid]));
+  });
+  if(!shapes.length) shapes = [silhouette(one.h, {x:0, y:0, w:ar, h:1})];
   var nx=1e9,ny=1e9,xx=-1e9,xy=-1e9;
-  pts.forEach(function(q){
+  shapes.forEach(function(pts){ pts.forEach(function(q){
     if(!isFinite(q[0])||!isFinite(q[1])) return;
     if(q[0]<nx)nx=q[0]; if(q[0]>xx)xx=q[0];
     if(q[1]<ny)ny=q[1]; if(q[1]>xy)xy=q[1];
-  });
+  });});
   var w=Math.max(xx-nx,1e-6), hh=Math.max(xy-ny,1e-6);
   var W=28, H=19, pad=2.5;
   var k=Math.min((W-pad*2)/w, (H-pad*2)/hh);
   var ox=(W-w*k)/2 - nx*k, oy=(H-hh*k)/2 - ny*k;
-  var d='';
-  pts.forEach(function(q,i){
-    d += (i?'L':'M') + (q[0]*k+ox).toFixed(1) + ' ' + (q[1]*k+oy).toFixed(1);
-  });
-  return '<svg class="picon" viewBox="0 0 '+W+' '+H+'"><path d="'+d+'Z" fill="currentColor"/></svg>';
+  var d = shapes.map(function(pts){
+    return pts.map(function(q,i){ return (i?'L':'M') + (q[0]*k+ox).toFixed(1) + ' ' + (q[1]*k+oy).toFixed(1); }).join('')+'Z';
+  }).join('');
+  return '<svg class="picon" viewBox="0 0 '+W+' '+H+'"><path d="'+d+'" fill="currentColor"/></svg>';
 }
 function renderPresets(){
   presetList.innerHTML='';
@@ -84,7 +125,7 @@ function wireRename(el, pr){
 function singleRow(pr,i){
   var r=document.createElement('div');
   r.className='prow';
-  r.innerHTML='<button class="papply" title="Apply state">'+presetIcon(pr.state, pr.ar)+'</button>'+
+  r.innerHTML='<button class="papply" title="Apply state">'+presetIcon(pr.state, pr.ar, pr.boxes)+'</button>'+
     '<input class="pname" spellcheck="false" title="Rename state">'+
     '<button class="pdel" title="Delete state">×</button>';
   wireRename(r.querySelector('.pname'), pr);
@@ -110,7 +151,7 @@ function setRow(pr,i){
     var b=document.createElement('button');
     b.className='pvar';
     b.title=it.label || pr.name;
-    b.innerHTML=presetIcon(it.state, it.ar);
+    b.innerHTML=presetIcon(it.state, it.ar, it.boxes);
     b.addEventListener('click',function(){ applyPreset(i,j); });
     grid.appendChild(b);
   });
@@ -122,10 +163,12 @@ function applyPreset(i, j){
   var st=(pr.items && j!==undefined) ? (pr.items[j] && pr.items[j].state) : pr.state;
   if(!st) return;
   CURRENT_PRESET = pr.items ? null : pr;   /* от одиночного состояния наследуется имя набора */
-  pushUndo();
+  finishTyping();
+  /* состояние заменяет слои целиком — отмена возвращает прежнюю композицию тоже целиком */
+  pushUndo(JSON.stringify({op:'state', state:presetSnapshot()}));
   Object.keys(st).forEach(function(k){ if(k in S) S[k]=JSON.parse(JSON.stringify(st[k])); });
-  PREV = null; kernSel = null;
   if(st.layers) adoptLayers();
+  PREV = null; resetSelection();
   syncUI(); refit();
 }
 var CURRENT_PRESET = null;   /* состояние, с которым сейчас работаем */
@@ -148,7 +191,7 @@ document.getElementById('presetSave').addEventListener('click',function(){
   var nm=(presetName.value||'').trim() || ('state '+(PRESETS.length+1));
   var ex=-1;
   PRESETS.forEach(function(p,i){ if(p.name===nm && !p.items) ex=i; });
-  var rec={name:nm, state:presetSnapshot(), ar:(geo.bb ? geo.bb.w/geo.bb.h : 4)};
+  var rec={name:nm, state:presetSnapshot(), ar:(geo.bb ? geo.bb.w/geo.bb.h : 4), boxes:layerBoxes()};
   if(ex>=0) PRESETS[ex]=rec; else PRESETS.push(rec);
   CURRENT_PRESET = rec;
   presetName.value='';
@@ -160,18 +203,7 @@ document.getElementById('presetMirror').addEventListener('click',function(){
   var inherited = (CURRENT_PRESET && PRESETS.indexOf(CURRENT_PRESET)>=0)
                     ? CURRENT_PRESET.name+' set' : '';
   var base = typed || inherited || 'variant';
-  var ar=(geo.bb ? geo.bb.w/geo.bb.h : 4);
-  var h0=JSON.parse(JSON.stringify(S.h));
-  var variants=[
-    {label:'Original',         h:h0},
-    {label:'Mirrored',         h:mirrorX(h0)},
-    {label:'Flipped',          h:mirrorY(h0)},
-    {label:'Flipped mirrored', h:mirrorY(mirrorX(h0))}
-  ];
-  var items=variants.map(function(v){
-    var st=presetSnapshot(); stateLayer(st).h=v.h;
-    return {label:v.label, state:st, ar:ar};
-  });
+  var items=mirrorItems();
   PRESETS.push({name:uniqueName(base), items:items});
   presetName.value='';
   persistPresets(); renderPresets();

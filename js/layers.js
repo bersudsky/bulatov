@@ -140,3 +140,39 @@ function fieldLayer(L){
   var r = (S.layers||[]).filter(function(l){ return l.uid !== S.layer && l.lines.indexOf(L) >= 0; })[0];
   return r ? r.uid : null;
 }
+
+/* ---------- отмена и сброс ---------- */
+/* каждый шаг возвращает только то, что менял: набранное после в других слоях остаётся */
+function undoLayerStep(u){
+  ensureLayers();
+  if(u.op === 'add'){
+    if(layerRecord(u.uid)) deleteLayer(u.uid);
+    if(layerRecord(u.prev)) openLayer(u.prev);
+  } else if(u.op === 'delete'){
+    stowLayer();
+    if(!layerRecord(u.record.uid)) S.layers.splice(Math.min(u.index, S.layers.length), 0, u.record);
+    if(layerRecord(u.prev)) openLayer(u.prev);
+  } else if(u.op === 'order'){
+    function at(r){ var i = u.order.indexOf(r.uid); return i < 0 ? u.order.length : i; }
+    S.layers.sort(function(a,b){ return at(a) - at(b); });
+  } else if(u.op === 'move'){
+    var r = u.uid === S.layer ? S : layerRecord(u.uid);
+    if(r){ r.x = u.x; r.y = u.y; }
+  } else if(u.op === 'state'){
+    Object.keys(u.state).forEach(function(k){ if(k in S) S[k] = u.state[k]; });
+    adoptLayers();
+    PREV = null;
+  }
+}
+/* состав, тексты, шрифты и места слоёв остаются; формы, цвета и ползунки — как в начале */
+function resetLayers(defaults){
+  ensureLayers(); stowLayer();
+  S.layers.forEach(function(r){
+    ['ink','h','mode','box','capBox','track','softLead','vscaleAll','kern'].forEach(function(k){
+      r[k] = JSON.parse(JSON.stringify(defaults[k]));
+    });
+    r.lines.forEach(function(L){ L.space = r.softLead; L.track = r.track; });
+    r.frame = null;
+  });
+  checkOut(layerRecord(S.layer));
+}

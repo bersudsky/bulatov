@@ -52,7 +52,8 @@ var UNDO=[];
    который его менял: слайдер и чипы шагов отмены не пишут, и чужой шаг не должен
    откатывать сделанное ими */
 function undoSnapshot(spaced){
-  return JSON.stringify({h:S.h, prev:PREV,
+  ensureLayers();
+  return JSON.stringify({layer:S.layer, h:S.h, prev:PREV,
     kern:S.lines.map(function(L){ return L.kern || {}; }),
     spacing: spaced ? {uid:fieldUid(S.lines[spaced.li]), prop:spaced.prop,
                        value:S.lines[spaced.li][spaced.prop]} : null,
@@ -69,6 +70,16 @@ function pushUndo(snap){
 }
 function restoreSnapshot(snap){
   var u = JSON.parse(snap), respaced = false;
+  if(u.op){                                  /* шаг над слоями: состав, место или всё состояние */
+    undoLayerStep(u);
+    resetSelection(); syncUI(); render();
+    return;
+  }
+  /* точки и кернинг принадлежат слою, в котором сделаны: он снова выбирается */
+  if(u.layer && u.layer !== S.layer){
+    if(layerRecord(u.layer)) selectLayer(u.layer);
+    else { S.rulerGuides = u.guides; render(); return; }
+  }
   S.h = u.h;
   /* без этого recompute() пересчитал бы уже возвращённые точки с рамки «после» на рамку «до» */
   PREV = u.prev;

@@ -200,13 +200,12 @@ resetBtn.addEventListener('click',function(){
   }
   clearTimeout(armed); armed=null;
   resetBtn.classList.remove('armed'); resetBtn.textContent='Reset all settings';
-  var keepLines=JSON.parse(JSON.stringify(S.lines)), keepMain=S.main, keepMem=S.remember, keepGuides=S.rulerGuides;
+  finishTyping();
+  resetLayers(DEF);
+  var keep = {layers:S.layers, layer:S.layer, remember:S.remember, rulerGuides:S.rulerGuides};
   S = JSON.parse(JSON.stringify(DEF));
-  S.lines = keepLines; S.main = keepMain;
-  S.remember = keepMem;
-  S.rulerGuides = keepGuides;
-  setAllSpacing(S.softLead);
-  setAllTracking(S.track);
-  drag={key:null,start:null,axis:null};
+  Object.keys(keep).forEach(function(k){ S[k] = keep[k]; });
+  adoptLayers();
+  resetSelection();
   syncUI(); refit();
 });

@@ -31,18 +31,24 @@ function newLayerY(){
   return (f ? f.y + f.h : S.y) + lineCapExact(S.lines[S.main] || S.lines[0])*1.35;
 }
 function layersChanged(){ resetSelection(); syncUI(); refit(); }
+function pushLayerStep(step){ pushUndo(JSON.stringify(step)); }
 function addLayerAction(){
-  finishTyping();
-  addLayer(newLayerY());
+  finishTyping(); ensureLayers();
+  var prev = S.layer, r = addLayer(newLayerY());
+  pushLayerStep({op:'add', uid:r.uid, prev:prev});
   layersChanged();
 }
 function duplicateLayerAction(uid){
-  finishTyping();
-  if(duplicateLayer(uid)) layersChanged();
+  finishTyping(); ensureLayers();
+  var prev = S.layer, r = duplicateLayer(uid); if(!r) return;
+  pushLayerStep({op:'add', uid:r.uid, prev:prev});
+  layersChanged();
 }
 function deleteLayerAction(uid){
-  finishTyping();
-  if(deleteLayer(uid)) layersChanged();
+  finishTyping(); ensureLayers();
+  var prev = S.layer, gone = deleteLayer(uid); if(!gone) return;
+  pushLayerStep({op:'delete', record:gone.record, index:gone.index, prev:prev});
+  layersChanged();
 }
 function toggleLayerAction(uid){
   finishTyping();
@@ -53,7 +59,8 @@ function toggleLayerAction(uid){
   syncUI(); render();
 }
 function orderLayerAction(from, to){
-  finishTyping();
+  finishTyping(); ensureLayers();
+  pushLayerStep({op:'order', order:S.layers.map(function(r){ return r.uid; })});
   orderLayer(from, to);
   syncUI(); render();
 }
