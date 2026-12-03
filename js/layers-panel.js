@@ -3,7 +3,7 @@
 
 /* ---------- список слоёв ---------- */
 var layerHost = document.getElementById('layerRows');
-var layerHTML = null, dragLayer = null;
+var layerHTML = null;
 
 /* верхняя строка — передний слой */
 function layerRowsHTML(){
@@ -11,7 +11,7 @@ function layerRowsHTML(){
   var last = S.layers.length < 2;
   return S.layers.slice().reverse().map(function(r){
     var on = r.uid === S.layer, shown = on || r.visible, uid = escHtml(r.uid);
-    return '<div class="lyr'+(on ? ' on' : '')+(shown ? '' : ' off')+'" draggable="true" data-uid="'+uid+'">'+
+    return '<div class="lyr'+(on ? ' on' : '')+(shown ? '' : ' off')+'" data-uid="'+uid+'">'+
       '<i class="lyrdot" style="background:'+escHtml(on ? S.ink : r.ink)+'"></i>'+
       '<button type="button" class="lyrname" data-act="pick">'+escHtml(layerName(r))+'</button>'+
       '<button type="button" class="lyrbtn lyrblk'+(isMember(r) ? ' on' : '')+'" data-act="block" title="Keep this layer in the block">Block</button>'+
@@ -75,28 +75,7 @@ layerHost.addEventListener('click', function(ev){
   else if(act === 'del') deleteLayerAction(uid);
   else if(uid !== S.layer) selectLayer(uid);
 });
-layerHost.addEventListener('dragstart', function(ev){
-  var row = ev.target.closest('.lyr'); if(!row) return;
-  dragLayer = row.dataset.uid;
-  row.classList.add('drag');
-  ev.dataTransfer.effectAllowed = 'move';
-  try{ ev.dataTransfer.setData('text/plain', dragLayer); }catch(e){}
-});
-layerHost.addEventListener('dragover', function(ev){
-  if(dragLayer === null) return;
-  ev.preventDefault();
-  var row = ev.target.closest('.lyr');
-  [].forEach.call(layerHost.children, function(c){ c.classList.toggle('over', c === row); });
-});
-layerHost.addEventListener('drop', function(ev){
-  if(dragLayer === null) return;
-  ev.preventDefault(); ev.stopPropagation();
-  var row = ev.target.closest('.lyr'), from = layerIndex(dragLayer);
-  dragLayer = null;
-  if(row && from >= 0 && layerIndex(row.dataset.uid) !== from) orderLayerAction(from, layerIndex(row.dataset.uid));
-});
-layerHost.addEventListener('dragend', function(){
-  dragLayer = null;
-  [].forEach.call(layerHost.children, function(c){ c.classList.remove('drag','over'); });
-});
+reorderable(layerHost, {row:'.lyr', skip:'.lyrbtn', move:function(from, to){
+  orderLayerAction(layerIndex(from.dataset.uid), layerIndex(to.dataset.uid));
+}});
 document.getElementById('layerAdd').addEventListener('click', function(){ addLayerAction(); });

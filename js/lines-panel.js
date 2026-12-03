@@ -30,7 +30,6 @@ function buildLineRows(){
     var al = L.align || S.align;
     var wrap = document.createElement('div');
     wrap.className = 'lblock';
-    wrap.draggable = true;
     wrap.dataset.i = i;
     wrap.classList.toggle('open', i===openIndex());
     wrap.innerHTML =
@@ -96,8 +95,6 @@ function autoGrow(ta){
   ta.style.height = '0px';
   ta.style.height = Math.max(ta.scrollHeight, 20) + 'px';
 }
-/* перенос строки перетаскиванием */
-var dragRow = null;
 lineHost.addEventListener('keydown', function(ev){
   if(ev.key!=='Enter') return;
   var ta = ev.target;
@@ -106,35 +103,9 @@ lineHost.addEventListener('keydown', function(ev){
   ev.preventDefault();                 /* Enter — новая строка-сущность */
   document.getElementById('lineAdd').click();
 });
-lineHost.addEventListener('dragstart', function(ev){
-  var r = ev.target.closest('.lblock'); if(!r) return;
-  if(ev.target.tagName === 'INPUT' || ev.target.tagName === 'TEXTAREA'){ ev.preventDefault(); return; }
-  dragRow = +r.dataset.i;
-  r.classList.add('drag');
-  ev.dataTransfer.effectAllowed = 'move';
-  try{ ev.dataTransfer.setData('text/plain', String(dragRow)); }catch(e){}
-});
-lineHost.addEventListener('dragover', function(ev){
-  if(dragRow===null) return;
-  ev.preventDefault();
-  var r = ev.target.closest('.lblock');
-  [].forEach.call(lineHost.children, function(c){ c.classList.remove('over'); });
-  if(r) r.classList.add('over');
-});
-lineHost.addEventListener('drop', function(ev){
-  if(dragRow===null) return;
-  ev.preventDefault();
-  var r = ev.target.closest('.lblock');
-  if(r){
-    var to = +r.dataset.i;
-    if(to !== dragRow) reorderLine(dragRow, to);
-  }
-  dragRow = null;
-});
-lineHost.addEventListener('dragend', function(){
-  dragRow = null;
-  [].forEach.call(lineHost.children, function(c){ c.classList.remove('drag','over'); });
-});
+/* блок поля переносят за опорную точку и свободные края: поля ввода и кнопки — свои действия */
+reorderable(lineHost, {row:'.lblock', skip:'textarea,input,select,label,.seg,button:not(.lgrip)',
+  move:function(from, to){ reorderLine(+from.dataset.i, +to.dataset.i); }});
 /* отступы принадлежат стыкам, а не строкам: после переноса цепочка сохраняет зазоры */
 function reorderLine(from, to){
   var gaps = S.lines.map(function(L){ return L.gap; });

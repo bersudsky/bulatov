@@ -1,7 +1,7 @@
 const test = require('node:test'), assert = require('node:assert/strict');
 const {load, plain} = require('./load');
 const {fakeFont} = require('./fakes');
-const FILES = ['js/state.js','js/geometry.js','js/font-library.js','js/metrics.js','js/layout.js','js/lines-panel.js','js/field-fonts.js'];
+const FILES = ['js/state.js','js/geometry.js','js/font-library.js','js/metrics.js','js/layout.js','js/reorder.js','js/lines-panel.js','js/field-fonts.js'];
 
 /* содержимое файла описывает шрифт: «Семейство|Начертание|вес|i» */
 function setup(){

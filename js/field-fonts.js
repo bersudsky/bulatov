@@ -130,11 +130,9 @@ fieldFileInput.addEventListener('change', function(){
 });
 /* файлы, брошенные на блок поля, достаются этому полю и не доходят до общего обработчика */
 lineHost.addEventListener('drop', function(ev){
-  if(dragRow !== null || !ev.dataTransfer.files.length) return;
+  if(!ev.dataTransfer.files.length) return;
   var block = ev.target.closest('.lblock'); if(!block) return;
   ev.preventDefault(); ev.stopPropagation();
   addFieldFonts(S.lines[+block.dataset.i], ev.dataTransfer.files);
 });
-lineHost.addEventListener('dragover', function(ev){
-  if(dragRow === null) ev.preventDefault();
-});
+lineHost.addEventListener('dragover', function(ev){ ev.preventDefault(); });

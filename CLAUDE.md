@@ -41,6 +41,7 @@ Open only the file for the mechanic you are changing.
 | `js/handles.js` | Point dragging, snapping to whole degrees, manual kerning, undo. |
 | `js/export.js` | SVG and PNG export. |
 | `js/controls.js` | Number scrubbing, sliders, toggles, Reset all, `syncUI()`. |
+| `js/reorder.js` | Drag to reorder rows of the layers and text lists, on pointer events (no native drag and drop). |
 | `js/lines-panel.js` | Text panel blocks (one open at a time): chips, alignment, reorder. |
 | `js/storage.js` | Settings persistence and migrations: artifact `window.storage` or `localStorage`. Keys `typewarp:*`. |
 | `js/font-store.js` | Font bytes in IndexedDB (old storage as fallback), the library index, `ensureFont()`, legacy migration, startup. |
