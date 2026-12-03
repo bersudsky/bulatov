@@ -18,7 +18,8 @@ function svgString(scale){
   }
   var paths = shapes.map(function(s){
     var d = withLayer(s.uid, function(){
-      if(s.uid !== S.layer || !geo.bb) recompute();
+      /* внутри withLayer выбран уже этот слой, а geo ещё от прежнего: считать всегда */
+      recompute();
       return curvePathData(40);
     });
     return '  <path d="'+d+'" fill="'+s.ink+'" fill-rule="nonzero"/>';

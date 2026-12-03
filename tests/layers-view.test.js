@@ -41,6 +41,15 @@ test('export holds each layer in its own color, back to front, with joint bounds
   const u = c.unionRect(c.visibleShapes().map(s => s.frame));
   assert.ok(svg.includes('viewBox="'+[u.x,u.y,u.w,u.h].map(v => v.toFixed(2)).join(' ')+'"'));
 });
+test('an unselected layer is exported with the same outline as when it is selected', () => {
+  const c = view(['js/export.js']);
+  const paths = () => [...c.svgString().matchAll(/ d="([^"]+)"/g)].map(m => m[1]);
+  /* прямая оболочка переносит любую рамку в себя — ошибку видно только на изогнутой */
+  c.S.h.c10 = [1,-0.5]; c.recompute();
+  c.openLayer('l1'); c.recompute(); const first = paths();
+  c.openLayer('b'); c.recompute(); const second = paths();
+  assert.deepEqual(second, first);
+});
 test('the export file is named after the backmost visible layer', () => {
   const c = view(['js/export.js']);
   c.openLayer('b'); c.recompute();
