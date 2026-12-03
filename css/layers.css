@@ -14,3 +14,8 @@
 .lyrbtn[disabled]{opacity:.35;pointer-events:none}
 .lyrdel{font-size:16px;line-height:1}
 .lyrname:focus-visible,.lyrbtn:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+/* Block: members in the list, the gap and alignment of the block under it. */
+.lyrblk.on,.lyrblk.on:hover{background:var(--ink);color:#fff}
+.blockrow{display:flex;gap:var(--s2);margin-top:var(--s2)}
+.blockrow[hidden]{display:none}
+.blockrow .lchip,.blockrow .seg{flex:1}

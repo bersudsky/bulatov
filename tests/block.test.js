@@ -126,3 +126,9 @@ test('with Plane off a member has no distortion to reset', () => {
   const kept = c.S.h.c10[1]; c.resetDistortion(); c.setDistortionMode('mesh');
   assert.deepEqual(plain([c.S.h.c10[1], c.S.mode, c.flatMember()]), [kept,'persp',true]);
 });
+test('typing in a member leaves the view still: the alignment line stays where it is', () => {
+  const c = joined(); c.setBlockAlign('left');
+  c.typing = {cx:c.compositionCentre()};
+  const x = c.view.x; c.S.lines[0].text = 'AAAA'; c.redrawInPlace();
+  assert.equal(c.view.x, x);
+});

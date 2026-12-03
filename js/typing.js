@@ -19,8 +19,9 @@ function redrawInPlace(){
   withPane('main', function(){
     recompute();
     var cx = compositionCentre();
+    /* в блоке на месте стоит линия выключки: за центром слоя вид не едет */
     if(typing && cx !== null){
-      if(typing.cx !== null) view.x += cx - typing.cx;
+      if(typing.cx !== null && !S.stack) view.x += cx - typing.cx;
       typing.cx = cx;
     }
     render(false);

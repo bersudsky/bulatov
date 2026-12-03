@@ -14,6 +14,7 @@ function layerRowsHTML(){
     return '<div class="lyr'+(on ? ' on' : '')+(shown ? '' : ' off')+'" draggable="true" data-uid="'+uid+'">'+
       '<i class="lyrdot" style="background:'+escHtml(on ? S.ink : r.ink)+'"></i>'+
       '<button type="button" class="lyrname" data-act="pick">'+escHtml(layerName(r))+'</button>'+
+      '<button type="button" class="lyrbtn lyrblk'+(isMember(r) ? ' on' : '')+'" data-act="block" title="Keep this layer in the block">Block</button>'+
       '<button type="button" class="lyrbtn" data-act="eye" title="Show or hide layer">'+(shown ? 'Hide' : 'Show')+'</button>'+
       '<button type="button" class="lyrbtn" data-act="dup" title="Duplicate layer">Copy</button>'+
       '<button type="button" class="lyrbtn lyrdel" data-act="del" title="Delete layer"'+(last ? ' disabled' : '')+'>×</button>'+
@@ -24,6 +25,7 @@ function layerRowsHTML(){
 function buildLayerRows(){
   var html = layerRowsHTML();
   if(html !== layerHTML){ layerHost.innerHTML = html; layerHTML = html; }
+  if(typeof syncBlockUI === 'function') syncBlockUI();
 }
 /* новый слой — под выбранным, с зазором в треть высоты своих прописных */
 function newLayerY(){
@@ -67,7 +69,8 @@ function orderLayerAction(from, to){
 layerHost.addEventListener('click', function(ev){
   var row = ev.target.closest('.lyr'); if(!row) return;
   var b = ev.target.closest('button'), act = b ? b.dataset.act : 'pick', uid = row.dataset.uid;
-  if(act === 'eye') toggleLayerAction(uid);
+  if(act === 'block') toggleBlockAction(uid);
+  else if(act === 'eye') toggleLayerAction(uid);
   else if(act === 'dup') duplicateLayerAction(uid);
   else if(act === 'del') deleteLayerAction(uid);
   else if(uid !== S.layer) selectLayer(uid);

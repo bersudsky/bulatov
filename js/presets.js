@@ -37,11 +37,18 @@ function mirrorY(h){
           r1:P('r2'), r2:P('r1'), c11:P('c10'), b2:P('t2'), b1:P('t1'),
           c01:P('c00'), l2:P('l1'), l1:P('l2')};
 }
-/* вся композиция в зеркале: каждая огибающая и место слоя относительно середины всех рамок */
-function mirrorLayers(layers, rects, flipX, flipY){
+/* вся композиция в зеркале: каждая огибающая и место слоя относительно середины всех рамок.
+   Блок переезжает на зеркальное место целиком: порядок, выключка и прямые участники те же */
+function mirrorLayers(layers, rects, flipX, flipY, block){
   var all = unionRect(layers.map(function(r){ return rects[r.uid]; }));
+  var own = unionRect(layers.filter(function(r){ return r.stack && r.visible !== false; })
+                            .map(function(r){ return rects[r.uid]; }));
+  var dx = own && flipX ? 2*(all.x+all.w/2 - (own.x+own.w/2)) : 0;
+  var dy = own && flipY ? 2*(all.y+all.h/2 - (own.y+own.h/2)) : 0;
+  if(own && block){ block.x += dx; block.top += dy; }
   return layers.map(function(r){
     var o = JSON.parse(JSON.stringify(r)), b = rects[r.uid];
+    if(o.stack){ o.x += dx; o.y += dy; return o; }
     if(flipX){ o.h = mirrorX(o.h); if(b) o.x += 2*(all.x+all.w/2 - (b.x+b.w/2)); }
     if(flipY){ o.h = mirrorY(o.h); if(b) o.y += 2*(all.y+all.h/2 - (b.y+b.h/2)); }
     return o;
@@ -58,7 +65,7 @@ function mirrorItems(){
         if(v[1]) st.plane.h = mirrorX(st.plane.h);
         if(v[2]) st.plane.h = mirrorY(st.plane.h);
       }
-      var layers = mirrorLayers(st.layers, boxes, v[1] && !bentPlane, v[2] && !bentPlane);
+      var layers = mirrorLayers(st.layers, boxes, v[1] && !bentPlane, v[2] && !bentPlane, st.block);
       layers.forEach(function(r, i){
         var b = boxes[r.uid];
         if(b) moved[r.uid] = {x:b.x + r.x - st.layers[i].x, y:b.y + r.y - st.layers[i].y, w:b.w, h:b.h};
@@ -88,9 +95,9 @@ function presetIcon(st, ar, boxes){
     shapes = [silhouette(plane.h, {x:0, y:0, w:f ? f.w/f.h : ar, h:1})];
   }
   else if(st.layers && st.layers.length>1 && boxes) st.layers.forEach(function(r){
-    if(r.visible !== false && boxes[r.uid]) shapes.push(silhouette(r.h, boxes[r.uid]));
+    if(r.visible !== false && boxes[r.uid]) shapes.push(silhouette(r.stack ? defaultHandles() : r.h, boxes[r.uid]));
   });
-  if(!shapes.length) shapes = [silhouette(one.h, {x:0, y:0, w:ar, h:1})];
+  if(!shapes.length) shapes = [silhouette(one.stack ? defaultHandles() : one.h, {x:0, y:0, w:ar, h:1})];
   var nx=1e9,ny=1e9,xx=-1e9,xy=-1e9;
   shapes.forEach(function(pts){ pts.forEach(function(q){
     if(!isFinite(q[0])||!isFinite(q[1])) return;

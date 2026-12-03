@@ -13,6 +13,8 @@ Open only the file for the mechanic you are changing.
 | `js/state.js` | Settings object `S`, defaults, canvas `view`. Loaded first. |
 | `js/colors.js` | Background and text colors, palette for canvas chrome (`chrome()`). |
 | `js/layers.js` | Layer records, the selected one checked out into `S`, structure changes, undo steps of layers, reset. |
+| `js/block-math.js` | Block arithmetic: places of members, bounds, where a joining layer goes. Pure. |
+| `js/block.js` | The block: members, measuring, settling, join, leave, alignment, place, undo step. |
 | `js/geometry.js` | Envelope math: Bezier edges, Coons patch, homography (Converging mode). |
 | `js/font-library.js` | Registry of parsed fonts (`FONTS`), the library index (`LIB`), families and styles, metrics per font, `fontFor(line)`. |
 | `js/plane.js` | Plane mode: one envelope around the flat composition, the pane role, `envelope()`, bent shapes. |
@@ -43,6 +45,7 @@ Open only the file for the mechanic you are changing.
 | `js/storage.js` | Settings persistence and migrations: artifact `window.storage` or `localStorage`. Keys `typewarp:*`. |
 | `js/font-store.js` | Font bytes in IndexedDB (old storage as fallback), the library index, `ensureFont()`, legacy migration, startup. |
 | `js/layers-panel.js` | Layers list: select, show or hide, duplicate, delete, add, reorder. |
+| `js/block-panel.js` | Block buttons, the gap and alignment row, the Distortion hint. |
 | `js/field-fonts.js` | Family and style pickers of a text field, shared list builders, file dialog, file drop. |
 | `js/presets.js` | Saved states and sets of four mirrored variations. |
 | `js/font.js` | Adding font files (several at once) to the library, and the font card. |
@@ -64,6 +67,10 @@ Checks for pure logic: `node --test tests/` (no dependencies). Not needed to run
   included, to its current frame (`settleLayers()`), because the frame is not saved. A new per-layer setting goes into `LAYER_KEYS`; anything saved
   goes through `packState()`; loading is followed by `adoptLayers()`. Touch another layer only
   inside `withLayer()`. Fields of all layers: `allLines()`.
+- The block (`S.block`, per layer `S.stack`): `recompute()` starts with `settleBlock()`, which writes
+  members' `x,y` into the layers (not inside `withLayer()`, counted by `AWAY`). So move a member
+  through `S.block`, never through its `x,y`. List order is block order. Members are flat like
+  layers under the plane; `flatMember()` is a member with no points to edit.
 - Layer position is applied inside the layout (`S.x`, `S.y`), so geometry is in canvas coordinates
   and the ruler zero is fixed.
 - Letters and the area outline have `pointer-events: none`: a redraw during a press must not remove
