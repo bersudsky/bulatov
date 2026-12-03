@@ -69,7 +69,7 @@ function render(recalc){
   var pal = chrome();
   stage.style.background = S.bg;
   stage.classList.toggle('light', pal.light);
-  stage.classList.toggle('kern', S.kernMode);
+  stage.classList.toggle('kern', S.kernMode && !(planeOn() && !planeOpen()));
   stage.classList.toggle('rulers', S.rulers);
   scheduleSave();
   drawOverlay();

@@ -7,8 +7,10 @@ var hiddenLayers = null;       /* что было включено, когда S
 
 function syncPlaneButton(){
   var b = document.getElementById('btnPlane');
-  b.classList.toggle('on', !!S.plane.on);
-  b.setAttribute('aria-pressed', S.plane.on ? 'true' : 'false');
+  var open = !!S.plane.on && S.plane.open !== false;
+  b.classList.toggle('on', open);
+  b.setAttribute('aria-pressed', open ? 'true' : 'false');
+  document.getElementById('releasePlane').hidden = !S.plane.on;
 }
 function syncViewButtons(){
   syncPlaneButton();
@@ -35,4 +37,5 @@ function toggleBothLayers(){
 Object.keys(LAYER_BUTTONS).forEach(function(key){
   document.getElementById(LAYER_BUTTONS[key]).addEventListener('click', function(){ toggleLayer(key); });
 });
-document.getElementById('btnPlane').addEventListener('click', function(){ setPlane(!planeOn()); });
+document.getElementById('btnPlane').addEventListener('click', function(){ togglePlane(); });
+document.getElementById('releasePlane').addEventListener('click', function(){ releasePlane(); });

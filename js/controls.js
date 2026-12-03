@@ -222,7 +222,7 @@ function resetAllSettings(){
   S = JSON.parse(JSON.stringify(DEF));
   Object.keys(keep).forEach(function(k){ S[k] = keep[k]; });
   /* плоскость выпрямляется, а переключатель, её направляющие и разделитель остаются */
-  S.plane.on = plane.on; S.plane.guides = plane.guides; S.plane.split = plane.split;
+  S.plane.on = plane.on; S.plane.open = plane.open; S.plane.guides = plane.guides; S.plane.split = plane.split;
   adoptLayers();
   resetSelection();
   syncUI(); refit();

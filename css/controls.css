@@ -64,3 +64,5 @@
 .swatch::-webkit-color-swatch-wrapper{padding:0}
 .swatch::-webkit-color-swatch{border:1px solid var(--line);border-radius:8px}
 .swatch::-moz-color-swatch{border:1px solid var(--line);border-radius:8px}
+/* display у .btn перебил бы атрибут hidden */
+.btn[hidden]{display:none}

@@ -6,7 +6,10 @@
    общей рамки видимых слоёв, S.plane.frame — {w,h} той рамки: он сохраняется вместе с точками */
 var PLANE_BOX = null;
 
+/* on — композиция гнётся плоскостью; open — слева открыт плоский редактор. В настройках,
+   сохранённых до появления open, редактор открыт */
 function planeOn(){ return !!(S.plane && S.plane.on); }
+function planeOpen(){ return planeOn() && S.plane.open !== false; }
 function planeBox(shapes){ return unionRect(shapes.map(function(s){ return s.bb; })); }
 function planeCurrentBox(){ return PLANE_BOX; }
 /* null — гнуть нечего: точки остаются как были */
@@ -46,8 +49,12 @@ function bendShape(shape, rough){
 }
 
 /* ---------- чьи 12 точек правят ---------- */
-/* 'normal' — обычный холст, 'flat' — плоская половина, 'bent' — изогнутая композиция */
-function paneRole(){ return !planeOn() ? 'normal' : currentPane() === 'bent' ? 'bent' : 'flat'; }
+/* 'normal' — обычный холст, 'flat' — плоская половина, 'bent' — изогнутая композиция:
+   правая половина или единственный холст при закрытом редакторе */
+function paneRole(){
+  if(!planeOn()) return 'normal';
+  return planeOpen() && currentPane() !== 'bent' ? 'flat' : 'bent';
+}
 /* огибающая под рукой: плоскости на изогнутой стороне, иначе выбранного слоя. h меняют на месте */
 function envelope(){
   if(paneRole() !== 'bent') return {h:S.h, box:geo.bb, mode:S.mode, warp:warpUV};
@@ -70,12 +77,24 @@ function bentShapes(shapes, rough){
     return shape;
   });
 }
-function setPlane(on){
+function switchPlane(change){
   finishTyping(); resetSelection();
   deselectGuide();                              /* выделение принадлежало прежней половине */
-  S.plane.on = !!on;
+  change();
   usePane('main'); applyPanes();
   recompute(); syncPlane(); syncUI(); refit();
+}
+/* создать плоскость и открыть редактор — или снять её: слои возвращают свои формы,
+   точки плоскости остаются до следующего раза */
+function setPlane(on){
+  switchPlane(function(){ S.plane.on = !!on; if(on) S.plane.open = true; });
+}
+function releasePlane(){ setPlane(false); }
+/* редактор открыли или закрыли: изгиб остаётся */
+function setPlaneOpen(open){ switchPlane(function(){ S.plane.open = !!open; }); }
+/* кнопка Plane: в первый раз создаёт плоскость, дальше открывает и закрывает редактор */
+function togglePlane(){
+  if(!planeOn()) setPlane(true); else setPlaneOpen(!planeOpen());
 }
 /* плоскость из сохранённого состояния: переключатель, точки, режим и рамка. Направляющие и
    разделитель остаются свои. В старом состоянии плоскости нет — она только выключается */

@@ -64,7 +64,7 @@ function guideSnapshot(){ return JSON.stringify({op:'guides', role:paneRole(), g
 /* список возвращается туда, откуда снят; плоскую половину без плоскости не увидеть */
 function restoreGuides(u){
   setGuideList(u.role, u.guides);
-  if(u.role === 'flat' && !planeOn()) setPlane(true); else render();
+  if(u.role === 'flat' && !planeOpen()) setPlane(true); else render();
 }
 /* метка поля: номер после перестановки указывал бы уже на другое */
 function fieldUid(L){
@@ -93,7 +93,7 @@ function restoreSnapshot(snap){
     if(layerRecord(u.layer)) selectLayer(u.layer);
     else { S.rulerGuides = u.guides; render(); return; }
   }
-  /* в плоскости формы слоёв не видны, а повтора отмены нет: шаг, меняющий форму, выключает её */
+  /* в плоскости формы слоёв не видны, а повтора отмены нет: шаг, меняющий форму, снимает её */
   var hidden = planeOn() && !sameShape(refitHandles(u.h, u.prev, PREV), S.h);
   S.h = u.h;
   /* без этого recompute() пересчитал бы уже возвращённые точки с рамки «после» на рамку «до» */
@@ -107,7 +107,7 @@ function restoreSnapshot(snap){
     target[sp.prop] = sp.value;
   }
   if(respaced) buildLineRows();          /* чипы Leading должны показать возвращённое */
-  if(hidden) setPlane(false); else render();
+  if(hidden) releasePlane(); else render();
 }
 function sameShape(a, b){
   return KEYS.every(function(k){ return Math.hypot(a[k][0]-b[k][0], a[k][1]-b[k][1]) < 1e-4; });

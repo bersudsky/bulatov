@@ -14,7 +14,7 @@ var ACTIVE = 'main';       /* где нажимали или крутили по
 
 function currentPane(){ return CURRENT; }
 function activePane(){ return ACTIVE; }
-function paneIds(){ return planeOn() ? ['main','bent'] : ['main']; }
+function paneIds(){ return planeOpen() ? ['main','bent'] : ['main']; }
 function setPane(id){
   if(id === CURRENT) return;
   PANES[CURRENT].view = view;
@@ -43,7 +43,7 @@ function markActivePane(){
 }
 /* до любых измерений: размеры половин зависят от того, включена ли плоскость */
 function applyPanes(){
-  var on = planeOn(), stage = document.querySelector('.stage');
+  var on = planeOpen(), stage = document.querySelector('.stage');
   if(!on && ACTIVE !== 'main') usePane('main');
   stage.classList.toggle('split', on);
   stage.classList.toggle('stacked', on && panesStacked(stage.clientWidth));

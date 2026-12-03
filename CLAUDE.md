@@ -68,7 +68,8 @@ Checks for pure logic: `node --test tests/` (no dependencies). Not needed to run
   and the ruler zero is fixed.
 - Letters and the area outline have `pointer-events: none`: a redraw during a press must not remove
   the pressed node, or the browser drops the double-click.
-- Plane mode (`S.plane`): while on, a layer's own warp is identity and its stored `h` and `frame`
+- Plane mode (`S.plane`): `on` — the plane exists, `open` — the flat editor is shown (`planeOpen()`);
+  closed, the single canvas has the `bent` role. While on, a layer's own warp is identity and its stored `h` and `frame`
   stay untouched; the plane is a second envelope applied to the flat outlines. Code that edits the
   12 points takes its target from `envelope()`, never from `S.h` or `geo.bb` directly.
 - Two canvases: `svg`, `overlayEl` and `view` point at the current pane. Listen with `canvasOn()`,

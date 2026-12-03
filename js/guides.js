@@ -17,7 +17,7 @@ function setGuideList(role, list){ if(role === 'flat') S.plane.guides = list; el
 function paneGuides(){ return guideList(paneRole()); }
 function setPaneGuides(list){ setGuideList(paneRole(), list); }
 /* половина, где виден список роли */
-function guidePane(role){ return planeOn() && role !== 'flat' ? 'bent' : 'main'; }
+function guidePane(role){ return planeOpen() && role !== 'flat' ? 'bent' : 'main'; }
 function selectGuide(id, ray){ guideSel = id; guideRay = ray; guideRole = paneRole(); }
 function selectionHere(){ return !planeOn() || guidePane(guideRole) === currentPane(); }
 
