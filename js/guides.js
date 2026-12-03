@@ -71,7 +71,14 @@ function deselectGuide(){
   guideSel = guideRay = null; drawOverlay();
   return true;
 }
+/* отмена могла убрать выбранное */
+function pruneGuideSelection(){
+  if(guideSel === null) return;
+  var g = guideById(guideSel);
+  if(!g || (guideRay !== null && !(g.rays && rayById(g, guideRay)))) guideSel = guideRay = null;
+}
 function deleteSelectedGuide(){
+  pruneGuideSelection();
   var g = guideById(guideSel);
   if(!g || !S.rulers) return false;
   closeGuidePopup(false);
@@ -88,7 +95,11 @@ function guideAngle(g, ray){ return normAngle(guideLine(g, ray).angle); }
 /* поворот вокруг pivot (точка холста); ровно 0 и 90 — снова обычная направляющая */
 function setGuideAngle(g, ray, angle, pivot){
   var a = normAngle(angle);
-  if(g.rays){ rayById(g, ray).angle = a; return; }
+  if(g.rays){
+    var r = rayById(g, ray);
+    if(Math.abs(a - r.angle) > 150) r.grip = -r.grip;      /* шаг через 180: маркер остаётся на месте */
+    r.angle = a; return;
+  }
   var zero = rulerZero(), q = projectOnLine(pivot, guideLine(g, null));
   var x = Math.round((q.x-zero.x)*100)/100 || 0, y = Math.round((q.y-zero.y)*100)/100 || 0;
   delete g.axis; delete g.pos; delete g.x; delete g.y; delete g.angle;
@@ -96,11 +107,12 @@ function setGuideAngle(g, ray, angle, pivot){
   else if(a === 90){ g.axis = 'x'; g.pos = x; }
   else { g.x = x; g.y = y; g.angle = a; }
 }
-/* введённое в окне: непонятное и прежнее ничего не меняют и шага отмены не пишут */
-function commitGuideAngle(g, ray, text, pivot){
+/* введённое в окне: непонятное и прежнее ничего не меняют и шага отмены не пишут.
+   repeat — удержанная клавиша: шаг уже записан первым нажатием */
+function commitGuideAngle(g, ray, text, pivot, repeat){
   var t = String(text).trim().replace(',', '.'), n = Number(t);
   if(!t || !isFinite(n) || normAngle(n) === guideAngle(g, ray)) return false;
-  pushUndo(guideSnapshot());
+  if(!repeat) pushUndo(guideSnapshot());
   setGuideAngle(g, ray, n, pivot);
   render(false);
   return true;
@@ -212,6 +224,7 @@ function guidePath(g, l, cw, ch){
 }
 overlayLayer(50, function(grp){
   if(!S.rulers) return;
+  pruneGuideSelection();
   var pal = chrome(), cw = svg.clientWidth, ch = svg.clientHeight;
   S.rulerGuides.forEach(function(g){
     guideLines([g], rulerZero()).forEach(function(l){

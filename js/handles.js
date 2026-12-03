@@ -148,6 +148,19 @@ svg.addEventListener('pointerdown', function(ev){
   document.getElementById('hudDrag').innerHTML = 'POINT <b>'+key.toUpperCase()+'</b>';
   render();
 });
+/* направляющая главнее целых градусов. at — точка после них, free — до; обе в долях рамки.
+   Без замка меряем от курсора, с замком — от самой точки: она идёт по свободному направлению,
+   пока не встретит линию, а запертая координата не меняется */
+function guidedPoint(p, at, free, axis){
+  var bb = geo.bb, from = axis ? {x:bb.x+free[0]*bb.w, y:bb.y+free[1]*bb.h} : p;
+  var gs = snapToGuides(from, S.rulerGuides, rulerZero(), 6*unitsPerPx(),
+                        {x: axis!=='VERTICAL', y: axis!=='HORIZONTAL'});
+  if(!gs.sx && !gs.sy) return at;
+  var out = axis ? [axis==='VERTICAL' ? free[0] : at[0], axis==='HORIZONTAL' ? free[1] : at[1]] : [at[0], at[1]];
+  if(gs.sx) out[0] = (gs.x-bb.x)/bb.w;
+  if(gs.sy) out[1] = (gs.y-bb.y)/bb.h;
+  return out;
+}
 var kernDrag = null;
 /* ближайший стык между буквами под точкой холста */
 function glyphAt(p){
@@ -198,14 +211,9 @@ svg.addEventListener('pointermove', function(ev){
   } else {
     drag.axis = null;
   }
+  var free = [nu, nv];
   if(S.snap && drag.key.charAt(0)==='c'){ var q=snapCorner(drag.key, nu, nv); nu=q[0]; nv=q[1]; }
-  if(S.snap && S.rulers){
-    /* направляющая главнее целых градусов; меряем от курсора, заблокированная ось не липнет */
-    var gs = snapToGuides(p, S.rulerGuides, rulerZero(), 6*unitsPerPx(),
-                          {x: axis!=='VERTICAL', y: axis!=='HORIZONTAL'});
-    if(gs.sx) nu = (gs.x-bb.x)/bb.w;
-    if(gs.sy) nv = (gs.y-bb.y)/bb.h;
-  }
+  if(S.snap && S.rulers){ var held = guidedPoint(p, [nu,nv], free, axis); nu=held[0]; nv=held[1]; }
   document.getElementById('hudDrag').innerHTML =
     'POINT <b>'+drag.key.toUpperCase()+'</b>' + (axis ? '&nbsp;&nbsp; AXIS <b>'+axis+'</b>' : '') +
     (drag.key.charAt(0)==='c' && geo.bb ?

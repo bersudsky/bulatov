@@ -36,9 +36,9 @@ function openGuidePopup(target, at){
   guideBox.style.left = Math.max(8, Math.min(at.x+12, stage.clientWidth-w-8)) + 'px';
   guideBox.style.top = Math.max(8, Math.min(at.y+12, stage.clientHeight-h-8)) + 'px';
 }
-function applyGuidePopup(){
+function applyGuidePopup(repeat){
   var g = guidePopTarget(); if(!g) return;
-  if(guideInput.value !== guidePop.text) commitGuideAngle(g, guidePop.ray, guideInput.value, guidePop.pivot);
+  if(guideInput.value !== guidePop.text) commitGuideAngle(g, guidePop.ray, guideInput.value, guidePop.pivot, repeat);
   fillGuidePopup();                     /* непонятное значение уступает прежнему */
 }
 function closeGuidePopup(commit){
@@ -67,7 +67,7 @@ guideInput.addEventListener('keydown', function(ev){
     var now = Number(guideInput.value.replace(',', '.'));
     if(!isFinite(now)) now = guideAngle(g, guidePop.ray);
     guideInput.value = String(normAngle(now + (ev.key === 'ArrowUp' ? 1 : -1)*(ev.shiftKey ? 10 : 1)));
-    applyGuidePopup();
+    applyGuidePopup(ev.repeat);
   }
 });
 document.getElementById('guideAddLine').addEventListener('click', function(){
@@ -90,6 +90,8 @@ document.getElementById('guideDel').addEventListener('click', function(){
   guideSel = guidePop.gid; guideRay = null;
   deleteSelectedGuide();
 });
+/* холст уезжает из-под окна */
+svg.addEventListener('wheel', function(){ closeGuidePopup(true); }, {passive:true});
 /* нажатия на холст закрывают окно сами (deselectGuide), здесь — всё остальное */
 document.addEventListener('pointerdown', function(ev){
   if(guidePop && !guideBox.contains(ev.target) && !svg.contains(ev.target)) closeGuidePopup(true);

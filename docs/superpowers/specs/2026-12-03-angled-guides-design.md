@@ -1,6 +1,6 @@
 # Type Warp: angled and converging guides
 
-Date: 2026-12-03. Status: waiting for approval. Built on `claude/project-continuation-edd617` (layers).
+Date: 2026-12-03. Status: approved and built. Built on `claude/project-continuation-edd617` (layers).
 
 **(my call)** marks a decision that was not discussed. Check those first.
 
@@ -66,8 +66,9 @@ Failure even if it works: lost existing guides, a second behaviour for old guide
   angle and the angle to the nearest other line of the set.
 - Drag the diamond: the whole set moves. It may sit far outside the lettering; zoom out to place it.
 - A marker stays where it was last dragged along its line (at first 120 screen px from the point). When
-  that spot is off screen, the marker is drawn in the middle of the visible part of the line, so the
-  line can still be turned when the meeting point is far away. **(my call)**
+  that spot is off screen, it moves in along its own side of the line; when the meeting point is off
+  screen too, it sits in the middle of the visible part, so the line can still be turned. Changed after
+  review: always using the middle piled the markers onto the point when zoomed in. **(my call)**
 - Click a line or marker for the window: **Angle**, **Add line**, **Delete line**, **Delete set**.
   A new line goes halfway between the chosen one and the next line counterclockwise, and becomes the
   chosen one. **(my call: where it goes)**

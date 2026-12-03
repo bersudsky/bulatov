@@ -63,8 +63,9 @@ function rayGap(g, rayId){
 }
 
 /* ---------- маркеры ---------- */
-/* где нарисовать маркер (экран): на своём месте, а если оно за краем — посередине видимой
-   части линии, чтобы её можно было повернуть и при далёкой точке; null — линии не видно */
+/* где нарисовать маркер (экран): на своём месте. Если оно за краем, а точка видна — дальше
+   по своей стороне линии, насколько пускает экран (или по другой, когда на своей тесно);
+   если не видна и точка — посередине видимой части. null — линии не видно */
 function markerPoint(g, ray){
   var d = dirOf(ray.angle), c = setCenter(g);
   var at = canvasToScreen(c.x + d.x*ray.grip, c.y + d.y*ray.grip);
@@ -78,6 +79,12 @@ function markerPoint(g, ray){
   });
   if(!(t0 <= t1)) return null;
   var t = (t0+t1)/2;
+  if(t0 <= 0 && t1 >= 0){
+    var reach = Math.hypot(at.x-p.x, at.y-p.y), side = ray.grip < 0 ? -1 : 1;
+    function room(s){ return s > 0 ? t1 : -t0; }
+    if(room(side) < 40 && room(-side) > room(side)) side = -side;
+    t = side * Math.min(reach, Math.max(room(side)-30, room(side)/2));
+  }
   return {x:p.x + d.x*t, y:p.y + d.y*t};
 }
 function setMarkAt(p){
