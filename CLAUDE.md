@@ -1,6 +1,6 @@
 # Type Warp
 
-Browser tool that warps a font's outlines along a 12-point envelope and exports SVG/PNG.
+Browser tool that warps a font's outlines along 12-point envelopes, one per layer, and exports SVG/PNG.
 Static site, no build step. Live at https://bersudsky.github.io/bulatov/ (GitHub Pages, `main`, repo root).
 
 ## Where things live
@@ -12,6 +12,7 @@ Open only the file for the mechanic you are changing.
 | `index.html` | Markup only. Load order of scripts matters. |
 | `js/state.js` | Settings object `S`, defaults, canvas `view`. Loaded first. |
 | `js/colors.js` | Background and text colors, palette for canvas chrome (`chrome()`). |
+| `js/layers.js` | Layer records, the selected one checked out into `S`, structure changes, undo steps of layers, reset. |
 | `js/geometry.js` | Envelope math: Bezier edges, Coons patch, homography (Converging mode). |
 | `js/font-library.js` | Registry of parsed fonts (`FONTS`), the library index (`LIB`), families and styles, metrics per font, `fontFor(line)`. |
 | `js/metrics.js` | Cap height, x-height, ascender, descender; Vertical trim frame. |
@@ -27,6 +28,7 @@ Open only the file for the mechanic you are changing.
 | `js/boxes.js` | Boxes layer: one warped outline per text field. |
 | `js/caret.js` | Cursor math for typing on the canvas (pure functions). |
 | `js/typing.js` | Typing on the canvas: hidden textarea, caret and selection along the warp. |
+| `js/layers-view.js` | Shapes of all visible layers (unselected ones cached), selecting and moving layers on the canvas. |
 | `js/view-toggles.js` | Canvas buttons for Points (`S.mesh`) and Boxes (`S.guides`), Shift+G. |
 | `js/viewport.js` | Zoom, pan, keyboard shortcuts, resize. |
 | `js/handles.js` | Point dragging, snapping to whole degrees, manual kerning, undo. |
@@ -35,6 +37,7 @@ Open only the file for the mechanic you are changing.
 | `js/lines-panel.js` | Text panel blocks (one open at a time): chips, alignment, reorder. |
 | `js/storage.js` | Settings persistence and migrations: artifact `window.storage` or `localStorage`. Keys `typewarp:*`. |
 | `js/font-store.js` | Font bytes in IndexedDB (old storage as fallback), the library index, `ensureFont()`, legacy migration, startup. |
+| `js/layers-panel.js` | Layers list: select, show or hide, duplicate, delete, add, reorder. |
 | `js/field-fonts.js` | Family and style pickers of a text field, shared list builders, file dialog, file drop. |
 | `js/presets.js` | Saved states and sets of four mirrored variations. |
 | `js/font.js` | Adding font files (several at once) to the library, and the font card. |
@@ -42,7 +45,7 @@ Open only the file for the mechanic you are changing.
 | `js/google-catalog.js` | Google Fonts catalog (`data/google-fonts.json`), filtering, file URLs, downloading a family. |
 | `js/google-dialog.js` | Google Fonts dialog: search, filters, list, Add. |
 | `js/main.js` | Startup. Loaded last. |
-| `css/*.css` | Split by area, loaded in cascade order: base, panel, lines, fonts, controls, states, stage, overlay. |
+| `css/*.css` | Split by area, loaded in cascade order: base, panel, lines, layers, fonts, controls, states, stage, overlay. |
 
 `tools/build-google-catalog.py` regenerates `data/google-fonts.json` (run when the list should be refreshed).
 
@@ -50,6 +53,15 @@ Checks for pure logic: `node --test tests/` (no dependencies). Not needed to run
 
 ## How the code is wired
 
+- Layers: `S.layers` holds records back to front. The selected layer is checked out into the
+  `LAYER_KEYS` of `S` and into `PREV`, and its record is stale: read it through `layerLines()`,
+  `stowLayer()` or `packState()`. A new per-layer setting goes into `LAYER_KEYS`; anything saved
+  goes through `packState()`; loading is followed by `adoptLayers()`. Touch another layer only
+  inside `withLayer()`. Fields of all layers: `allLines()`.
+- Layer position is applied inside the layout (`S.x`, `S.y`), so geometry is in canvas coordinates
+  and the ruler zero is fixed.
+- Letters and the area outline have `pointer-events: none`: a redraw during a press must not remove
+  the pressed node, or the browser drops the double-click.
 - Classic scripts with `defer`, sharing one global scope. No modules, so the page also opens from disk.
 - A file may call functions from any other file inside event handlers. Code that runs at load time
   may only use what is defined in the same or an earlier file. Startup calls belong in `main.js`.
