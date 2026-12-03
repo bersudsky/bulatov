@@ -72,7 +72,9 @@ function restoreSnapshot(snap){
   var u = JSON.parse(snap), respaced = false;
   if(u.op){                                  /* шаг над слоями: состав, место или всё состояние */
     undoLayerStep(u);
-    resetSelection(); syncUI(); render();
+    resetSelection(); syncUI();
+    /* вернулся другой состав — вид подгоняется, как при самом действии; перенос вид не трогает */
+    if(u.op === 'move') render(); else refit();
     return;
   }
   /* точки и кернинг принадлежат слою, в котором сделаны: он снова выбирается */
