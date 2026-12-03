@@ -26,26 +26,29 @@ function svgEl(tag, attrs, parent){
   return e;
 }
 var OVERLAY_LAYERS = [], OVERLAY_TOOLS = [];
-function overlayLayer(order, draw){
-  OVERLAY_LAYERS.push({order:order, draw:draw});
+/* where 'text' — инструмент набора и раскладки: на изогнутой стороне его нет */
+function overlayHere(item){ return !(item.where === 'text' && paneRole() === 'bent'); }
+function overlayLayer(order, draw, where){
+  OVERLAY_LAYERS.push({order:order, draw:draw, where:where});
   OVERLAY_LAYERS.sort(function(a,b){ return a.order-b.order; });
 }
 /* перерисовывает только слой — буквы не трогает */
 function drawOverlay(){
   overlayEl.innerHTML = '';
-  OVERLAY_LAYERS.forEach(function(l){ l.draw(svgEl('g', {}, overlayEl)); });
+  OVERLAY_LAYERS.filter(overlayHere).forEach(function(l){ l.draw(svgEl('g', {}, overlayEl)); });
 }
 
 /* инструмент: hit(p) -> null | {key, cursor, hover(), leave(), start(ev) -> session|null}
    session: {move(ev), end(ev), cancel()} */
-function overlayTool(priority, hit){
-  OVERLAY_TOOLS.push({priority:priority, hit:hit});
+function overlayTool(priority, hit, where){
+  OVERLAY_TOOLS.push({priority:priority, hit:hit, where:where});
   OVERLAY_TOOLS.sort(function(a,b){ return b.priority-a.priority; });
 }
 var overlaySession = null, overlayHover = null;
 function overlayHit(p, minPriority){
   for(var i=0;i<OVERLAY_TOOLS.length;i++){
     if(OVERLAY_TOOLS[i].priority < (minPriority||0)) break;
+    if(!overlayHere(OVERLAY_TOOLS[i])) continue;
     var h = OVERLAY_TOOLS[i].hit(p);
     if(h) return h;
   }

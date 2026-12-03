@@ -134,10 +134,24 @@ function flatEdge(){
 
 document.getElementById('mode').addEventListener('click',function(ev){
   var b=ev.target.closest('button'); if(!b) return;
-  S.mode=b.dataset.m;
-  [].forEach.call(this.children,function(c){c.classList.toggle('on', c===b);});
-  refit();
+  setDistortionMode(b.dataset.m);
 });
+/* пока плоскость включена, группа Distortion правит её */
+function setDistortionMode(m){
+  if(planeOn()) S.plane.mode = m; else S.mode = m;
+  syncModeUI(); refit();
+}
+function syncModeUI(){
+  var mode = planeOn() ? S.plane.mode : S.mode;
+  [].forEach.call(document.getElementById('mode').children,function(c){
+    c.classList.toggle('on', c.dataset.m===mode);
+  });
+}
+function resetDistortion(){
+  if(planeOn()){ pushUndo(planeSnapshot()); S.plane.h = defaultHandles(); }
+  else { pushUndo(); S.h = defaultHandles(); }
+  refit();
+}
 document.getElementById('boxMetrics').addEventListener('change',function(){
   S.box = this.checked ? 'metrics' : 'ink';
   syncBoxUI(); refit();
@@ -153,9 +167,7 @@ function syncBoxUI(){
   row.style.opacity = on ? '' : '.45';
   row.style.pointerEvents = on ? '' : 'none';
 }
-document.getElementById('resetHandles').addEventListener('click',function(){
-  pushUndo(); S.h = defaultHandles(); refit();
-});
+document.getElementById('resetHandles').addEventListener('click', resetDistortion);
 document.getElementById('kernReset').addEventListener('click',function(){
   pushUndo();
   S.lines.forEach(function(L){ L.kern = {}; });
@@ -182,9 +194,7 @@ function syncUI(){
   ['kern','kernMode','snap','vlock','expFrame','rulers','remember'].forEach(function(id){ document.getElementById(id).checked=S[id]; });
   buildLineRows();
   buildLayerRows();
-  [].forEach.call(document.getElementById('mode').children,function(c){
-    c.classList.toggle('on', c.dataset.m===S.mode);
-  });
+  syncModeUI();
   document.getElementById('boxMetrics').checked = (S.box==='metrics');
   document.getElementById('capBox').checked = !!S.capBox;
   syncBoxUI();

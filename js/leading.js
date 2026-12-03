@@ -134,7 +134,7 @@ overlayTool(60, function(p){
     hover: function(){ leadingActive = j.lower; },
     leave: function(){ leadingActive = null; },
     start: function(ev){ return leadingSession(j, ev); }};
-});
+}, 'text');
 
 function drawBadge(g, x, y, text, pal){
   var w = text.length*7 + 16;
@@ -166,4 +166,4 @@ overlayLayer(60, function(g){
   var px = Math.round(Math.hypot(wb.x-wa.x, wb.y-wa.y)) * (b < a ? -1 : 1);
   var w = drawBadge(g, mid.x+28, mid.y, L[cur.prop]+'%', pal);
   drawBadge(g, mid.x+28+w+4, mid.y, px+' px', pal);
-});
+}, 'text');

@@ -15,7 +15,7 @@ function quantAngle(a){
 /* ставим угол так, чтобы оба прилегающих ребра имели целые углы:
    пересечение двух прямых, проведённых от неподвижных концов рёбер */
 function snapCorner(key, nu, nv){
-  var bb=geo.bb, e=EDGES[key];
+  var bb=envelope().box, e=EDGES[key];
   var Px=bb.x+nu*bb.w, Py=bb.y+nv*bb.h;
   var Aw = hPos(e.h[0]===key ? e.h[1] : e.h[0]);   // неподвижный конец гориз. ребра
   var Bw = hPos(e.v[0]===key ? e.v[1] : e.v[0]);   // неподвижный конец верт. ребра
@@ -72,6 +72,7 @@ function pushUndo(snap){
 }
 function restoreSnapshot(snap){
   var u = JSON.parse(snap), respaced = false;
+  if(u.op === 'plane'){ restorePlane(u); return; }
   /* окно угла относится к тому, что сейчас заменят */
   if(typeof closeGuidePopup === 'function') closeGuidePopup(false);
   if(u.op === 'guides'){ S.rulerGuides = u.guides; render(); return; }
@@ -123,7 +124,7 @@ svg.addEventListener('pointerdown', function(ev){
   /* порядок: линейки, точки искажения, остальные инструменты слоя, кернинг, сдвиг холста */
   deselectGuide();                      /* нажатие на направляющую выделит её снова */
   if(overlayPointerDown(ev, key ? 100 : 0)) return;
-  if(S.kernMode && !key){
+  if(S.kernMode && !key && paneRole() !== 'bent'){
     var hit = glyphAt(toSvg(ev));
     if(hit){
       pushUndo();
@@ -142,17 +143,22 @@ svg.addEventListener('pointerdown', function(ev){
     document.querySelector('.stage').classList.add('panning');
     return;
   }
-  pushUndo();
-  drag.key=key; drag.start=[S.h[key][0], S.h[key][1]]; drag.axis=null;
+  pushPointStep();
+  var h = envelope().h;
+  drag.key=key; drag.start=[h[key][0], h[key][1]]; drag.axis=null;
   svg.setPointerCapture(ev.pointerId);
   document.getElementById('hudDrag').innerHTML = 'POINT <b>'+key.toUpperCase()+'</b>';
-  render();
+  redrawPoints();
 });
+/* шаг отмены точки — той огибающей, чью точку взяли */
+function pushPointStep(){ pushUndo(paneRole() === 'bent' ? planeSnapshot() : undefined); }
+/* точки плоскости не меняют раскладку: слои берутся готовыми */
+function redrawPoints(){ render(paneRole() !== 'bent'); }
 /* направляющая главнее целых градусов. at — точка после них, free — до; обе в долях рамки.
    Без замка меряем от курсора, с замком — от самой точки: она идёт по свободному направлению,
    пока не встретит линию, а запертая координата не меняется */
 function guidedPoint(p, at, free, axis){
-  var bb = geo.bb, from = axis ? {x:bb.x+free[0]*bb.w, y:bb.y+free[1]*bb.h} : p;
+  var bb = envelope().box, from = axis ? {x:bb.x+free[0]*bb.w, y:bb.y+free[1]*bb.h} : p;
   var gs = snapToGuides(from, S.rulerGuides, rulerZero(), 6*unitsPerPx(),
                         {x: axis!=='VERTICAL', y: axis!=='HORIZONTAL'});
   if(!gs.sx && !gs.sy) return at;
@@ -197,8 +203,9 @@ svg.addEventListener('pointermove', function(ev){
     render(false);
     return;
   }
-  if(!drag.key || !geo.bb) return;
-  var p = toSvg(ev), bb=geo.bb;
+  var env = envelope();
+  if(!drag.key || !env.box) return;
+  var p = toSvg(ev), bb=env.box;
   var nu = (p.x-bb.x)/bb.w, nv=(p.y-bb.y)/bb.h, axis='';
   if(S.vlock && drag.start){
     nu = drag.start[0]; axis='VERTICAL';       // vertical lock
@@ -216,14 +223,14 @@ svg.addEventListener('pointermove', function(ev){
   if(S.snap && S.rulers){ var held = guidedPoint(p, [nu,nv], free, axis); nu=held[0]; nv=held[1]; }
   document.getElementById('hudDrag').innerHTML =
     'POINT <b>'+drag.key.toUpperCase()+'</b>' + (axis ? '&nbsp;&nbsp; AXIS <b>'+axis+'</b>' : '') +
-    (drag.key.charAt(0)==='c' && geo.bb ?
+    (drag.key.charAt(0)==='c' ?
       '&nbsp;&nbsp; H <b>'+cornerAngles(drag.key).h.toFixed(0)+'°</b>&nbsp;&nbsp; V <b>'+cornerAngles(drag.key).v.toFixed(0)+'°</b>' : '');
-  var old = S.h[drag.key], dx=nu-old[0], dy=nv-old[1];
-  S.h[drag.key]=[nu,nv];
+  var old = env.h[drag.key], dx=nu-old[0], dy=nv-old[1];
+  env.h[drag.key]=[nu,nv];
   if(LINK[drag.key]) LINK[drag.key].forEach(function(pair){
-    var t=S.h[pair[0]]; S.h[pair[0]]=[t[0]+dx*pair[1], t[1]+dy*pair[1]];
+    var t=env.h[pair[0]]; env.h[pair[0]]=[t[0]+dx*pair[1], t[1]+dy*pair[1]];
   });
-  render();
+  redrawPoints();
 });
 function endDrag(ev){
   if(ev.type==='pointercancel') overlayCancel(); else if(overlayPointerUp(ev)) return;
@@ -231,19 +238,19 @@ function endDrag(ev){
   if(pan.on){
     pan.on=false; document.querySelector('.stage').classList.remove('panning');
     /* не сдвинули — значит щёлкнули: выбрать поле под курсором */
-    if(ev.type==='pointerup' && Math.hypot(ev.clientX-pan.x, ev.clientY-pan.y) < 3) selectFieldAt(overlayPoint(ev));
+    if(ev.type==='pointerup' && paneRole() !== 'bent' && Math.hypot(ev.clientX-pan.x, ev.clientY-pan.y) < 3) selectFieldAt(overlayPoint(ev));
   }
   if(!drag.key) return;
   drag.key=null; drag.start=null; drag.axis=null; document.getElementById('hudDrag').textContent='';
-  render();
+  redrawPoints();
 }
 svg.addEventListener('pointerup', endDrag);
 svg.addEventListener('pointercancel', endDrag);
 svg.addEventListener('dblclick', function(ev){
   var key = ev.target.getAttribute && ev.target.getAttribute('data-key');
   if(!key){
-    if(typingDoubleClick(overlayPoint(ev))) return;
+    if(paneRole() !== 'bent' && typingDoubleClick(overlayPoint(ev))) return;
     fitView(); render(false); return;
   }
-  pushUndo(); S.h[key] = defaultHandles()[key]; render();
+  pushPointStep(); envelope().h[key] = defaultHandles()[key]; redrawPoints();
 });

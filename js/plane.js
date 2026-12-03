@@ -1,4 +1,4 @@
-/* The plane: one envelope around the whole flat composition. Math and data, no interface. */
+/* The plane: one envelope around the whole flat composition, and whose 12 points are being edited. */
 "use strict";
 
 /* ---------- плоскость ---------- */
@@ -38,9 +38,47 @@ function planeBounds(){
   return {x:nx, y:ny, w:Math.max(Math.max.apply(null, xs)-nx, 1), h:Math.max(Math.max.apply(null, ys)-ny, 1)};
 }
 /* плоская фигура слоя, пропущенная через плоскость */
-function bendShape(shape){
+function bendShape(shape, rough){
   var map = planeMapper();
   var warped = shape.warped.map(function(sp){ return sp.map(map); });
   return {uid:shape.uid, ink:shape.ink, subs:shape.subs, warped:warped,
-          d:curveFrom(shape.subs, warped, Math.max(PLANE_BOX.h*0.0012, 0.005))};
+          d:rough ? polyPath(warped) : curveFrom(shape.subs, warped, Math.max(PLANE_BOX.h*0.0012, 0.005))};
+}
+
+/* ---------- чьи 12 точек правят ---------- */
+/* 'normal' — обычный холст, 'bent' — изогнутая композиция */
+function paneRole(){ return planeOn() ? 'bent' : 'normal'; }
+/* огибающая под рукой: плоскости на изогнутой стороне, иначе выбранного слоя. h меняют на месте */
+function envelope(){
+  if(paneRole() !== 'bent') return {h:S.h, box:geo.bb, mode:S.mode, warp:warpUV};
+  var h = S.plane.h, M = envelopeMatrix(h, S.plane.mode);
+  return {h:h, box:PLANE_BOX, mode:S.plane.mode,
+          warp:function(u,v){ return mapEnvelope(h, M, u, v); }};
+}
+/* рамку плоскости — по нынешним плоским слоям; без включённой плоскости делать нечего */
+function syncPlane(){ return planeOn() ? planeRecompute(visibleShapes()) : null; }
+/* изогнутые фигуры для холста: пока тянут, ломаной; готовые кривые помнятся до перемены */
+var BENT_CACHE = {};
+function bentShapes(shapes, rough){
+  if(!syncPlane()) return [];
+  return shapes.map(function(s){
+    var key = JSON.stringify([S.plane.h, S.plane.mode, PLANE_BOX]) + s.d;
+    var hit = BENT_CACHE[s.uid];
+    if(hit && hit.key === key) return hit.shape;
+    var shape = bendShape(s, rough);
+    if(!rough) BENT_CACHE[s.uid] = {key:key, shape:shape};
+    return shape;
+  });
+}
+function setPlane(on){
+  finishTyping(); resetSelection();
+  S.plane.on = !!on;
+  recompute(); syncPlane(); syncUI(); refit();
+}
+function planeSnapshot(){ return JSON.stringify({op:'plane', h:S.plane.h, frame:S.plane.frame}); }
+/* отмена шага плоскости при выключенной плоскости включает её: иначе перемены не видно */
+function restorePlane(u){
+  S.plane.h = u.h; S.plane.frame = u.frame;
+  if(!planeOn()) setPlane(true);
+  else { syncPlane(); render(); }
 }

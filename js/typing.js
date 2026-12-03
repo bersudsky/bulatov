@@ -56,7 +56,7 @@ function editField(L){
   typeProxy.focus({preventScroll:true});
 }
 function startTyping(L, p){
-  if(!font || !geo.bb || S.kernMode || !L) return;
+  if(!font || !geo.bb || S.kernMode || !L || paneRole() === 'bent') return;
   finishTyping();
   openPanelField(L);
   typing = {field:L, added:[], cx:compositionCentre(), wantX:null, caretAt:null};
@@ -160,7 +160,7 @@ overlayTool(85, function(p){
       end: function(){}, cancel: function(){}
     };
   }};
-});
+}, 'text');
 overlayLayer(75, function(g){
   if(!typing) return;
   /* весь текст стёрт — рамки нет, курсор остаётся там, где был */
@@ -187,4 +187,4 @@ overlayLayer(75, function(g){
   /* окно метода ввода появляется возле невидимого поля — держим его у курсора */
   typeProxy.style.left = Math.max(0, Math.min(caret.b.x, svg.clientWidth-2)) + 'px';
   typeProxy.style.top = Math.max(0, Math.min(caret.b.y, svg.clientHeight-20)) + 'px';
-});
+}, 'text');

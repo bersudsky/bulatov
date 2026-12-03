@@ -19,4 +19,4 @@ overlayLayer(10, function(g){
     svgEl('path', {d:pathOf(boxOutline(b))+'Z', fill:'none', stroke:stroke, 'stroke-width':0.75,
                    'data-box':''}, g);
   });
-});
+}, 'text');

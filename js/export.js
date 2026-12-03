@@ -6,7 +6,20 @@
 function svgString(scale){
   scale = scale||1;
   var shapes = visibleShapes(); if(!shapes.length) return '';
-  var b = S.expFrame ? unionRect(shapes.map(function(s){ return s.frame; })) : null;
+  var plane = planeOn() && !!planeRecompute(shapes);
+  /* контуры для файла плотнее холстовых */
+  shapes = shapes.map(function(s){
+    return withLayer(s.uid, function(){
+      /* внутри withLayer выбран уже этот слой, а geo ещё от прежнего: считать всегда */
+      recompute();
+      var o = layerOutline(40);
+      var fine = {uid:s.uid, ink:s.ink, frame:s.frame, subs:o.subs, warped:o.warped};
+      if(plane) return bendShape(fine);
+      fine.d = curveFrom(o.subs, o.warped, Math.max(geo.bb.h*0.0012, 0.005));
+      return fine;
+    });
+  });
+  var b = !S.expFrame ? null : plane ? planeBounds() : unionRect(shapes.map(function(s){ return s.frame; }));
   if(!b){
     var minX=1e9,minY=1e9,maxX=-1e9,maxY=-1e9;
     shapes.forEach(function(s){ s.warped.forEach(function(sp){ sp.forEach(function(p){
@@ -17,12 +30,7 @@ function svgString(scale){
     b = {x:minX-pad, y:minY-pad, w:(maxX-minX)+pad*2, h:(maxY-minY)+pad*2};
   }
   var paths = shapes.map(function(s){
-    var d = withLayer(s.uid, function(){
-      /* внутри withLayer выбран уже этот слой, а geo ещё от прежнего: считать всегда */
-      recompute();
-      return curvePathData(40);
-    });
-    return '  <path d="'+d+'" fill="'+s.ink+'" fill-rule="nonzero"/>';
+    return '  <path d="'+s.d+'" fill="'+s.ink+'" fill-rule="nonzero"/>';
   });
   return '<svg xmlns="http://www.w3.org/2000/svg" overflow="visible" width="'+(b.w*scale).toFixed(0)+'" height="'+(b.h*scale).toFixed(0)+
          '" viewBox="'+b.x.toFixed(2)+' '+b.y.toFixed(2)+' '+b.w.toFixed(2)+' '+b.h.toFixed(2)+'">\n'+paths.join('\n')+'\n</svg>';

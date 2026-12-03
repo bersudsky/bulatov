@@ -33,12 +33,7 @@ function recompute(){
       return [bb.x + q[0]*bb.w, bb.y + q[1]*bb.h];
     });
   });
-  var d='';
-  warped.forEach(function(sp){
-    d += 'M';
-    for(var i=0;i<sp.length;i++){ d += (i?'L':'') + sp[i][0].toFixed(2) + ' ' + sp[i][1].toFixed(2); }
-    d += 'Z';
-  });
+  var d = polyPath(warped);
   geo = {subs:subs, bb:bb, warped:warped, d:d, pts:pts};
   if(!(drag&&drag.key) && !(typeof pan!=='undefined' && pan.on) && !isInteracting()){ var cd = curvePathData(QUALITY*2); if(cd) geo.d = cd; }
   showCounts();
@@ -60,7 +55,7 @@ function showCounts(){
   document.getElementById('hudSub').textContent = geo.warped.length;
 }
 
-function hPos(k){ var bb=geo.bb; return [bb.x + S.h[k][0]*bb.w, bb.y + S.h[k][1]*bb.h]; }
+function hPos(k){ var e=envelope(), bb=e.box; return [bb.x + e.h[k][0]*bb.w, bb.y + e.h[k][1]*bb.h]; }
 
 function render(recalc){
   if(recalc!==false) recompute(); else updateMatrix();
@@ -68,6 +63,8 @@ function render(recalc){
   /* пока на холсте набирают, стёртый текст — не повод просить шрифт */
   var typingNow = typeof typing !== 'undefined' && typing;
   var shapes = font ? visibleShapes() : [];
+  var bent = paneRole() === 'bent';
+  if(bent) shapes = bentShapes(shapes, !!(drag && drag.key));
   empty.style.display = (font && (shapes.length || typingNow)) ? 'none' : 'flex';
   svg.innerHTML = '';
   var stage = document.querySelector('.stage');
@@ -92,9 +89,11 @@ function render(recalc){
     svgEl('path', {d:s.d, fill:s.ink, 'fill-rule':'nonzero', 'data-layer':s.uid}, letters);
   });
   svg.appendChild(letters);
-  if(!geo.bb) return;                              /* дальше — служебное выбранного слоя */
+  var env = envelope();
+  if(!env.box) return;                             /* дальше — служебное той огибающей, что под рукой */
 
-  if(S.kernMode && kernSel){
+  if(bent){ /* кернинг принадлежит плоской стороне */ }
+  else if(S.kernMode && kernSel){
     var gh=null;
     for(var gi=0;gi<GLYPH_HIT.length;gi++){
       if(GLYPH_HIT[gi].li===kernSel.li && GLYPH_HIT[gi].j===kernSel.j){ gh=GLYPH_HIT[gi]; break; }
@@ -121,7 +120,7 @@ function render(recalc){
 
   if(!S.mesh) return;
 
-  svg.appendChild(svgEl('path', {d:framePath(geo.bb), fill:'none', stroke:pal.frame,
+  svg.appendChild(svgEl('path', {d:framePath(env.box), fill:'none', stroke:pal.frame,
                                  'stroke-width':1*k, 'data-frame':'', 'pointer-events':'none'}));
   // точки
   var hg = document.createElementNS(NS,'g');
@@ -145,7 +144,7 @@ function render(recalc){
 
   if(drag.key && drag.key.charAt(0)==='c'){
     var A = cornerAngles(drag.key), p0 = hPos(drag.key);
-    var right = S.h[drag.key][0] > 0.5, below = S.h[drag.key][1] > 0.5;
+    var right = env.h[drag.key][0] > 0.5, below = env.h[drag.key][1] > 0.5;
     var lab = document.createElementNS(NS,'g');
     lab.setAttribute('fill','#ff3b15');
     lab.setAttribute('stroke','none');
@@ -165,9 +164,9 @@ function render(recalc){
 
 /* граница всей области: четыре ребра огибающей по кругу */
 function framePath(bb){
-  var N = 40, d = '', i;
+  var e = envelope(), N = 40, d = '', i;
   function to(u, v){
-    var q = warpUV(u, v);
+    var q = e.warp(u, v);
     d += (d?'L':'M') + (bb.x+q[0]*bb.w).toFixed(2) + ' ' + (bb.y+q[1]*bb.h).toFixed(2);
   }
   for(i=0;i<N;i++) to(i/N, 0);
@@ -193,13 +192,15 @@ function frameBounds(){
 function refit(){ recompute(); fitView(); render(false); }
 function fitView(){
   if(!geo.bb) recompute();
-  var shapes = visibleShapes(); if(!shapes.length) return;
+  var shapes = visibleShapes();
+  if(paneRole() === 'bent') shapes = bentShapes(shapes, false);
+  if(!shapes.length) return;
   var minX=1e9,minY=1e9,maxX=-1e9,maxY=-1e9;
   shapes.forEach(function(s){ s.warped.forEach(function(sp){sp.forEach(function(p){
     if(p[0]<minX)minX=p[0]; if(p[0]>maxX)maxX=p[0];
     if(p[1]<minY)minY=p[1]; if(p[1]>maxY)maxY=p[1];
   });});});
-  if(S.mesh && geo.bb) KEYS.forEach(function(key){
+  if(S.mesh && envelope().box) KEYS.forEach(function(key){
     var p=hPos(key);
     if(p[0]<minX)minX=p[0]; if(p[0]>maxX)maxX=p[0];
     if(p[1]<minY)minY=p[1]; if(p[1]>maxY)maxY=p[1];

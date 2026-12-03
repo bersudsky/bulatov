@@ -103,14 +103,23 @@ function isStraight(pts, tol){
 /* исходная структура узлов сохраняется: подгоняем каждый сегмент шрифта отдельно */
 function curvePathData(q){
   if(!geo.bb || !font) return '';
+  var o = layerOutline(q);
+  return curveFrom(o.subs, o.warped, Math.max(geo.bb.h*0.0012, 0.005));
+}
+/* контуры выбранного слоя с плотностью q: разбивка на сегменты и точки после изгиба */
+function layerOutline(q){
   var bb = geo.bb, subs = flatten(buildPath(), q);
-  var warped = subs.map(function(sp){
+  return {subs:subs, warped:subs.map(function(sp){
     return sp.pts.map(function(pt){
       var t = warpUV((pt[0]-bb.x)/bb.w, (pt[1]-bb.y)/bb.h);
       return [bb.x + t[0]*bb.w, bb.y + t[1]*bb.h];
     });
-  });
-  return curveFrom(subs, warped, Math.max(bb.h*0.0012, 0.005));
+  })};
+}
+function polyPath(warped){
+  return warped.map(function(sp){
+    return 'M' + sp.map(function(p){ return p[0].toFixed(2)+' '+p[1].toFixed(2); }).join('L') + 'Z';
+  }).join('');
 }
 /* subs — контуры шрифта с разбивкой на сегменты, warped — их точки после изгиба */
 function curveFrom(subs, warped, tol){

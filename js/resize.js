@@ -118,7 +118,7 @@ overlayTool(90, function(p){
   var hit = sizeCorners(b).filter(function(c){ return Math.hypot(c.p.x-p.x, c.p.y-p.y) <= 8; })[0];
   if(!hit) return null;
   return {key:'size-'+hit.id, cursor:hit.cursor, start:function(ev){ return sizeSession(hit.id, ev); }};
-});
+}, 'text');
 overlayLayer(70, function(g){
   var li = selectedIndex(), b = currentBox(li, 12); if(!b) return;
   var pts = boxOutline(b);
@@ -130,4 +130,4 @@ overlayLayer(70, function(g){
                    'stroke-width':1, 'data-size':c.id}, g);
   });
   drawBadge(g, corners[2].p.x+10, corners[2].p.y+14, lineCapPx(S.lines[li])+' px', chrome());
-});
+}, 'text');

@@ -199,4 +199,4 @@ overlayTool(40, function(p){
   var uid = layerAt(p);
   if(!uid || (S.kernMode && uid === S.layer)) return null;
   return {key:'move-'+uid, cursor:'move', start:function(ev){ return moveSession(uid, ev); }};
-});
+}, 'text');
