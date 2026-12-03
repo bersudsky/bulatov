@@ -14,15 +14,15 @@ function shownMembers(){
 
 /* ---------- замер ---------- */
 var BLOCK_CACHE = {};
-/* всё, от чего зависят размеры выложенного слоя; место — нет */
-function measureKey(){
-  return JSON.stringify([LAYER_KEYS.map(function(k){ return k==='x' || k==='y' ? 0 : S[k]; }),
+/* всё, от чего зависят размеры слоя; место — нет. src — S или запись невыбранного */
+function measureKey(src){
+  return JSON.stringify([LAYER_KEYS.map(function(k){ return k==='x' || k==='y' ? 0 : src[k]; }),
                          S.size, S.align, DEFAULT_FONT_ID, DEFAULT_AXES, Object.keys(FONTS)]);
 }
 /* рамка выложенного слоя относительно его x и y: по высоте от прописных первой непустой
    строки до базовой последней, по ширине — по краям букв. Пустому — место под прописную */
 function measureLayer(){
-  var key = measureKey(), hit = BLOCK_CACHE[S.layer];
+  var key = measureKey(S), hit = BLOCK_CACHE[S.layer];
   if(hit && hit.key === key) return hit.m;
   var keepHit = GLYPH_HIT, keepXs = LAYOUT_X;
   var rows = lineLayout().filter(function(r){ return r.text.trim(); });
@@ -39,7 +39,12 @@ function measureLayer(){
   BLOCK_CACHE[S.layer] = {key:key, m:m};
   return m;
 }
-function measureOf(uid){ return withLayer(uid, measureLayer); }
+/* ради уже измеренного слой не выкладывают */
+function measureOf(uid){
+  var hit = BLOCK_CACHE[uid];
+  if(hit && hit.key === measureKey(uid === S.layer ? S : layerRecord(uid))) return hit.m;
+  return withLayer(uid, measureLayer);
+}
 function layerPlace(uid){
   var r = uid === S.layer ? S : layerRecord(uid);
   return {x:r.x, y:r.y};
@@ -101,7 +106,8 @@ function setMember(uid, on){
    Первый задаёт место блока */
 function joinBlock(uid){
   var r = layerRecord(uid); if(!r || isMember(r)) return;
-  var step = blockStep(uid, true), members = blockMembers(), box = memberBox(uid);
+  /* спрятанные места не держат: когда видимых участников нет, блок начинается заново */
+  var step = blockStep(uid, true), members = shownMembers(), box = memberBox(uid);
   if(!members.length){ S.block.x = alignEdge(box, S.block.align); S.block.top = box.top; }
   else {
     var n = joinPlace(members.map(function(m){ return memberBox(m.uid).top; }), box.top);
@@ -130,7 +136,9 @@ function restoreBlock(u){
     var anew = was.stack && !blockMembers().length;
     setMember(was.uid, was.stack);
     to.x = was.x; to.y = was.y;
-    if(anew) restoreAnchor(u.block);
+    /* отмена входа, начавшего блок заново, возвращает и прежнее его место: до него ещё
+       могут дойти отмены удалений */
+    if(anew || (!was.stack && !shownMembers().length)) restoreAnchor(u.block);
     if(was.aligns) layerLines(r).forEach(function(L, i){ if(i < was.aligns.length) L.align = was.aligns[i]; });
   });
   function at(r){ var i = u.order.indexOf(r.uid); return i < 0 ? u.order.length : i; }

@@ -31,10 +31,22 @@ function currentShape(){
   return {uid:S.layer, ink:S.ink, d:geo.d, bb:geo.bb, subs:geo.subs, warped:geo.warped,
           frame:frameBounds(), boxes:fieldPolygons()};
 }
-/* всё, от чего зависит вид невыбранного слоя */
+/* всё, от чего зависит вид невыбранного слоя. Участник блока всегда прямой, и перемена одного
+   лишь места не меняет его вида — только сдвигает */
 function layerKey(r){
-  return JSON.stringify([LAYER_KEYS.map(function(k){ return r[k]; }), r.frame, S.size, S.align,
+  return JSON.stringify([LAYER_KEYS.map(function(k){ return r.stack && (k==='x' || k==='y') ? 0 : r[k]; }), r.frame, S.size, S.align,
                          DEFAULT_FONT_ID, DEFAULT_AXES, Object.keys(FONTS), planeOn()]);
+}
+/* та же фигура, сдвинутая на dx, dy; в d только пары «x y» после M, L и C */
+function shiftShape(s, dx, dy){
+  if(!s) return s;
+  function pair(p){ return [p[0]+dx, p[1]+dy]; }
+  function rect(b){ return b && {x:b.x+dx, y:b.y+dy, w:b.w, h:b.h}; }
+  return {uid:s.uid, ink:s.ink, bb:rect(s.bb), frame:rect(s.frame),
+    d:s.d.replace(/(-?[\d.]+) (-?[\d.]+)/g, function(m, x, y){ return (+x+dx).toFixed(2)+' '+(+y+dy).toFixed(2); }),
+    subs:s.subs.map(function(sp){ return {pts:sp.pts.map(pair), segs:sp.segs}; }),
+    warped:s.warped.map(function(sp){ return sp.map(pair); }),
+    boxes:s.boxes.map(function(poly){ return poly.map(function(q){ return {x:q.x+dx, y:q.y+dy}; }); })};
 }
 /* null — в слое нет букв */
 function layerShape(uid){
@@ -42,7 +54,14 @@ function layerShape(uid){
   if(uid === S.layer) return currentShape();
   var r = layerRecord(uid); if(!r) return null;
   var hit = LAYER_CACHE[uid];
-  if(hit && hit.key === layerKey(r)) return hit.shape;
+  if(hit && hit.key === layerKey(r)){
+    /* сдвигают всегда построенную: округления не копятся */
+    if(r.x !== hit.x || r.y !== hit.y){
+      hit.shape = shiftShape(hit.built, r.x - hit.bx, r.y - hit.by);
+      hit.x = r.x; hit.y = r.y;
+    }
+    return hit.shape;
+  }
   var shape = withLayer(uid, function(){
     recompute();
     var s = currentShape();
@@ -50,7 +69,7 @@ function layerShape(uid){
     return s;
   });
   /* ключ — после расчёта: он мог пересчитать точки под новую рамку */
-  LAYER_CACHE[uid] = {key:layerKey(r), shape:shape};
+  LAYER_CACHE[uid] = {key:layerKey(r), shape:shape, built:shape, bx:r.x, by:r.y, x:r.x, y:r.y};
   return shape;
 }
 /* точки сохраняются без рамки, поэтому перед записью каждый слой приводится к нынешней:
