@@ -15,11 +15,13 @@ Open only the file for the mechanic you are changing.
 | `js/layers.js` | Layer records, the selected one checked out into `S`, structure changes, undo steps of layers, reset. |
 | `js/geometry.js` | Envelope math: Bezier edges, Coons patch, homography (Converging mode). |
 | `js/font-library.js` | Registry of parsed fonts (`FONTS`), the library index (`LIB`), families and styles, metrics per font, `fontFor(line)`. |
+| `js/plane.js` | Plane mode: one envelope around the flat composition, the pane role, `envelope()`, bent shapes. |
 | `js/metrics.js` | Cap height, x-height, ascender, descender; Vertical trim frame. |
 | `js/layout.js` | Text fields and wrapped rows, Line height, Leading, kerning, glyph outlines (`charCommands`). |
 | `js/curves.js` | Refits warped polylines into Bezier curves for display and export. |
 | `js/render.js` | `recompute()`, `render()`, `refit()`, `fitView()`. Letters, kerning cursor, area outline, envelope points. |
 | `js/overlay.js` | `#overlay` above the canvas: screen coordinates, layers, pointer tools by priority. |
+| `js/panes.js` | Flat and bent panes while the plane is on: current and active pane, markup, divider. |
 | `js/rulers.js` | Rulers, their zero point, `fitViewBox()`. |
 | `js/letter-points.js` | Nodes and curve tips of the warped letters that guides stick to. |
 | `js/guide-math.js` | Every guide record as a line; angles, projection, crossings, snapping points and shifts to guides. Pure. |
@@ -48,7 +50,7 @@ Open only the file for the mechanic you are changing.
 | `js/google-catalog.js` | Google Fonts catalog (`data/google-fonts.json`), filtering, file URLs, downloading a family. |
 | `js/google-dialog.js` | Google Fonts dialog: search, filters, list, Add. |
 | `js/main.js` | Startup. Loaded last. |
-| `css/*.css` | Split by area, loaded in cascade order: base, panel, lines, layers, fonts, controls, states, stage, overlay, guides. |
+| `css/*.css` | Split by area, loaded in cascade order: base, panel, lines, layers, fonts, controls, states, stage, panes, overlay, guides. |
 
 `tools/build-google-catalog.py` regenerates `data/google-fonts.json` (run when the list should be refreshed).
 
@@ -66,6 +68,14 @@ Checks for pure logic: `node --test tests/` (no dependencies). Not needed to run
   and the ruler zero is fixed.
 - Letters and the area outline have `pointer-events: none`: a redraw during a press must not remove
   the pressed node, or the browser drops the double-click.
+- Plane mode (`S.plane`): while on, a layer's own warp is identity and its stored `h` and `frame`
+  stay untouched; the plane is a second envelope applied to the flat outlines. Code that edits the
+  12 points takes its target from `envelope()`, never from `S.h` or `geo.bb` directly.
+- Two canvases: `svg`, `overlayEl` and `view` point at the current pane. Listen with `canvasOn()`,
+  never on `svg`; work on a given pane inside `withPane()`. `paneRole()` is `normal`, `flat` or
+  `bent`. Nothing `packState()` saves may depend on the current pane. Typing runs in the main pane.
+- Guides are read and written through `paneGuides()` / `setPaneGuides()`: the flat pane has its own
+  list (`S.plane.guides`), the normal canvas and the bent pane share `S.rulerGuides`.
 - Classic scripts with `defer`, sharing one global scope. No modules, so the page also opens from disk.
 - A file may call functions from any other file inside event handlers. Code that runs at load time
   may only use what is defined in the same or an earlier file. Startup calls belong in `main.js`.
@@ -83,7 +93,7 @@ Checks for pure logic: `node --test tests/` (no dependencies). Not needed to run
   `{id,x,y,rays:[{id,angle,grip}]}`. Code that needs `axis` must filter for it; everything else goes
   through `guideLines()`. Angles: 0 flat, positive rises to the right.
 - Nothing above the canvas is drawn by `render()` itself: add a layer with `overlayLayer()` and take
-  pointer presses with `overlayTool()`. Hovering must not call `recompute()`.
+  pointer presses with `overlayTool()` (pass `'text'` for tools that the bent pane does not have). Hovering must not call `recompute()`.
 - While typing on the canvas, redraw with `redrawInPlace()`, never `refit()`: the zoom must not
   change under the cursor. A pointer tool that keeps typing going calls `ev.preventDefault()`.
 - The open panel field and the canvas selection go together: use `selectField()` / `openPanelField()`.

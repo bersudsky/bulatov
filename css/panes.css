@@ -13,7 +13,8 @@
 .stage.split .pane.active::after{content:'';position:absolute;inset:0;border:1px solid var(--accent);pointer-events:none}
 .stage.split .pane>.zoomgrp{position:absolute;right:var(--s2);bottom:var(--s2)}
 .stage.split .navgap{display:none}
-.stage.split .hud{justify-content:flex-start}
+/* над кнопками масштаба: в узкой половине строка подсказки легла бы на них */
+.stage.split .hud{justify-content:flex-start;bottom:44px}
 .stage.split.kern #paneBent{cursor:grab}
 .stage.split.panning #paneBent{cursor:grabbing}
 
