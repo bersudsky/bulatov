@@ -27,6 +27,24 @@ function letterPoints(subs, warped, axis){
     return seen[key] ? false : (seen[key] = true);
   });
 }
+/* то же для наклонной линии: вершины кривых меряются поперёк неё. Поворачиваем контуры
+   так, чтобы линия легла горизонтально, и возвращаем точки обратно */
+function letterPointsAt(subs, warped, angle){
+  var d = dirOf(angle), n = {x:-d.y, y:d.x};
+  var turned = warped.map(function(pts){
+    return pts.map(function(p){ return [p[0]*d.x + p[1]*d.y, p[0]*n.x + p[1]*n.y]; });
+  });
+  return letterPoints(subs, turned, 'y').map(function(q){
+    return {x:q.x*d.x + q.y*n.x, y:q.x*d.y + q.y*n.y};
+  });
+}
+/* точка буквы не дальше tol от линии под углом angle через p; из равных — ближняя вдоль неё */
+function letterPointNearLine(subs, warped, angle, p, tol){
+  var d = dirOf(angle), n = {x:-d.y, y:d.x};
+  function turn(q){ return {x:q.x*d.x + q.y*d.y, y:q.x*n.x + q.y*n.y, at:q}; }
+  var hit = nearestLetterPoint(letterPointsAt(subs, warped, angle).map(turn), 'y', turn(p), tol);
+  return hit && hit.at;
+}
 /* ближайшая по оси; из стоящих на одной высоте — та, что ближе к курсору по другой оси */
 function nearestLetterPoint(points, axis, p, tol){
   var other = axis === 'x' ? 'y' : 'x', best = null, bestD = Infinity, bestSide = Infinity;
