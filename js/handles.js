@@ -72,6 +72,8 @@ function pushUndo(snap){
 }
 function restoreSnapshot(snap){
   var u = JSON.parse(snap), respaced = false;
+  /* окно угла относится к тому, что сейчас заменят */
+  if(typeof closeGuidePopup === 'function') closeGuidePopup(false);
   if(u.op === 'guides'){ S.rulerGuides = u.guides; render(); return; }
   if(u.op){                                  /* шаг над слоями: состав, место или всё состояние */
     undoLayerStep(u);

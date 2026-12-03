@@ -1,6 +1,6 @@
 const test = require('node:test'), assert = require('node:assert/strict');
 const {load, plain} = require('./load');
-const FILES = ['js/state.js','js/layers.js','js/geometry.js','js/handles.js','js/overlay.js','js/rulers.js','js/guides.js'];
+const FILES = ['js/state.js','js/layers.js','js/geometry.js','js/handles.js','js/overlay.js','js/rulers.js','js/guide-math.js','js/guides.js','js/guide-popup.js','js/guide-sets.js'];
 const c = load(FILES);
 
 const guides = [{id:1, axis:'x', pos:10}, {id:2, axis:'y', pos:50}];

@@ -17,6 +17,7 @@
 <link rel="stylesheet" href="css/states.css?v=20">
 <link rel="stylesheet" href="css/stage.css?v=20">
 <link rel="stylesheet" href="css/overlay.css?v=20">
+<link rel="stylesheet" href="css/guides.css?v=20">
 <script defer src="https://cdn.jsdelivr.net/npm/opentype.js@2.0.0/dist/opentype.min.js"></script>
 <script defer src="js/state.js?v=20"></script>
 <script defer src="js/colors.js?v=20"></script>
@@ -30,7 +31,10 @@
 <script defer src="js/overlay.js?v=20"></script>
 <script defer src="js/rulers.js?v=20"></script>
 <script defer src="js/letter-points.js?v=20"></script>
+<script defer src="js/guide-math.js?v=20"></script>
 <script defer src="js/guides.js?v=20"></script>
+<script defer src="js/guide-popup.js?v=20"></script>
+<script defer src="js/guide-sets.js?v=20"></script>
 <script defer src="js/leading.js?v=20"></script>
 <script defer src="js/resize.js?v=20"></script>
 <script defer src="js/boxes.js?v=20"></script>
@@ -185,6 +189,12 @@
     <svg id="overlay" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"></svg>
     <textarea id="typeProxy" class="typeproxy" wrap="off" spellcheck="false" autocomplete="off"
               autocorrect="off" autocapitalize="off" tabindex="-1" aria-label="Text on canvas"></textarea>
+    <div class="gpop" id="guidePop" hidden>
+      <label class="gprow" id="guideAngleRow"><span>Angle</span><input id="guideAngle" type="text" inputmode="decimal" spellcheck="false" autocomplete="off"><span>°</span></label>
+      <button class="btn ghost accent" id="guideAddLine">Add line</button>
+      <button class="btn ghost" id="guideDelLine">Delete line</button>
+      <button class="btn ghost" id="guideDel">Delete</button>
+    </div>
     <div class="empty" id="empty">
       <b>LOAD A FONT</b>
       <p>The tool parses the file into glyph outlines and bends them along the envelope. Formats: ttf, otf or woff — woff2 is not supported.</p>
@@ -192,6 +202,7 @@
     <div class="nav">
       <button class="navbtn" id="btnMesh" title="Distortion points. Shift+G hides or shows both layers">Points</button>
       <button class="navbtn" id="btnGuides" title="Text field boxes. Shift+G hides or shows both layers">Boxes</button>
+      <button class="navbtn" id="btnConverge" title="Add guides that meet at one point">Converge</button>
       <span class="navgap"></span>
       <button class="navbtn" id="zoomOut" title="Zoom out">–</button>
       <button class="navbtn wide" id="zoomVal" title="Reset to 100%">100%</button>

@@ -1,0 +1,10 @@
+/* The window of a guide. */
+.gpop{position:absolute;z-index:3;display:flex;flex-direction:column;gap:var(--s2);width:176px;padding:var(--s2);
+  border-radius:var(--r);background:var(--panel);color:var(--ink);box-shadow:0 8px 24px rgba(0,0,0,.28);cursor:default}
+.gpop[hidden],.gpop [hidden]{display:none}
+.gprow{display:flex;align-items:center;gap:var(--s2);height:40px;padding:0 var(--s3);
+  border-radius:var(--r);background:var(--chip);font-size:var(--fsz)}
+.gprow input{flex:1;min-width:0;width:0;border:0;background:none;padding:0;text-align:right;
+  font-family:var(--mono);font-size:var(--fsz);font-weight:600;color:var(--ink)}
+.gprow:focus-within{box-shadow:inset 0 0 0 2px var(--ink)}
+.gpop .btn{flex:0 0 auto}

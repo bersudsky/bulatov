@@ -1,7 +1,7 @@
 const test = require('node:test'), assert = require('node:assert/strict');
 const {load, plain} = require('./load');
 const FILES = ['js/state.js','js/layers.js','js/geometry.js','js/handles.js','js/overlay.js','js/rulers.js',
-  'js/letter-points.js','js/guides.js'];
+  'js/letter-points.js','js/guide-math.js','js/guides.js','js/guide-popup.js','js/guide-sets.js'];
 
 /* контур: узлы 0 и 4, между ними дуга, вершина которой не узел и не выборка */
 const arc = [-2,-1,0,1,2].map(i => [i*10, (i-0.25)*(i-0.25)]);
