@@ -55,7 +55,8 @@ Checks for pure logic: `node --test tests/` (no dependencies). Not needed to run
 
 - Layers: `S.layers` holds records back to front. The selected layer is checked out into the
   `LAYER_KEYS` of `S` and into `PREV`, and its record is stale: read it through `layerLines()`,
-  `stowLayer()` or `packState()`. A new per-layer setting goes into `LAYER_KEYS`; anything saved
+  `stowLayer()` or `packState()`. `packState()` first fits every layer, hidden ones
+  included, to its current frame (`settleLayers()`), because the frame is not saved. A new per-layer setting goes into `LAYER_KEYS`; anything saved
   goes through `packState()`; loading is followed by `adoptLayers()`. Touch another layer only
   inside `withLayer()`. Fields of all layers: `allLines()`.
 - Layer position is applied inside the layout (`S.x`, `S.y`), so geometry is in canvas coordinates

@@ -51,7 +51,7 @@ function deselectGuide(){
 }
 function deleteSelectedGuide(){
   if(guideSel === null || !S.rulers) return false;
-  pushUndo();
+  pushUndo(guideSnapshot());
   removeGuide(guideSel);
   render(false);
   return true;
@@ -87,7 +87,7 @@ function guideSession(g, before){
   };
 }
 function startGuide(axis, ev){
-  var before = undoSnapshot();
+  var before = guideSnapshot();
   var id = S.rulerGuides.reduce(function(m,g){ return Math.max(m,g.id); }, 0) + 1;
   var g = {id:id, axis:axis, pos:placeGuide(axis, overlayPoint(ev)).pos};
   S.rulerGuides.push(g);
@@ -97,7 +97,7 @@ overlayTool(80, function(p){
   if(!S.rulers) return null;
   var g = guideAt(p); if(!g) return null;
   return {key:'guide-'+g.id, cursor: g.axis==='y' ? 'ns-resize' : 'ew-resize',
-          start: function(){ return guideSession(g, undoSnapshot()); }};
+          start: function(){ return guideSession(g, guideSnapshot()); }};
 });
 overlayLayer(50, function(grp){
   if(!S.rulers) return;

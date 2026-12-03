@@ -52,7 +52,9 @@ function adoptLayers(){
 }
 /* то, что сохраняется: настройки холста и слои, без выложенной копии */
 function packState(){
-  ensureLayers(); stowLayer();
+  ensureLayers();
+  if(typeof settleLayers === 'function') settleLayers();
+  stowLayer();
   var o = JSON.parse(JSON.stringify(S));
   LAYER_KEYS.forEach(function(k){ delete o[k]; });
   o.layers.forEach(function(r){ delete r.frame; });

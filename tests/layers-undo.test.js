@@ -88,3 +88,32 @@ test('undoing a step that changed the composition fits the view again, undoing a
   c.nudgeLayer('ArrowRight', true, false); c.undo();
   assert.equal(fits, 2);
 });
+
+/* скрытый слой, пока его не видно, пережил смену шрифта по умолчанию */
+function hiddenThenWider(){
+  const c = view(); c.openLayer('b'); c.S.h.c10 = [1,-0.5]; c.recompute(); c.openLayer('l1'); c.recompute();
+  c.setLayerVisible('b', false);
+  c.useWideFont(); c.recompute();
+  return c;
+}
+const angleOfB = c => { c.selectLayer('b'); c.recompute(); return c.cornerAngle(); };
+test('a hidden layer keeps its edge angles through a save and reload', () => {
+  const c = hiddenThenWider();
+  const packed = JSON.parse(JSON.stringify(c.packState()));
+  const expected = angleOfB(c);
+  Object.assign(c.S, packed); c.adoptLayers(); c.PREV = null; c.recompute();
+  assert.ok(Math.abs(angleOfB(c) - expected) < 1e-9);
+});
+test('a hidden layer keeps its edge angles inside a saved state', () => {
+  const c = hiddenThenWider();
+  c.PRESETS = [{name:'s', state:c.presetSnapshot()}];
+  const expected = angleOfB(c);
+  c.applyPreset(0);
+  assert.ok(Math.abs(angleOfB(c) - expected) < 1e-9);
+});
+test('undoing a guide step leaves the selected layer alone', () => {
+  const c = view(); c.S.rulerGuides = [{id:1, axis:'x', pos:10}]; c.guideSel = 1; c.S.rulers = true;
+  c.deleteSelectedGuide();
+  c.selectLayer('b'); c.undo();
+  assert.deepEqual(plain([c.S.layer, c.S.rulerGuides.length]), ['b', 1]);
+});

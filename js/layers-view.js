@@ -51,6 +51,11 @@ function layerShape(uid){
   LAYER_CACHE[uid] = {key:layerKey(r), shape:shape};
   return shape;
 }
+/* точки сохраняются без рамки, поэтому перед записью каждый слой приводится к нынешней:
+   скрытый не рисуется и иначе остался бы в долях старой (шрифт по умолчанию успели сменить) */
+function settleLayers(){
+  S.layers.forEach(function(r){ if(r.uid !== S.layer) layerShape(r.uid); });
+}
 /* от заднего к переднему; выбранный виден всегда */
 function visibleLayers(){
   ensureLayers();

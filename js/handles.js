@@ -59,6 +59,8 @@ function undoSnapshot(spaced){
                        value:S.lines[spaced.li][spaced.prop]} : null,
     guides:S.rulerGuides});
 }
+/* направляющие принадлежат холсту: их отмена не трогает ни слой, ни выделение */
+function guideSnapshot(){ return JSON.stringify({op:'guides', guides:S.rulerGuides}); }
 /* метка поля: номер после перестановки указывал бы уже на другое */
 function fieldUid(L){
   if(!L.uid) L.uid = Math.random().toString(36).slice(2,10);
@@ -70,6 +72,7 @@ function pushUndo(snap){
 }
 function restoreSnapshot(snap){
   var u = JSON.parse(snap), respaced = false;
+  if(u.op === 'guides'){ S.rulerGuides = u.guides; render(); return; }
   if(u.op){                                  /* шаг над слоями: состав, место или всё состояние */
     undoLayerStep(u);
     resetSelection(); syncUI();
