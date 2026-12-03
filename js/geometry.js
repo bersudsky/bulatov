@@ -64,5 +64,5 @@ function mapEnvelope(h, M, u, v){
   var B = bilin(h,u,v), P = applyH(M,u,v);
   return [P[0]+C[0]-B[0], P[1]+C[1]-B[1]];
 }
-/* изгиб слоя; на плоскости слои лежат плоско, их точки не трогаются */
-function warpUV(u,v){ return planeOn() ? [u,v] : mapEnvelope(S.h, HMAT, u, v); }
+/* изгиб слоя; на плоскости и в блоке слои лежат плоско, их точки не трогаются */
+function warpUV(u,v){ return (planeOn() || S.stack) ? [u,v] : mapEnvelope(S.h, HMAT, u, v); }

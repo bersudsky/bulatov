@@ -2,7 +2,7 @@
 const {load, plain} = require('./load');
 const {fakeFont} = require('./fakes');
 
-const FILES = ['js/state.js','js/colors.js','js/geometry.js','js/font-library.js','js/layers.js','js/plane.js','js/metrics.js',
+const FILES = ['js/state.js','js/colors.js','js/geometry.js','js/font-library.js','js/layers.js','js/block-math.js','js/block.js','js/plane.js','js/metrics.js',
   'js/layout.js','js/curves.js','js/render.js','js/overlay.js','js/panes.js','js/rulers.js','js/letter-points.js','js/guide-math.js','js/guides.js','js/guide-popup.js','js/guide-sets.js',
   'js/leading.js','js/resize.js','js/boxes.js','js/caret.js','js/typing.js','js/viewport.js','js/handles.js',
   'js/controls.js','js/view-toggles.js','js/lines-panel.js','js/storage.js'];

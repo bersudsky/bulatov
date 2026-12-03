@@ -11,8 +11,10 @@ function withLayer(uid, fn){
   if(uid === home) return fn();
   var keep = {geo:geo, hit:GLYPH_HIT, xs:LAYOUT_X};
   if(!openLayer(uid)) return undefined;
+  AWAY++;
   try{ return fn(); }
   finally{
+    AWAY--;
     openLayer(home);
     geo = keep.geo; GLYPH_HIT = keep.hit; LAYOUT_X = keep.xs;
     updateMatrix(); showCounts();
@@ -54,6 +56,7 @@ function layerShape(uid){
 /* точки сохраняются без рамки, поэтому перед записью каждый слой приводится к нынешней:
    скрытый не рисуется и иначе остался бы в долях старой (шрифт по умолчанию успели сменить) */
 function settleLayers(){
+  if(typeof settleBlock === 'function') settleBlock();
   S.layers.forEach(function(r){ if(r.uid !== S.layer) layerShape(r.uid); });
   if(S.plane && S.plane.frame) planeRecompute(visibleShapes());
 }

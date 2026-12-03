@@ -4,7 +4,8 @@
 /* ---------- слои ---------- */
 /* выбранный слой «выложен» в S и PREV, поэтому все инструменты работают с ним как прежде;
    его запись в S.layers при этом устаревшая — stowLayer() догоняет её перед сохранением */
-var LAYER_KEYS = ['x','y','ink','lines','main','h','mode','box','capBox','track','softLead','vscaleAll','kern'];
+var LAYER_KEYS = ['x','y','ink','lines','main','h','mode','box','capBox','track','softLead','vscaleAll','kern','stack'];
+var AWAY = 0;      /* глубина withLayer: пока выложен чужой слой, блок не расставляют */
 
 function newUid(){ return Math.random().toString(36).slice(2,10); }
 /* запись из набора значений; чего в нём нет, берётся из DEF */
@@ -48,6 +49,7 @@ function openLayer(uid){
 /* S только что загружен из сохранения: выложить выбранный слой, ничего не складывая обратно */
 function adoptLayers(){
   if(!S.layers || !S.layers.length){ S.layers = []; ensureLayers(); return; }
+  S.layers.forEach(function(r){ r.stack = !!r.stack; });
   checkOut(layerRecord(S.layer) || S.layers[0]);
 }
 /* то, что сохраняется: настройки холста и слои, без выложенной копии */

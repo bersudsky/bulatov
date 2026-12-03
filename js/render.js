@@ -6,6 +6,8 @@ var geo = {subs:[], bb:null, warped:[], d:'', pts:0};
 var PREV = null;
 
 function recompute(){
+  /* участники блока встают на места до раскладки */
+  if(typeof settleBlock === 'function' && !AWAY) settleBlock();
   updateMatrix();
   if(!font){ geo={subs:[],bb:null,warped:[],d:'',pts:0}; return; }
   var subs = flatten(buildPath());
