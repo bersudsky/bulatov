@@ -77,6 +77,17 @@ function setPlane(on){
   usePane('main'); applyPanes();
   recompute(); syncPlane(); syncUI(); refit();
 }
+/* плоскость из сохранённого состояния: переключатель, точки, режим и рамка. Направляющие и
+   разделитель остаются свои. В старом состоянии плоскости нет — она только выключается */
+function assignPlane(p){
+  var on = !!(p && p.on);
+  if(on !== planeOn() && typeof deselectGuide === 'function') deselectGuide();
+  S.plane.on = on;
+  if(!p) return;
+  ['h','mode','frame'].forEach(function(k){
+    if(p[k] !== undefined) S.plane[k] = JSON.parse(JSON.stringify(p[k]));
+  });
+}
 function planeSnapshot(){ return JSON.stringify({op:'plane', h:S.plane.h, frame:S.plane.frame}); }
 /* отмена шага плоскости при выключенной плоскости включает её: иначе перемены не видно */
 function restorePlane(u){

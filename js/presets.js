@@ -10,6 +10,7 @@ function presetSnapshot(){
   var o=packState();
   delete o.remember;
   delete o.rulers; delete o.rulerGuides;   /* общие для холста, а не часть композиции */
+  if(o.plane) o.plane = {on:o.plane.on, h:o.plane.h, mode:o.plane.mode, frame:o.plane.frame};
   return o;
 }
 /* неискажённые рамки всех слоёв: по ним отражаются места и рисуется значок */
@@ -51,7 +52,13 @@ function mirrorItems(){
   return [['Original',false,false], ['Mirrored',true,false], ['Flipped',false,true], ['Flipped mirrored',true,true]]
     .map(function(v){
       var st = presetSnapshot(), moved = {};
-      var layers = mirrorLayers(st.layers, boxes, v[1], v[2]);
+      /* с плоскостью зеркалится она одна: слои внутри неё стоят, где стояли */
+      var bentPlane = !!(st.plane && st.plane.on);
+      if(bentPlane){
+        if(v[1]) st.plane.h = mirrorX(st.plane.h);
+        if(v[2]) st.plane.h = mirrorY(st.plane.h);
+      }
+      var layers = mirrorLayers(st.layers, boxes, v[1] && !bentPlane, v[2] && !bentPlane);
       layers.forEach(function(r, i){
         var b = boxes[r.uid];
         if(b) moved[r.uid] = {x:b.x + r.x - st.layers[i].x, y:b.y + r.y - st.layers[i].y, w:b.w, h:b.h};
@@ -75,8 +82,12 @@ function silhouette(h, b){
 function presetIcon(st, ar, boxes){
   var one = stateLayer(st); if(!one || !one.h) return '';
   ar = (isFinite(ar) && ar>0.05) ? ar : 4;
-  var shapes = [];
-  if(st.layers && st.layers.length>1 && boxes) st.layers.forEach(function(r){
+  var shapes = [], plane = st.plane && st.plane.on ? st.plane : null;
+  if(plane){
+    var f = plane.frame;
+    shapes = [silhouette(plane.h, {x:0, y:0, w:f ? f.w/f.h : ar, h:1})];
+  }
+  else if(st.layers && st.layers.length>1 && boxes) st.layers.forEach(function(r){
     if(r.visible !== false && boxes[r.uid]) shapes.push(silhouette(r.h, boxes[r.uid]));
   });
   if(!shapes.length) shapes = [silhouette(one.h, {x:0, y:0, w:ar, h:1})];
@@ -166,7 +177,8 @@ function applyPreset(i, j){
   finishTyping();
   /* состояние заменяет слои целиком — отмена возвращает прежнюю композицию тоже целиком */
   pushUndo(JSON.stringify({op:'state', state:presetSnapshot()}));
-  Object.keys(st).forEach(function(k){ if(k in S) S[k]=JSON.parse(JSON.stringify(st[k])); });
+  Object.keys(st).forEach(function(k){ if(k in S && k !== 'plane') S[k]=JSON.parse(JSON.stringify(st[k])); });
+  assignPlane(st.plane);
   if(st.layers) adoptLayers();
   PREV = null; resetSelection();
   syncUI(); refit();

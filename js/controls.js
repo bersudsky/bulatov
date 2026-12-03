@@ -212,12 +212,18 @@ resetBtn.addEventListener('click',function(){
   }
   clearTimeout(armed); armed=null;
   resetBtn.classList.remove('armed'); resetBtn.textContent='Reset all settings';
+  resetAllSettings();
+});
+function resetAllSettings(){
   finishTyping();
   resetLayers(DEF);
   var keep = {layers:S.layers, layer:S.layer, remember:S.remember, rulerGuides:S.rulerGuides};
+  var plane = S.plane;
   S = JSON.parse(JSON.stringify(DEF));
   Object.keys(keep).forEach(function(k){ S[k] = keep[k]; });
+  /* плоскость выпрямляется, а переключатель, её направляющие и разделитель остаются */
+  S.plane.on = plane.on; S.plane.guides = plane.guides; S.plane.split = plane.split;
   adoptLayers();
   resetSelection();
   syncUI(); refit();
-});
+}

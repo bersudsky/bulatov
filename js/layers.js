@@ -161,7 +161,8 @@ function undoLayerStep(u){
     var r = u.uid === S.layer ? S : layerRecord(u.uid);
     if(r){ r.x = u.x; r.y = u.y; }
   } else if(u.op === 'state'){
-    Object.keys(u.state).forEach(function(k){ if(k in S) S[k] = u.state[k]; });
+    Object.keys(u.state).forEach(function(k){ if(k in S && k !== 'plane') S[k] = u.state[k]; });
+    assignPlane(u.state.plane);
     adoptLayers();
     PREV = null;
   }
