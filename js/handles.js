@@ -60,7 +60,12 @@ function undoSnapshot(spaced){
     guides:S.rulerGuides});
 }
 /* направляющие принадлежат холсту: их отмена не трогает ни слой, ни выделение */
-function guideSnapshot(){ return JSON.stringify({op:'guides', guides:S.rulerGuides}); }
+function guideSnapshot(){ return JSON.stringify({op:'guides', role:paneRole(), guides:paneGuides()}); }
+/* список возвращается туда, откуда снят; плоскую половину без плоскости не увидеть */
+function restoreGuides(u){
+  setGuideList(u.role, u.guides);
+  if(u.role === 'flat' && !planeOn()) setPlane(true); else render();
+}
 /* метка поля: номер после перестановки указывал бы уже на другое */
 function fieldUid(L){
   if(!L.uid) L.uid = Math.random().toString(36).slice(2,10);
@@ -72,10 +77,10 @@ function pushUndo(snap){
 }
 function restoreSnapshot(snap){
   var u = JSON.parse(snap), respaced = false;
-  if(u.op === 'plane'){ restorePlane(u); return; }
   /* окно угла относится к тому, что сейчас заменят */
   if(typeof closeGuidePopup === 'function') closeGuidePopup(false);
-  if(u.op === 'guides'){ S.rulerGuides = u.guides; render(); return; }
+  if(u.op === 'plane'){ restorePlane(u); return; }
+  if(u.op === 'guides'){ restoreGuides(u); return; }
   if(u.op){                                  /* шаг над слоями: состав, место или всё состояние */
     undoLayerStep(u);
     resetSelection(); syncUI();
@@ -159,7 +164,7 @@ function redrawPoints(){ render(paneRole() !== 'bent'); }
    пока не встретит линию, а запертая координата не меняется */
 function guidedPoint(p, at, free, axis){
   var bb = envelope().box, from = axis ? {x:bb.x+free[0]*bb.w, y:bb.y+free[1]*bb.h} : p;
-  var gs = snapToGuides(from, S.rulerGuides, rulerZero(), 6*unitsPerPx(),
+  var gs = snapToGuides(from, paneGuides(), rulerZero(), 6*unitsPerPx(),
                         {x: axis!=='VERTICAL', y: axis!=='HORIZONTAL'});
   if(!gs.sx && !gs.sy) return at;
   var out = axis ? [axis==='VERTICAL' ? free[0] : at[0], axis==='HORIZONTAL' ? free[1] : at[1]] : [at[0], at[1]];

@@ -72,6 +72,7 @@ function bentShapes(shapes, rough){
 }
 function setPlane(on){
   finishTyping(); resetSelection();
+  deselectGuide();                              /* выделение принадлежало прежней половине */
   S.plane.on = !!on;
   usePane('main'); applyPanes();
   recompute(); syncPlane(); syncUI(); refit();

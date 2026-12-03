@@ -8,6 +8,18 @@
    {id, x, y, angle} — наклонная, x, y — место, вокруг которого её повернули
    {id, x, y, rays:[{id, angle, grip}]} — связка с общей точкой (guide-sets.js) */
 var guideSel = null, guideRay = null, guideTip = null;   /* guideRay null у связки — выбрана точка */
+var guideRole = null;        /* чья половина владеет выделением: у каждой свой список и свои номера */
+
+/* ---------- чей список ---------- */
+/* у плоской половины свой список; обычный холст и изогнутая половина делят S.rulerGuides */
+function guideList(role){ return role === 'flat' ? S.plane.guides : S.rulerGuides; }
+function setGuideList(role, list){ if(role === 'flat') S.plane.guides = list; else S.rulerGuides = list; }
+function paneGuides(){ return guideList(paneRole()); }
+function setPaneGuides(list){ setGuideList(paneRole(), list); }
+/* половина, где виден список роли */
+function guidePane(role){ return planeOn() && role !== 'flat' ? 'bent' : 'main'; }
+function selectGuide(id, ray){ guideSel = id; guideRay = ray; guideRole = paneRole(); }
+function selectionHere(){ return !planeOn() || guidePane(guideRole) === currentPane(); }
 
 /* ближайшая направляющая в пределах tol, по каждой оси отдельно */
 function snapPointToGuides(pt, guides, zero, tol, allow){
@@ -31,13 +43,19 @@ function guideScreen(g){
 /* куда встаёт перетаскиваемая направляющая: на точку буквы в 6 px (при Snapping), иначе на целый px */
 function placeGuide(axis, p){
   var c = screenToCanvas(p.x, p.y), zero = rulerZero()[axis];
-  var point = (S.snap && typeof geo !== 'undefined' && geo.bb)
-    ? nearestLetterPoint(letterPoints(geo.subs, geo.warped, axis), axis, c, 6*unitsPerPx()) : null;
+  var o = stuckLetters();
+  var point = o ? nearestLetterPoint(letterPoints(o.subs, o.warped, axis), axis, c, 6*unitsPerPx()) : null;
   return {pos: point ? point[axis]-zero : (Math.round(c[axis]-zero) || 0), point:point};
 }
+/* контуры, к точкам которых липнут направляющие; null — не к чему или Snapping выключен */
+function stuckLetters(){
+  if(!S.snap || typeof geo === 'undefined' || !(geo.bb || planeOn())) return null;
+  var o = stickOutlines();
+  return o.subs.length ? o : null;
+}
 function guideText(pos){ return String(Math.round(pos*100)/100 || 0); }
-function guideById(id){ return S.rulerGuides.filter(function(g){ return g.id === id; })[0] || null; }
-function nextGuideId(){ return S.rulerGuides.reduce(function(m,g){ return Math.max(m,g.id); }, 0) + 1; }
+function guideById(id){ return paneGuides().filter(function(g){ return g.id === id; })[0] || null; }
+function nextGuideId(){ return paneGuides().reduce(function(m,g){ return Math.max(m,g.id); }, 0) + 1; }
 /* линия в экранных пикселях: масштаб общий по осям, поэтому направление то же */
 function screenLine(l){
   var p = canvasToScreen(l.x, l.y);
@@ -48,8 +66,9 @@ function guideLine(g, ray){
 }
 /* -> {g, ray} */
 function guideAt(p){
-  for(var i=S.rulerGuides.length-1;i>=0;i--){
-    var g = S.rulerGuides[i];
+  var list = paneGuides();
+  for(var i=list.length-1;i>=0;i--){
+    var g = list[i];
     if(g.axis){
       if(Math.abs(p[g.axis] - guideScreen(g)) <= 4) return {g:g, ray:null};
       continue;
@@ -62,8 +81,8 @@ function guideAt(p){
   return null;
 }
 function removeGuide(id){
-  S.rulerGuides = S.rulerGuides.filter(function(g){ return g.id !== id; });
-  if(guideSel === id) guideSel = guideRay = null;
+  setPaneGuides(paneGuides().filter(function(g){ return g.id !== id; }));
+  if(guideSel === id && selectionHere()) guideSel = guideRay = null;
 }
 function deselectGuide(){
   closeGuidePopup(true);
@@ -73,11 +92,12 @@ function deselectGuide(){
 }
 /* отмена могла убрать выбранное */
 function pruneGuideSelection(){
-  if(guideSel === null) return;
+  if(guideSel === null || !selectionHere()) return;     /* чужая половина выделение не трогает */
   var g = guideById(guideSel);
   if(!g || (guideRay !== null && !(g.rays && rayById(g, guideRay)))) guideSel = guideRay = null;
 }
-function deleteSelectedGuide(){
+function deleteSelectedGuide(){ return withPane(guidePane(guideRole), deleteHere); }
+function deleteHere(){
   pruneGuideSelection();
   var g = guideById(guideSel);
   if(!g || !S.rulers) return false;
@@ -121,7 +141,7 @@ function commitGuideAngle(g, ray, text, pivot, repeat){
 /* ---------- перетаскивание ---------- */
 /* шаг отмены появляется, только если что-то изменилось */
 function pushGuideStep(before){
-  if(JSON.stringify(JSON.parse(before).guides) !== JSON.stringify(S.rulerGuides)) pushUndo(before);
+  if(JSON.stringify(JSON.parse(before).guides) !== JSON.stringify(paneGuides())) pushUndo(before);
 }
 function endGuideDrag(){
   guideTip = null;
@@ -148,7 +168,7 @@ function guideGesture(before, from, slack, drag, drop, click){
       endGuideDrag();
     },
     cancel: function(){
-      S.rulerGuides = JSON.parse(before).guides;
+      setPaneGuides(JSON.parse(before).guides);
       guideSel = guideRay = null;
       endGuideDrag();
     }
@@ -166,9 +186,10 @@ function dragSlanted(g, start, from, p){
   var c = screenToCanvas(p.x, p.y), c0 = screenToCanvas(from.x, from.y), point = null;
   g.x = start.x + (Math.round(c.x-c0.x) || 0);
   g.y = start.y + (Math.round(c.y-c0.y) || 0);
-  if(S.snap && geo.bb){
+  var o = stuckLetters();
+  if(o){
     var along = projectOnLine(c, guideLine(g, null));
-    point = letterPointNearLine(geo.subs, geo.warped, g.angle, along, 6*unitsPerPx());
+    point = letterPointNearLine(o.subs, o.warped, g.angle, along, 6*unitsPerPx());
     if(point){
       var q = projectOnLine(point, guideLine(g, null));
       g.x += point.x-q.x; g.y += point.y-q.y;
@@ -184,7 +205,7 @@ function droppedOnRuler(g, ev){
 }
 function moveGuideSession(hit, ev){
   var g = hit.g, from = overlayPoint(ev), start = {x:g.x, y:g.y};
-  guideSel = g.id; guideRay = null;
+  selectGuide(g.id, null);
   return guideGesture(guideSnapshot(), from, 3,
     function(p){ if(g.axis) dragPlain(g, p); else dragSlanted(g, start, from, p); },
     function(e){ if(droppedOnRuler(g, e)) removeGuide(g.id); },
@@ -196,8 +217,8 @@ function moveGuideSession(hit, ev){
 function startGuide(axis, ev){
   var before = guideSnapshot(), from = overlayPoint(ev);
   var g = {id:nextGuideId(), axis:axis, pos:placeGuide(axis, from).pos};
-  S.rulerGuides.push(g);
-  guideSel = g.id; guideRay = null;
+  paneGuides().push(g);
+  selectGuide(g.id, null);
   return guideGesture(before, from, 0,
     function(p){ dragPlain(g, p); },
     function(e){ if(droppedOnRuler(g, e)) removeGuide(g.id); });
@@ -226,14 +247,15 @@ overlayLayer(50, function(grp){
   if(!S.rulers) return;
   pruneGuideSelection();
   var pal = chrome(), cw = svg.clientWidth, ch = svg.clientHeight;
-  S.rulerGuides.forEach(function(g){
+  paneGuides().forEach(function(g){
     guideLines([g], rulerZero()).forEach(function(l){
-      var sel = g.id === guideSel && (guideRay === null || guideRay === l.ray);
+      var sel = selectionHere() && g.id === guideSel && (guideRay === null || guideRay === l.ray);
       svgEl('path', {d:guidePath(g, l, cw, ch), stroke: sel ? '#ff3b15' : pal.guide, 'stroke-width': 0.5,
                      fill:'none', 'data-guide':g.id}, grp);
     });
     if(g.rays) drawSetMarks(grp, g, pal);
   });
+  if(!selectionHere()) return;                  /* подсказка идёт за тем, что тянут */
   if(guideTip && guideTip.point){               /* к какой точке прилипли */
     var q = canvasToScreen(guideTip.point.x, guideTip.point.y);
     svgEl('circle', {cx:q.x, cy:q.y, r:4, fill:'none', stroke:pal.guide, 'stroke-width':1.5,

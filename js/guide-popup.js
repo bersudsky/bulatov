@@ -2,13 +2,16 @@
 "use strict";
 
 /* ---------- окно направляющей ---------- */
-/* guidePop: {gid, ray, pivot, text} — к чему открыто и что было в поле до правки */
+/* guidePop: {gid, ray, pivot, text, role} — к чему открыто, что было в поле до правки
+   и в чьём списке направляющая */
 var guidePop = null;
 var guideBox = document.getElementById('guidePop');
 var guideInput = document.getElementById('guideAngle');
 
+/* всё, что делает окно, делается в половине его направляющей */
+function inPopPane(fn){ return guidePop ? withPane(guidePane(guidePop.role), fn) : undefined; }
 function guidePopTarget(){
-  var g = guidePop && guideById(guidePop.gid);
+  var g = guidePop && inPopPane(function(){ return guideById(guidePop.gid); });
   if(!g || !S.rulers) return null;
   if(g.rays && guidePop.ray !== null && !rayById(g, guidePop.ray)) return null;
   return g;
@@ -27,19 +30,23 @@ function fillGuidePopup(){
    пока в нём не печатают, Delete и отмена относятся к направляющей */
 function openGuidePopup(target, at){
   closeGuidePopup(true);
-  guidePop = {gid:target.gid, ray:target.ray, pivot:target.pivot, text:''};
+  guidePop = {gid:target.gid, ray:target.ray, pivot:target.pivot, text:'', role:paneRole()};
   if(!guidePopTarget()){ guidePop = null; return; }
   guideBox.hidden = false;
   fillGuidePopup();
   var stage = document.querySelector('.stage');
   var w = guideBox.offsetWidth || 176, h = guideBox.offsetHeight || 160;
-  guideBox.style.left = Math.max(8, Math.min(at.x+12, stage.clientWidth-w-8)) + 'px';
-  guideBox.style.top = Math.max(8, Math.min(at.y+12, stage.clientHeight-h-8)) + 'px';
+  /* at — в пикселях своей половины, а окно стоит на всей сцене */
+  var pane = PANES[currentPane()].box, left = pane.offsetLeft || 0, top = pane.offsetTop || 0;
+  guideBox.style.left = Math.max(8, Math.min(left+at.x+12, stage.clientWidth-w-8)) + 'px';
+  guideBox.style.top = Math.max(8, Math.min(top+at.y+12, stage.clientHeight-h-8)) + 'px';
 }
 function applyGuidePopup(repeat){
   var g = guidePopTarget(); if(!g) return;
-  if(guideInput.value !== guidePop.text) commitGuideAngle(g, guidePop.ray, guideInput.value, guidePop.pivot, repeat);
-  fillGuidePopup();                     /* непонятное значение уступает прежнему */
+  inPopPane(function(){
+    if(guideInput.value !== guidePop.text) commitGuideAngle(g, guidePop.ray, guideInput.value, guidePop.pivot, repeat);
+    fillGuidePopup();                   /* непонятное значение уступает прежнему */
+  });
 }
 function closeGuidePopup(commit){
   if(!guidePop) return;
@@ -73,21 +80,23 @@ guideInput.addEventListener('keydown', function(ev){
 document.getElementById('guideAddLine').addEventListener('click', function(){
   applyGuidePopup();
   var g = guidePopTarget(); if(!g) return;
-  pushUndo(guideSnapshot());
-  var ray = addRay(g, guidePop.ray);
-  guidePop.ray = guideRay = ray.id; guideSel = g.id;
-  fillGuidePopup();
-  render(false);
+  inPopPane(function(){
+    pushUndo(guideSnapshot());
+    var ray = addRay(g, guidePop.ray);
+    guidePop.ray = ray.id; selectGuide(g.id, ray.id);
+    fillGuidePopup();
+    render(false);
+  });
 });
 document.getElementById('guideDelLine').addEventListener('click', function(){
   applyGuidePopup();
   if(!guidePop) return;
-  guideSel = guidePop.gid; guideRay = guidePop.ray;
+  inPopPane(function(){ selectGuide(guidePop.gid, guidePop.ray); });
   deleteSelectedGuide();
 });
 document.getElementById('guideDel').addEventListener('click', function(){
   if(!guidePop) return;
-  guideSel = guidePop.gid; guideRay = null;
+  inPopPane(function(){ selectGuide(guidePop.gid, null); });
   deleteSelectedGuide();
 });
 /* холст уезжает из-под окна */

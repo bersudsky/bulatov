@@ -19,8 +19,8 @@ function addGuideSet(){
   var c = viewCenter(), z = rulerZero(), grip = GRIP_PX*unitsPerPx();
   var g = {id:nextGuideId(), x:Math.round(c.x-z.x) || 0, y:Math.round(c.y-z.y) || 0,
            rays:[{id:1, angle:20, grip:grip}, {id:2, angle:160, grip:grip}]};
-  S.rulerGuides.push(g);
-  guideSel = g.id; guideRay = null;
+  paneGuides().push(g);
+  selectGuide(g.id, null);
   render(false);
 }
 /* насколько повернуть линию против часовой, чтобы лечь на следующую */
@@ -88,8 +88,9 @@ function markerPoint(g, ray){
   return {x:p.x + d.x*t, y:p.y + d.y*t};
 }
 function setMarkAt(p){
-  for(var i=S.rulerGuides.length-1;i>=0;i--){
-    var g = S.rulerGuides[i]; if(!g.rays) continue;
+  var list = paneGuides();
+  for(var i=list.length-1;i>=0;i--){
+    var g = list[i]; if(!g.rays) continue;
     var c = setCenter(g), s = canvasToScreen(c.x, c.y);
     if(Math.hypot(p.x-s.x, p.y-s.y) <= 8) return {g:g, ray:null};
     for(var j=g.rays.length-1;j>=0;j--){
@@ -100,7 +101,7 @@ function setMarkAt(p){
   return null;
 }
 function drawSetMarks(grp, g, pal){
-  var c = setCenter(g), s = canvasToScreen(c.x, c.y), own = g.id === guideSel;
+  var c = setCenter(g), s = canvasToScreen(c.x, c.y), own = selectionHere() && g.id === guideSel;
   function color(ray){ return own && (guideRay === null || guideRay === ray) ? '#ff3b15' : pal.guide; }
   g.rays.forEach(function(r){
     var m = markerPoint(g, r);
@@ -116,7 +117,8 @@ function drawSetMarks(grp, g, pal){
 function turnTo(c, center){
   var a = angleTo(center, c);
   if(!S.snap) return {angle:normAngle(a), point:null};
-  var point = geo.bb ? nearestPoint(c, letterPointsAt(geo.subs, geo.warped, a), 6*unitsPerPx()) : null;
+  var o = stuckLetters();
+  var point = o ? nearestPoint(c, letterPointsAt(o.subs, o.warped, a), 6*unitsPerPx()) : null;
   if(point && Math.hypot(point.x-center.x, point.y-center.y) > unitsPerPx())
     return {angle:angleTo(center, point), point:point};      /* без округления: линия идёт ровно через точку */
   return {angle:normAngle(Math.round(a)), point:null};
@@ -124,7 +126,7 @@ function turnTo(c, center){
 /* byMarker — тянут за маркер, и он идёт за курсором; за саму линию — остаётся на своём расстоянии */
 function turnSession(g, rayId, ev, byMarker){
   var ray = rayById(g, rayId), from = overlayPoint(ev);
-  guideSel = g.id; guideRay = rayId;
+  selectGuide(g.id, rayId);
   return guideGesture(guideSnapshot(), from, 3, function(p){
     var c = screenToCanvas(p.x, p.y), center = setCenter(g);
     if(Math.hypot(c.x-center.x, c.y-center.y) < unitsPerPx()) return;   /* в самой точке угла нет */
@@ -149,10 +151,11 @@ function placeMeet(g, target){
   var free = {x:zero.x + (Math.round(target.x-zero.x) || 0), y:zero.y + (Math.round(target.y-zero.y) || 0)};
   if(!S.snap) return {at:free, point:null};
   var tol = 6*unitsPerPx();
-  var letters = geo.bb ? letterPoints(geo.subs, geo.warped, 'x').concat(letterPoints(geo.subs, geo.warped, 'y')) : [];
+  var o = stuckLetters();
+  var letters = o ? letterPoints(o.subs, o.warped, 'x').concat(letterPoints(o.subs, o.warped, 'y')) : [];
   var letter = nearestPoint(target, letters, tol);
   if(letter) return {at:letter, point:letter};
-  var lines = guideLines(S.rulerGuides.filter(function(o){ return o !== g; }), zero);
+  var lines = guideLines(paneGuides().filter(function(other){ return other !== g; }), zero);
   var cross = nearestPoint(target, crossings(lines), tol);
   if(cross) return {at:cross, point:cross};
   if(shiftToLines([target], lines, tol, {x:true, y:true})){
@@ -163,7 +166,7 @@ function placeMeet(g, target){
 }
 function pointSession(g, ev){
   var from = overlayPoint(ev), start = setCenter(g);
-  guideSel = g.id; guideRay = null;
+  selectGuide(g.id, null);
   return guideGesture(guideSnapshot(), from, 3, function(p){
     var c = screenToCanvas(p.x, p.y), c0 = screenToCanvas(from.x, from.y), zero = rulerZero();
     var placed = placeMeet(g, {x:start.x+c.x-c0.x, y:start.y+c.y-c0.y});

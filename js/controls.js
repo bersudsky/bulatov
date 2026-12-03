@@ -109,10 +109,10 @@ function setAllVscale(v, fit){
 /* сторона рамки, которая ближе к горизонтали — от неё и растём */
 function flatEdge(){
   if(!geo.bb) return null;
-  var t0=hPos('c00'), t1=hPos('c10'), b0=hPos('c01'), b1=hPos('c11');
-  var topTilt=Math.abs(t1[1]-t0[1]), botTilt=Math.abs(b1[1]-b0[1]);
+  var c=layerCorners(), t0=c[0], t1=c[1], b1=c[2], b0=c[3];
+  var topTilt=Math.abs(t1.y-t0.y), botTilt=Math.abs(b1.y-b0.y);
   var top = topTilt<=botTilt;
-  return { y:(top ? (t0[1]+t1[1]) : (b0[1]+b1[1]))/2, top:top };
+  return { y:(top ? (t0.y+t1.y) : (b0.y+b1.y))/2, top:top };
 }
 (function(){
   var r=document.getElementById('vsAll'), n=document.getElementById('vsAllN');

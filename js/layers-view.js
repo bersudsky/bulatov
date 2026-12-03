@@ -117,19 +117,24 @@ function layerSnap(points, targets, tol, allow){
   return {dx:nearest('x'), dy:nearest('y')};
 }
 /* углы огибающей и точка привязки слоя липнут к направляющим и нулю линеек */
+/* углы рамки выбранного слоя, по кругу от левого верхнего; в плоскости слой прямой */
+function layerCorners(){
+  var b = geo.bb; if(!b) return [];
+  if(planeOn()) return [{x:b.x, y:b.y}, {x:b.x+b.w, y:b.y}, {x:b.x+b.w, y:b.y+b.h}, {x:b.x, y:b.y+b.h}];
+  return ['c00','c10','c11','c01'].map(function(k){ var p = hPos(k); return {x:p[0], y:p[1]}; });
+}
 function layerSnapPoints(){
-  var corners = geo.bb ? ['c00','c10','c11','c01'].map(function(k){ var p = hPos(k); return {x:p[0], y:p[1]}; }) : [];
-  return corners.concat([{x:S.x, y:S.y}]);
+  return layerCorners().concat([{x:S.x, y:S.y}]);
 }
 function layerSnapTargets(){
   var zero = rulerZero(), out = {x:[zero.x], y:[zero.y]};
-  S.rulerGuides.forEach(function(g){ if(g.axis) out[g.axis].push(zero[g.axis] + g.pos); });
+  paneGuides().forEach(function(g){ if(g.axis) out[g.axis].push(zero[g.axis] + g.pos); });
   return out;
 }
 /* куда сдвинуть слой с точками points: на пересечение направляющих, иначе на ближайшее из
    наклонной линии и обычных направляющих с нулём линеек (по осям, как раньше) */
 function layerGuideShift(points, tol, allow){
-  var lines = guideLines(S.rulerGuides, rulerZero()), targets = layerSnapTargets();
+  var lines = guideLines(paneGuides(), rulerZero()), targets = layerSnapTargets();
   if(allow.x && allow.y){
     var cross = shiftToCrossing(points, crossings(lines), tol);
     if(cross) return {dx:cross.dx, dy:cross.dy};
