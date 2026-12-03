@@ -24,15 +24,8 @@ function recompute(){
   /* точки хранятся в долях рамки: при изменении её размеров (число строк,
      высота строк, кегль) тот же сдвиг даёт другой угол. Пересчитываем сдвиги,
      чтобы углы рёбер оставались прежними */
-  if(PREV && (Math.abs(PREV.w-bb.w)>0.01 || Math.abs(PREV.h-bb.h)>0.01)){
-    var df = defaultHandles();
-    var kx = (PREV.w/bb.w)*(bb.h/PREV.h), ky = (PREV.h/bb.h)*(bb.w/PREV.w);
-    if(isFinite(kx) && isFinite(ky)) KEYS.forEach(function(key){
-      S.h[key] = [ df[key][0] + (S.h[key][0]-df[key][0])*kx,
-                   df[key][1] + (S.h[key][1]-df[key][1])*ky ];
-    });
-    updateMatrix();
-  }
+  var refit = refitHandles(S.h, PREV, bb);
+  if(refit !== S.h){ S.h = refit; updateMatrix(); }
   PREV = {w:bb.w, h:bb.h};
   var warped = subs.map(function(sp){
     return sp.pts.map(function(p){
@@ -49,6 +42,18 @@ function recompute(){
   geo = {subs:subs, bb:bb, warped:warped, d:d, pts:pts};
   if(!(drag&&drag.key) && !(typeof pan!=='undefined' && pan.on) && !isInteracting()){ var cd = curvePathData(QUALITY*2); if(cd) geo.d = cd; }
   showCounts();
+}
+/* те же углы рёбер в рамке to: точки записаны в долях рамки from. Без перемены размеров —
+   тот же самый объект */
+function refitHandles(h, from, to){
+  if(!from || (Math.abs(from.w-to.w)<=0.01 && Math.abs(from.h-to.h)<=0.01)) return h;
+  var kx = (from.w/to.w)*(to.h/from.h), ky = (from.h/to.h)*(to.w/from.w);
+  if(!isFinite(kx) || !isFinite(ky)) return h;
+  var df = defaultHandles(), out = {};
+  KEYS.forEach(function(key){
+    out[key] = [df[key][0] + (h[key][0]-df[key][0])*kx, df[key][1] + (h[key][1]-df[key][1])*ky];
+  });
+  return out;
 }
 function showCounts(){
   document.getElementById('hudPts').textContent = geo.pts;

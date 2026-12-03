@@ -20,7 +20,10 @@ var S = {
   layers:[], layer:'',          /* записи слоёв от заднего к переднему и выбранный */
   vscaleAll:100,
   h:defaultHandles(), mode:'persp', box:'metrics', capBox:true, snap:true, vlock:false, kernMode:false, expFrame:true,
-  mesh:true, guides:false, rulers:true, rulerGuides:[], bg:'#16161a', ink:'#f4f3ef', remember:true
+  mesh:true, guides:false, rulers:true, rulerGuides:[], bg:'#16161a', ink:'#f4f3ef', remember:true,
+  /* плоскость: одна огибающая на всю композицию; guides — направляющие плоской части,
+     split — доля ширины под неё */
+  plane:{on:false, h:defaultHandles(), mode:'persp', frame:null, guides:[], split:0.5}
 };
 var QUALITY = 8;   /* плотность выборки контура */
 var DEF = JSON.parse(JSON.stringify(S));

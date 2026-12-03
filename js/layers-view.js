@@ -26,13 +26,13 @@ function fieldPolygons(){
 }
 function currentShape(){
   if(!geo.bb) return null;
-  return {uid:S.layer, ink:S.ink, d:geo.d, bb:geo.bb, warped:geo.warped,
+  return {uid:S.layer, ink:S.ink, d:geo.d, bb:geo.bb, subs:geo.subs, warped:geo.warped,
           frame:frameBounds(), boxes:fieldPolygons()};
 }
 /* всё, от чего зависит вид невыбранного слоя */
 function layerKey(r){
   return JSON.stringify([LAYER_KEYS.map(function(k){ return r[k]; }), r.frame, S.size, S.align,
-                         DEFAULT_FONT_ID, DEFAULT_AXES, Object.keys(FONTS)]);
+                         DEFAULT_FONT_ID, DEFAULT_AXES, Object.keys(FONTS), planeOn()]);
 }
 /* null — в слое нет букв */
 function layerShape(uid){
@@ -55,6 +55,7 @@ function layerShape(uid){
    скрытый не рисуется и иначе остался бы в долях старой (шрифт по умолчанию успели сменить) */
 function settleLayers(){
   S.layers.forEach(function(r){ if(r.uid !== S.layer) layerShape(r.uid); });
+  if(S.plane && S.plane.frame) planeRecompute(visibleShapes());
 }
 /* от заднего к переднему; выбранный виден всегда */
 function visibleLayers(){

@@ -55,14 +55,14 @@ function isConvex(h){
   return true;
 }
 var HMAT=null;
-function updateMatrix(){
-  HMAT = (S.mode==='persp' && isConvex(S.h)) ? computeH(S.h) : null;
-}
+function envelopeMatrix(h, mode){ return (mode==='persp' && isConvex(h)) ? computeH(h) : null; }
+function updateMatrix(){ HMAT = envelopeMatrix(S.h, S.mode); }
 /* перспектива по углам + отклонение рёбер от хорды из патча Кунса */
-function mapUV(u,v){
-  var C = coons(u,v,S.h);
-  if(!HMAT) return C;
-  var B = bilin(S.h,u,v), P = applyH(HMAT,u,v);
+function mapEnvelope(h, M, u, v){
+  var C = coons(u,v,h);
+  if(!M) return C;
+  var B = bilin(h,u,v), P = applyH(M,u,v);
   return [P[0]+C[0]-B[0], P[1]+C[1]-B[1]];
 }
-function warpUV(u,v){ return mapUV(u,v); }
+/* изгиб слоя; на плоскости слои лежат плоско, их точки не трогаются */
+function warpUV(u,v){ return planeOn() ? [u,v] : mapEnvelope(S.h, HMAT, u, v); }

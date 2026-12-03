@@ -1,6 +1,6 @@
 const test = require('node:test'), assert = require('node:assert/strict');
 const {load, plain} = require('./load');
-const FILES = ['js/state.js','js/colors.js','js/geometry.js','js/render.js','js/overlay.js',
+const FILES = ['js/state.js','js/colors.js','js/geometry.js','js/plane.js','js/render.js','js/overlay.js',
   'js/leading.js','js/resize.js','js/boxes.js'];
 
 test('every field with text gets one box, cap height to last baseline, blank fields none', () => {
