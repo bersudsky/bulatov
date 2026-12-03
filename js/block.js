@@ -73,3 +73,63 @@ function settleBlock(){
     });
   } finally { SETTLING = false; }
 }
+
+/* ---------- вход, выход, выключка ---------- */
+/* шаг отмены: участие и место одного слоя и порядок списка; aligns — только при входе */
+function blockStep(uid, joining){
+  ensureLayers(); stowLayer();
+  var r = layerRecord(uid);
+  return JSON.stringify({op:'block', block:S.block, order:S.layers.map(function(l){ return l.uid; }),
+    layers:[{uid:uid, x:r.x, y:r.y, stack:isMember(r),
+             aligns:joining ? r.lines.map(function(L){ return L.align === undefined ? null : L.align; }) : null}]});
+}
+function setMember(uid, on){
+  if(uid === S.layer) S.stack = on;
+  layerRecord(uid).stack = on;
+}
+/* вошедший встаёт в списке туда, где он стоит на холсте, — картинка не перетасовывается.
+   Первый задаёт место блока */
+function joinBlock(uid){
+  var r = layerRecord(uid); if(!r || isMember(r)) return;
+  var step = blockStep(uid, true), members = blockMembers(), box = memberBox(uid);
+  if(!members.length){ S.block.x = alignEdge(box, S.block.align); S.block.top = box.top; }
+  else {
+    var n = joinPlace(members.map(function(m){ return memberBox(m.uid).top; }), box.top);
+    S.layers.splice(layerIndex(uid), 1);
+    var at = n < members.length ? layerIndex(members[n].uid) + 1 : layerIndex(members[n-1].uid);
+    S.layers.splice(at, 0, r);
+  }
+  setMember(uid, true);
+  layerLines(r).forEach(function(L){ L.align = S.block.align; });
+  pushUndo(step);
+  recompute();
+}
+function leaveBlock(uid){
+  var r = layerRecord(uid); if(!r || !isMember(r)) return;
+  var step = blockStep(uid, false);
+  setMember(uid, false);
+  pushUndo(step);
+  recompute();
+}
+function restoreBlock(u){
+  ensureLayers(); stowLayer();
+  u.layers.forEach(function(was){
+    var r = layerRecord(was.uid); if(!r) return;
+    var to = was.uid === S.layer ? S : r;
+    /* блок опустел и мог начаться заново в другом месте: возвращается и его место */
+    if(was.stack && !blockMembers().length){ S.block.x = u.block.x; S.block.top = u.block.top; }
+    setMember(was.uid, was.stack);
+    to.x = was.x; to.y = was.y;
+    if(was.aligns) layerLines(r).forEach(function(L, i){ if(i < was.aligns.length) L.align = was.aligns[i]; });
+  });
+  function at(r){ var i = u.order.indexOf(r.uid); return i < 0 ? u.order.length : i; }
+  S.layers.sort(function(a,b){ return at(a) - at(b); });
+}
+/* линия выключки переходит на тот же край блока: сам блок не сдвигается */
+function setBlockAlign(align){
+  var bounds = blockBounds();
+  S.block.align = align;
+  if(bounds) S.block.x = alignEdge(bounds, align);
+  blockMembers().forEach(function(r){ layerLines(r).forEach(function(L){ L.align = align; }); });
+  recompute();
+}

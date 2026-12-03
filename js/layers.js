@@ -89,7 +89,9 @@ function addLayer(y){
               space:src.softLead, track:first.track, font:first.font || null, fontName:first.fontName || '',
               axes:first.axes ? JSON.parse(JSON.stringify(first.axes)) : null}];
   r.main = 0; r.h = defaultHandles(); r.y = y;
-  S.layers.splice(layerIndex(src.uid)+1, 0, r);
+  if(r.stack) r.lines[0].align = S.block.align;
+  /* в блоке новый слой встаёт под выбранным: ниже в списке — раньше в массиве */
+  S.layers.splice(layerIndex(src.uid) + (r.stack ? 0 : 1), 0, r);
   openLayer(r.uid);
   return r;
 }
@@ -99,7 +101,7 @@ function duplicateLayer(uid){
   var r = JSON.parse(JSON.stringify(src));
   r.uid = newUid(); r.visible = true; r.x += 40; r.y += 40;
   r.lines.forEach(function(L){ delete L.uid; });    /* метка поля должна оставаться одной на всех */
-  S.layers.splice(layerIndex(uid)+1, 0, r);
+  S.layers.splice(layerIndex(uid) + (r.stack ? 0 : 1), 0, r);
   openLayer(r.uid);
   return r;
 }
@@ -159,6 +161,8 @@ function undoLayerStep(u){
   } else if(u.op === 'order'){
     function at(r){ var i = u.order.indexOf(r.uid); return i < 0 ? u.order.length : i; }
     S.layers.sort(function(a,b){ return at(a) - at(b); });
+  } else if(u.op === 'block'){
+    restoreBlock(u);
   } else if(u.op === 'move'){
     var r = u.uid === S.layer ? S : layerRecord(u.uid);
     if(r){ r.x = u.x; r.y = u.y; }

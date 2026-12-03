@@ -43,3 +43,56 @@ test('saving and exporting leave the selected layer and its frame alone', () => 
   c.packState(); c.svgString();
   assert.equal(JSON.stringify([c.S.layer, c.S.lines, c.PREV, c.geo.d]), before);
 });
+
+/* ---------- вход, выход, выключка ---------- */
+const order = c => c.S.layers.map(r => r.uid);
+function joined(){ const c = make(); c.joinBlock('l1'); c.joinBlock('b'); return c; }
+
+test('the first member sets the block, the next one takes its place by height', () => {
+  const c = joined();
+  assert.deepEqual(plain([c.S.block.x, c.S.block.top, order(c), at(c,'l1'), at(c,'b')]), [0,-70,['b','l1'],[0,0],[0,55]]);
+});
+test('a layer that stood higher joins on top', () => {
+  const c = make(); c.layerRecord('b').y = -500; c.joinBlock('l1'); c.joinBlock('b');
+  assert.deepEqual(plain([order(c), at(c,'b'), at(c,'l1')]), [['l1','b'],[0,-35],[0,55]]);
+});
+test('alignment moves the layers, not the block, and reaches their fields', () => {
+  const c = joined(); c.setBlockAlign('left');
+  assert.deepEqual(plain([c.S.block.x, at(c,'l1')[0], at(c,'b')[0]]), [-75,-50,0]);
+  assert.deepEqual(plain([c.S.lines[0].align, c.layerRecord('b').lines[0].align]), ['left','left']);
+});
+test('leaving keeps the place and brings back the shape', () => {
+  const c = make(); c.layerRecord('b').h.c10 = [1,-0.5]; c.joinBlock('l1'); c.joinBlock('b');
+  c.leaveBlock('b');
+  assert.deepEqual(plain([c.layerRecord('b').stack, at(c,'b'), c.layerRecord('b').h.c10]), [false,[0,55],[1,-0.5]]);
+});
+test('undo of joining returns positions, order and field alignment', () => {
+  const c = make(); c.joinBlock('l1'); c.setBlockAlign('left');
+  c.joinBlock('b'); c.undo();
+  assert.deepEqual(plain([c.layerRecord('b').stack, at(c,'b'), order(c), c.layerRecord('b').lines[0].align]),
+                   [false,[300,200],['l1','b'],null]);
+});
+test('undo of the last member leaving returns the block where it was', () => {
+  const c = make(); c.joinBlock('l1'); c.leaveBlock('l1'); c.joinBlock('b'); c.undo(); c.undo();
+  assert.deepEqual(plain([c.S.block.x, c.S.block.top, at(c,'l1')]), [0,-70,[0,0]]);
+});
+test('a new layer and a copy join right below a member', () => {
+  const c = joined(); const n = c.addLayer(999); c.recompute();
+  assert.deepEqual(plain([order(c), n.stack]), [['b',n.uid,'l1'],true]);
+  const d = c.duplicateLayer('l1'); c.recompute();
+  assert.deepEqual(plain(order(c)), ['b',n.uid,d.uid,'l1']);
+});
+test('a deleted member leaves no hole and returns on undo', () => {
+  const c = joined(); c.deleteLayerAction('l1');
+  assert.deepEqual(plain(at(c,'b')), [0,-35]);
+  c.undo(); c.recompute();
+  assert.deepEqual(plain(at(c,'b')), [0,55]);
+});
+test('after the last member leaves, the next one starts the block anew', () => {
+  const c = make(); c.joinBlock('l1'); c.leaveBlock('l1'); c.joinBlock('b');
+  assert.deepEqual(plain([c.S.block.x, c.S.block.top]), [300,165]);
+});
+test('Reset all keeps the block, its gap and alignment', () => {
+  const c = joined(); c.S.block.gap = 40; c.setBlockAlign('right'); c.resetAllSettings();
+  assert.deepEqual(plain([c.S.block.gap, c.S.block.align, c.S.stack]), [40,'right',true]);
+});
