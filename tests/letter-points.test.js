@@ -40,7 +40,7 @@ test('away from letters, or with Snapping off, a guide moves by whole px', () =>
   assert.deepEqual(plain(dragging(true).placeGuide('y', {x:20, y:70.3})), {pos:70, point:null});
   assert.deepEqual(plain(dragging(false).placeGuide('y', {x:20, y:42.9})), {pos:43, point:null});
 });
-test('a vertical guide measures from the centre of the composition', () => {
+test('a vertical guide measures from the fixed ruler zero', () => {
   const c = dragging(true);
-  assert.equal(c.placeGuide('x', {x:58, y:0}).pos, 10);
+  assert.equal(c.placeGuide('x', {x:58, y:0}).pos, 60);
 });

@@ -1,0 +1,41 @@
+/* Общая заготовка для проверок слоёв: приложение без браузера, шрифт с прямоугольником на букву. */
+const {load, plain} = require('./load');
+const {fakeFont} = require('./fakes');
+
+const FILES = ['js/state.js','js/colors.js','js/geometry.js','js/font-library.js','js/layers.js','js/metrics.js',
+  'js/layout.js','js/curves.js','js/render.js','js/overlay.js','js/rulers.js','js/letter-points.js','js/guides.js',
+  'js/leading.js','js/resize.js','js/boxes.js','js/caret.js','js/typing.js','js/viewport.js','js/handles.js',
+  'js/controls.js','js/view-toggles.js','js/lines-panel.js','js/storage.js'];
+
+function boxFont(width){
+  const f = fakeFont(1000, 700);
+  f.charToGlyph = () => ({advanceWidth:width});
+  f.getPath = (ch,x,y,size) => { const w = size*width/1000; return {commands:[{type:'M',x:x,y:y},{type:'L',x:x+w,y:y},
+    {type:'L',x:x+w,y:y-size*0.7},{type:'L',x:x,y:y-size*0.7},{type:'Z'}]}; };
+  return f;
+}
+const bytes = s => new TextEncoder().encode(s).buffer;
+
+function setup(extra){
+  const c = load(FILES.concat(extra || []));
+  const narrow = boxFont(500), wide = boxFont(1000);
+  c.opentype = {parse: buf => Buffer.from(buf).toString() === 'W' ? wide : narrow};
+  c.setDefaultFont(c.registerFont(bytes('A'), 'a').id);
+  c.buildLineRows = () => {}; c.syncUI = () => {};
+  c.render = () => c.recompute(); c.refit = () => c.recompute();
+  c.S.size = 100; c.S.main = 0;
+  c.S.lines = [{text:'A', scale:100, vscale:100, gap:100, space:120, font:null}];
+  c.useWideFont = () => c.setDefaultFont(c.registerFont(bytes('W'), 'w').id);
+  c.cornerAngle = () => { const a = c.hPos('c00'), b = c.hPos('c10'); return Math.atan2(b[1]-a[1], b[0]-a[0]); };
+  return c;
+}
+/* второй слой «b» поверх первого или в стороне */
+function two(c, over){
+  c.ensureLayers(); c.S.layers[0].uid = c.S.layer = 'l1'; c.recompute();
+  c.S.layers.push(Object.assign({uid:'b', visible:true, frame:null, x:300, y:200, ink:'#ff0000',
+    lines:[{text:'BBBBBB', scale:50, vscale:100, gap:100, space:120, font:null}], main:0,
+    h:c.defaultHandles(), mode:'mesh', box:'metrics', capBox:true, track:0, softLead:120, vscaleAll:100, kern:true}, over));
+  c.recompute();
+  return c;
+}
+module.exports = {setup, two, plain};

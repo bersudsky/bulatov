@@ -1,7 +1,7 @@
 const test = require('node:test'), assert = require('node:assert/strict');
 const {load, plain} = require('./load');
 const {fakeFont} = require('./fakes');
-const FILES = ['js/state.js','js/geometry.js','js/font-library.js','js/metrics.js','js/layout.js',
+const FILES = ['js/state.js','js/layers.js','js/geometry.js','js/font-library.js','js/metrics.js','js/layout.js',
   'js/curves.js','js/render.js','js/overlay.js','js/rulers.js','js/guides.js','js/handles.js',
   'js/controls.js','js/lines-panel.js','js/storage.js'];
 function setup(){
@@ -24,8 +24,8 @@ test('the common Tracking control sets every field', () => {
 });
 test('old saves give every field the shared tracking; own values are kept', () => {
   const c = setup();
-  assert.deepEqual(plain(c.migrateStateShape({track:3, lines:[{},{track:40}]}).lines.map(l => l.track)), [3,40]);
-  assert.equal(c.migrateStateShape({lines:[{}]}).lines[0].track, 0);
+  assert.deepEqual(plain(c.migrateStateShape({track:3, lines:[{},{track:40}]}).layers[0].lines.map(l => l.track)), [3,40]);
+  assert.equal(c.migrateStateShape({lines:[{}]}).layers[0].lines[0].track, 0);
 });
 test('a tracking chip is in the field block, without limits', () => {
   const html = require('fs').readFileSync(__dirname + '/../js/lines-panel.js','utf8');

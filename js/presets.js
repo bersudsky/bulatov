@@ -7,8 +7,8 @@ var presetList=document.getElementById('presetList');
 var presetName=document.getElementById('presetName');
 
 function presetSnapshot(){
-  var o=JSON.parse(JSON.stringify(S));
-  delete o.remember; delete o.vscaleAll;
+  var o=packState();
+  delete o.remember;
   delete o.rulers; delete o.rulerGuides;   /* общие для холста, а не часть композиции */
   return o;
 }
@@ -28,7 +28,7 @@ function mirrorY(h){
 }
 /* иконка: силуэт огибающей, вписанный в рамку превью */
 function presetIcon(st, ar){
-  var h = st && st.h; if(!h) return '';
+  var of = stateLayer(st), h = of && of.h; if(!h) return '';
   ar = (isFinite(ar) && ar>0.05) ? ar : 4;
   var pts=[];
   function edge(a,b,c,d){
@@ -125,6 +125,7 @@ function applyPreset(i, j){
   pushUndo();
   Object.keys(st).forEach(function(k){ if(k in S) S[k]=JSON.parse(JSON.stringify(st[k])); });
   PREV = null; kernSel = null;
+  if(st.layers) adoptLayers();
   syncUI(); refit();
 }
 var CURRENT_PRESET = null;   /* состояние, с которым сейчас работаем */
@@ -168,7 +169,7 @@ document.getElementById('presetMirror').addEventListener('click',function(){
     {label:'Flipped mirrored', h:mirrorY(mirrorX(h0))}
   ];
   var items=variants.map(function(v){
-    var st=presetSnapshot(); st.h=v.h;
+    var st=presetSnapshot(); stateLayer(st).h=v.h;
     return {label:v.label, state:st, ar:ar};
   });
   PRESETS.push({name:uniqueName(base), items:items});

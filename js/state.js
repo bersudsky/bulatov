@@ -16,6 +16,8 @@ var S = {
   size:180, track:0, softLead:120, align:'center', kern:true,
   lines:[{text:'TYPE WARP', scale:100, vscale:100, align:null, gap:100, space:120, track:0}],
   main:0,
+  x:0, y:0,                     /* где стоит выбранный слой */
+  layers:[], layer:'',          /* записи слоёв от заднего к переднему и выбранный */
   vscaleAll:100,
   h:defaultHandles(), mode:'persp', box:'metrics', capBox:true, snap:true, vlock:false, kernMode:false, expFrame:true,
   mesh:true, guides:false, rulers:true, rulerGuides:[], bg:'#16161a', ink:'#f4f3ef', remember:true

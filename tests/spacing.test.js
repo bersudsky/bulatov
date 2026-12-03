@@ -1,7 +1,7 @@
 const test = require('node:test'), assert = require('node:assert/strict');
 const {load, plain} = require('./load');
 const {fakeFont} = require('./fakes');
-const FILES = ['js/state.js','js/geometry.js','js/font-library.js','js/metrics.js','js/layout.js',
+const FILES = ['js/state.js','js/layers.js','js/geometry.js','js/font-library.js','js/metrics.js','js/layout.js',
   'js/curves.js','js/render.js','js/overlay.js','js/rulers.js','js/guides.js','js/handles.js',
   'js/controls.js','js/lines-panel.js','js/storage.js'];
 
@@ -21,9 +21,9 @@ function setup(){
 }
 test('old saves give every field the shared spacing; existing values are kept', () => {
   const c = setup();
-  assert.deepEqual(plain(c.migrateStateShape({softLead:140, lines:[{gap:90},{gap:100}]}).lines.map(l => l.space)), [140,140]);
-  assert.equal(c.migrateStateShape({softLead:140, lines:[{space:70}]}).lines[0].space, 70);
-  assert.equal(c.migrateStateShape({lines:[{gap:90}]}).lines[0].space, 120);
+  assert.deepEqual(plain(c.migrateStateShape({softLead:140, lines:[{gap:90},{gap:100}]}).layers[0].lines.map(l => l.space)), [140,140]);
+  assert.equal(c.migrateStateShape({softLead:140, lines:[{space:70}]}).layers[0].lines[0].space, 70);
+  assert.equal(c.migrateStateShape({lines:[{gap:90}]}).layers[0].lines[0].space, 120);
 });
 test('each junction between fields uses its own spacing', () => {
   assert.deepEqual(plain(setup().lineLayout().map(r => r.y)), [0,150,230]);

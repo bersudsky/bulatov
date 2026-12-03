@@ -34,7 +34,7 @@ function renderFontsPanel(){
   if(typeof scrubAll === 'function') scrubAll();
   libSummary.textContent = LIB.length ? 'Library ('+plural(groupFamilies(LIB).length, 'family', 'families')+')' : 'Library';
   libListHost.innerHTML = LIB.length ?
-    libraryRowsHTML(groupFamilies(LIB), referencedFontIds(S.lines, PRESETS), fe ? familyKey(fe.family) : null, libArmed) :
+    libraryRowsHTML(groupFamilies(LIB), referencedFontIds(allLines(), PRESETS), fe ? familyKey(fe.family) : null, libArmed) :
     '<div class="hint">Fonts you add are kept here.</div>';
 }
 function removeFamily(key){

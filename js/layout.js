@@ -33,7 +33,7 @@ function lineLayout(){
     });
   });
   var m = mainRow;
-  out[m].y = 0;
+  out[m].y = S.y || 0;
   /* интерлиньяж от кегля (как в Фигме), но с поправкой на сжатие букв:
      базовая едет вместе с высотой прописных, поэтому визуальный просвет
      между краями строк не зависит от «Высота всех строк» */
@@ -104,7 +104,8 @@ function buildPath(){
   var cmds = [];
   LAYOUT_X = [];
   data.forEach(function(d, li){
-    var x = offset(d.ln.align, maxW, d.w), x0 = x;
+    /* середина колонки стоит в S.x: дальше все координаты уже холстовые */
+    var x = (S.x || 0) - maxW/2 + offset(d.ln.align, maxW, d.w), x0 = x;
     d.chars.forEach(function(ch,j){
       if(ch !== ' '){
         var cs = charCommands(d.ln.fe, ch, x, d.ln.y, d.ln.size, d.ln.axes);

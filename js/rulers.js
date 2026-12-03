@@ -13,13 +13,8 @@ function rulerStep(pxPerUnit, minPx){
   var mult = [1,2,5,10].filter(function(m){ return m*base >= raw - 1e-9; })[0];
   return mult*base;
 }
-/* ноль: по Y — базовая линия опорной строки, по X — центр рамки. Берётся по
-   неискажённой раскладке, поэтому точки искажения его не двигают */
-var ZERO = {x:0, y:0};
-function rulerZero(){
-  if(typeof geo !== 'undefined' && geo.bb) ZERO = {x:geo.bb.x + geo.bb.w/2, y:0};
-  return ZERO;
-}
+/* ноль — неподвижная точка холста, где стоит первый слой: слои двигаются, линейки нет */
+function rulerZero(){ return {x:0, y:0}; }
 
 /* вид, в котором содержимое стоит по центру области, свободной от линеек */
 function fitViewBox(b, cw, ch, inset){

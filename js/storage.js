@@ -74,7 +74,7 @@ function scheduleSave(){
   clearTimeout(saveTimer);
   saveTimer = setTimeout(function(){
     var payload = {remember:false};
-    if(S.remember){ payload = JSON.parse(JSON.stringify(S)); payload.v = 10; }
+    if(S.remember){ payload = packState(); payload.v = 11; }
     STORE.set(K_STATE, JSON.stringify(payload), false).catch(function(){});
   }, 700);
 }
@@ -106,12 +106,17 @@ function migrateStateShape(st){
     if(!st.bg)  st.bg  = st.inv ? '#f2f1ec' : '#16161a';
     delete st.inv;
   }
-  if(st.lines) st.lines.forEach(function(L){
-    if(L.font===undefined) L.font = null;   /* null — общий шрифт */
-    /* раньше трекинг и зазор между полями были одни на всех */
-    if(L.track===undefined) L.track = st.track || 0;
-    if(L.space===undefined) L.space = (st.softLead===undefined ? 120 : st.softLead);
-  });
+  function fields(lines, of){
+    (lines||[]).forEach(function(L){
+      if(L.font===undefined) L.font = null;   /* null — общий шрифт */
+      /* раньше трекинг и зазор между полями были одни на всех */
+      if(L.track===undefined) L.track = of.track || 0;
+      if(L.space===undefined) L.space = (of.softLead===undefined ? 120 : of.softLead);
+    });
+  }
+  fields(st.lines, st);
+  (st.layers||[]).forEach(function(r){ fields(r.lines, r); });
+  if(st.lines && !st.layers) wrapLayer(st);   /* раньше композиция была одна */
   return st;
 }
 /* сохранённые настройки: цепочка 8 → 9 → 10 */
@@ -144,7 +149,7 @@ function migrateSettings(saved){
     if(saved.main===undefined) saved.main = 0;
   }
   migrateStateShape(saved);
-  saved.v = 10;
+  saved.v = 11;
   return saved;
 }
 
@@ -164,6 +169,7 @@ function restore(){
     migrateSettings(saved);
     Object.keys(saved).forEach(function(k){ if(k in S) S[k]=saved[k]; });
     PREV = null;
+    if(saved.layers) adoptLayers();
     syncUI(); render();
   }).then(function(){ return true; }, function(){ return false; }).then(function(ok){
     storeReady = true;

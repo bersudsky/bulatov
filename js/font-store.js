@@ -137,7 +137,11 @@ function referencedFontIds(lines, presets){
   function add(list){ (list||[]).forEach(function(L){ if(L && L.font) used[L.font] = 1; }); }
   add(lines);
   (presets||[]).forEach(function(pr){
-    (pr.items || [pr]).forEach(function(it){ if(it && it.state) add(it.state.lines); });
+    (pr.items || [pr]).forEach(function(it){
+      if(!it || !it.state) return;
+      add(it.state.lines);
+      (it.state.layers||[]).forEach(function(r){ add(r.lines); });
+    });
   });
   return Object.keys(used);
 }
@@ -219,7 +223,7 @@ function bootFonts(stateRead, statesRead){
         var defId = both[0], lib = both[1], defAxes = both[2];
         /* пока читали, пользователь мог уже добавить свои файлы — они остаются */
         lib.list.forEach(function(m){ if(!LIB.some(function(x){ return x.id === m.id; })) LIB.push(m); });
-        var want = referencedFontIds(S.lines, PRESETS);
+        var want = referencedFontIds(allLines(), PRESETS);
         if(defId && want.indexOf(defId) < 0) want.push(defId);
         return fontStore.ids().catch(function(){ return []; }).then(function(stored){
           /* файлы без записи в индексе — от прежних версий: разбираем один раз, чтобы описать */

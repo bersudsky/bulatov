@@ -1,7 +1,7 @@
 const test = require('node:test'), assert = require('node:assert/strict');
 const {load, plain} = require('./load');
 const {fakeFont} = require('./fakes');
-const FILES = ['js/state.js','js/geometry.js','js/font-library.js','js/metrics.js','js/layout.js','js/lines-panel.js',
+const FILES = ['js/state.js','js/layers.js','js/geometry.js','js/font-library.js','js/metrics.js','js/layout.js','js/lines-panel.js',
   'js/field-fonts.js','js/storage.js','js/font-store.js','js/font.js','js/fonts-panel.js'];
 
 function memoryStorage(){
