@@ -48,3 +48,19 @@ test('the export file is named after the backmost visible layer', () => {
   c.layerRecord('l1').visible = false;
   assert.equal(c.baseName(), 'BBBBBB');
 });
+/* перерисовка убирает старые узлы: если нажатие пришлось на букву, браузер не присылает click и dblclick */
+test('letters and the area outline never take the pointer, so a redraw cannot swallow a double-click', () => {
+  const c = view(); const made = [];
+  c.document.createElementNS = (ns, tag) => {
+    const el = {tag, attrs:{}, style:{}, setAttribute(k,v){ this.attrs[k] = v; }, appendChild(){}};
+    made.push(el); return el;
+  };
+  delete c.render;
+  require('node:vm').runInContext(require('node:fs').readFileSync(__dirname+'/../js/render.js','utf8')
+    .replace('var geo = {subs:[], bb:null, warped:[], d:\'\', pts:0};','').replace('var PREV = null;',''), c);
+  c.updateZoomLabel = () => {}; c.scheduleSave = () => {}; c.drawOverlay = () => {};
+  c.S.mesh = true; c.render();
+  const letters = made.find(e => e.tag === 'g'), frame = made.find(e => 'data-frame' in e.attrs);
+  assert.equal(letters.attrs['pointer-events'], 'none');
+  assert.equal(frame.attrs['pointer-events'], 'none');
+});

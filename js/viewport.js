@@ -49,6 +49,7 @@ document.addEventListener('keydown', function(ev){
     ev.preventDefault(); undo(); return;
   }
   if(ev.metaKey||ev.ctrlKey) return;
+  if(!ev.altKey && nudgeLayer(ev.key, ev.shiftKey, ev.repeat)){ ev.preventDefault(); return; }
   if(ev.shiftKey && ev.code==='KeyG'){
     ev.preventDefault(); toggleBothLayers(); return;
   }

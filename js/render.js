@@ -80,7 +80,9 @@ function render(recalc){
   svg.setAttribute('viewBox', view.x+' '+view.y+' '+view.w+' '+view.h);
   var k = view.w / Math.max(svg.clientWidth,1);   // единиц viewBox на пиксель
 
-  var letters = document.createElementNS(NS,'g');
+  /* буквы и контур не ловят указатель: нажатие приходит на сам холст, и перерисовка
+     между двумя щелчками не отнимает у браузера двойной */
+  var letters = svgEl('g', {'pointer-events':'none'});
   shapes.forEach(function(s){
     svgEl('path', {d:s.d, fill:s.ink, 'fill-rule':'nonzero', 'data-layer':s.uid}, letters);
   });
@@ -115,7 +117,7 @@ function render(recalc){
   if(!S.mesh) return;
 
   svg.appendChild(svgEl('path', {d:framePath(geo.bb), fill:'none', stroke:pal.frame,
-                                 'stroke-width':1*k, 'data-frame':''}));
+                                 'stroke-width':1*k, 'data-frame':'', 'pointer-events':'none'}));
   // точки
   var hg = document.createElementNS(NS,'g');
   KEYS.forEach(function(key){
