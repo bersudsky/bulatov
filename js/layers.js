@@ -74,3 +74,69 @@ function stateLayer(st){
   if(!st || !st.layers) return st;
   return st.layers.filter(function(r){ return r.uid === st.layer; })[0] || st.layers[0];
 }
+
+/* ---------- состав ---------- */
+/* новый слой встаёт перед выбранным: один набор TEXT тем же шрифтом, кеглем и цветом, прямая огибающая */
+function addLayer(y){
+  ensureLayers(); stowLayer();
+  var src = layerRecord(S.layer), first = src.lines[src.main] || src.lines[0];
+  var r = makeRecord(JSON.parse(JSON.stringify(src)));
+  r.lines = [{text:'TEXT', scale:first.scale, vscale:first.vscale, align:first.align, gap:100,
+              space:src.softLead, track:first.track, font:first.font || null, fontName:first.fontName || '',
+              axes:first.axes ? JSON.parse(JSON.stringify(first.axes)) : null}];
+  r.main = 0; r.h = defaultHandles(); r.y = y;
+  S.layers.splice(layerIndex(src.uid)+1, 0, r);
+  openLayer(r.uid);
+  return r;
+}
+function duplicateLayer(uid){
+  ensureLayers(); stowLayer();
+  var src = layerRecord(uid); if(!src) return null;
+  var r = JSON.parse(JSON.stringify(src));
+  r.uid = newUid(); r.visible = true; r.x += 40; r.y += 40;
+  r.lines.forEach(function(L){ delete L.uid; });    /* метка поля должна оставаться одной на всех */
+  S.layers.splice(layerIndex(uid)+1, 0, r);
+  openLayer(r.uid);
+  return r;
+}
+/* null — слой последний: без слоёв композиции нет */
+function deleteLayer(uid){
+  ensureLayers(); stowLayer();
+  var i = layerIndex(uid); if(i < 0 || S.layers.length < 2) return null;
+  if(uid === S.layer){
+    var next = S.layers[i-1] || S.layers[i+1];
+    next.visible = true;
+    checkOut(next);
+  }
+  return {record:S.layers.splice(i,1)[0], index:i};
+}
+function orderLayer(from, to){
+  S.layers.splice(to, 0, S.layers.splice(from,1)[0]);
+}
+/* выбранный слой виден всегда: пряча его, выбираем ближайший видимый, а единственный не прячется */
+function setLayerVisible(uid, on){
+  ensureLayers();
+  var r = layerRecord(uid); if(!r) return false;
+  if(!on && uid === S.layer){
+    var at = layerIndex(uid);
+    var near = S.layers.filter(function(l){ return l.uid !== uid && l.visible; }).sort(function(a,b){
+      return Math.abs(layerIndex(a.uid)-at) - Math.abs(layerIndex(b.uid)-at);
+    })[0];
+    if(!near) return false;
+    openLayer(near.uid);
+  }
+  r.visible = on;
+  return true;
+}
+function layerLines(r){ return r.uid === S.layer ? S.lines : r.lines; }
+function layerName(r){
+  var text = layerLines(r).map(function(L){ return String(L.text).split('\n')[0].trim(); })
+                          .filter(Boolean)[0];
+  return text ? Array.from(text).slice(0,24).join('') : 'Empty layer';
+}
+/* в каком слое стоит поле; null — поля больше нет */
+function fieldLayer(L){
+  if(S.lines.indexOf(L) >= 0) return S.layer;
+  var r = (S.layers||[]).filter(function(l){ return l.uid !== S.layer && l.lines.indexOf(L) >= 0; })[0];
+  return r ? r.uid : null;
+}

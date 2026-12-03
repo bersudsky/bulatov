@@ -61,20 +61,25 @@ function fieldFontHTML(L){
     (style ? '<div class="lstyle">'+style+'</div>' : '')+chips;
 }
 /* высота прописных в px при смене шрифта сохраняется */
-function setLineFont(i, id, axes){
-  var L = S.lines[i]; if(!L) return;
+function putLineFont(L, id, axes){
   var px = lineCapExact(L);
   L.font = id || null;
   L.axes = (id && axes) ? axes : null;
   L.fontName = (id && FONTS[id]) ? fontLabel(FONTS[id]) : '';
   L.scale = capPxToScale(px, L);
+}
+function setLineFont(i, id, axes){
+  var L = S.lines[i]; if(!L) return;
+  putLineFont(L, id, axes);
   kernSel = null;
   buildLineRows(); refit();
 }
-/* то же поле после ожидания: за это время его могли переставить или удалить */
+/* то же поле после ожидания: его могли переставить или удалить, а выбрать — уже другой слой */
 function setFieldFont(L, id, axes){
-  var at = S.lines.indexOf(L);
-  if(at >= 0) setLineFont(at, id, axes);
+  var uid = fieldLayer(L); if(uid === null) return;
+  if(uid === S.layer){ setLineFont(S.lines.indexOf(L), id, axes); return; }
+  withLayer(uid, function(){ putLineFont(L, id, axes); });
+  render();
 }
 /* значение из списка начертаний -> шрифт поля */
 function applyFieldStyle(L, value){

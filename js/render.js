@@ -74,6 +74,7 @@ function render(recalc){
   updateZoomLabel();
   scheduleSave();
   drawOverlay();
+  if(typeof buildLayerRows === 'function') buildLayerRows();
   if(!shapes.length) return;
 
   svg.setAttribute('viewBox', view.x+' '+view.y+' '+view.w+' '+view.h);

@@ -67,3 +67,18 @@ function unionRect(rects){
           w:Math.max.apply(null, list.map(function(r){ return r.x+r.w; })) - x,
           h:Math.max.apply(null, list.map(function(r){ return r.y+r.h; })) - y};
 }
+
+/* ---------- выбор слоя ---------- */
+/* всё, что было выделено, принадлежало прежнему слою */
+function resetSelection(){
+  selectedField = null; openField = null; kernSel = null; leadingActive = null;
+  drag = {key:null, start:null, axis:null};
+}
+function selectLayer(uid){
+  ensureLayers();
+  if(!layerRecord(uid)) return;
+  finishTyping();
+  openLayer(uid);
+  layerRecord(uid).visible = true;
+  resetSelection(); syncUI(); render();
+}

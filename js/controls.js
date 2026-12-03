@@ -181,6 +181,7 @@ function syncUI(){
   document.querySelectorAll('.row input[type=range]').forEach(fillFor);
   ['kern','kernMode','snap','vlock','expFrame','rulers','remember'].forEach(function(id){ document.getElementById(id).checked=S[id]; });
   buildLineRows();
+  buildLayerRows();
   [].forEach.call(document.getElementById('mode').children,function(c){
     c.classList.toggle('on', c.dataset.m===S.mode);
   });

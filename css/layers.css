@@ -1,0 +1,16 @@
+/* Layers list. */
+.lyr{display:flex;align-items:center;gap:var(--s2);height:40px;padding:0 var(--s2) 0 var(--s3);
+  margin-bottom:var(--s2);border-radius:var(--r);background:var(--chip);cursor:grab}
+.lyr.on{box-shadow:inset 0 0 0 2px var(--ink)}
+.lyr.drag{opacity:.4}
+.lyr.over{box-shadow:0 -2px 0 var(--accent)}
+.lyr.off .lyrname,.lyr.off .lyrdot{opacity:.45}
+.lyrdot{flex:0 0 auto;width:12px;height:12px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.2)}
+.lyrname{flex:1;min-width:0;height:100%;border:0;background:none;padding:0;text-align:left;cursor:pointer;
+  font-family:var(--ui);font-size:14px;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lyrbtn{flex:0 0 auto;height:24px;min-width:24px;border:0;border-radius:12px;background:none;padding:0 var(--s1);
+  font-family:var(--ui);font-size:12px;color:var(--ink-soft);cursor:pointer}
+.lyrbtn:hover{background:rgba(234,65,25,.10);color:var(--accent)}
+.lyrbtn[disabled]{opacity:.35;pointer-events:none}
+.lyrdel{font-size:16px;line-height:1}
+.lyrname:focus-visible,.lyrbtn:focus-visible{outline:2px solid var(--ink);outline-offset:2px}

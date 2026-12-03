@@ -38,9 +38,9 @@ function addFontFiles(files, opts){
       var e = r.buf ? addFontBuffer(r.buf, r.name, pending) : null;
       if(e) entries.push(e); else failed.push(r.name);
     });
-    var lead = pickRegular(entries), at = opts.field ? S.lines.indexOf(opts.field) : -1;
+    var lead = pickRegular(entries);
     if(lead && opts.field){
-      if(at >= 0) setLineFont(at, lead.id);
+      setFieldFont(opts.field, lead.id);
     } else if(lead && (opts.asDefault || !DEFAULT_FONT_ID)){
       useAsDefault(lead);
       buildLineRows(); refit();
