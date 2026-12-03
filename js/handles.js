@@ -201,8 +201,8 @@ svg.addEventListener('pointermove', function(ev){
   if(S.snap && drag.key.charAt(0)==='c'){ var q=snapCorner(drag.key, nu, nv); nu=q[0]; nv=q[1]; }
   if(S.snap && S.rulers){
     /* направляющая главнее целых градусов; меряем от курсора, заблокированная ось не липнет */
-    var gs = snapPointToGuides(p, S.rulerGuides, rulerZero(), 6*unitsPerPx(),
-                               {x: axis!=='VERTICAL', y: axis!=='HORIZONTAL'});
+    var gs = snapToGuides(p, S.rulerGuides, rulerZero(), 6*unitsPerPx(),
+                          {x: axis!=='VERTICAL', y: axis!=='HORIZONTAL'});
     if(gs.sx) nu = (gs.x-bb.x)/bb.w;
     if(gs.sy) nv = (gs.y-bb.y)/bb.h;
   }

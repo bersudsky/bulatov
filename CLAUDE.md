@@ -22,7 +22,10 @@ Open only the file for the mechanic you are changing.
 | `js/overlay.js` | `#overlay` above the canvas: screen coordinates, layers, pointer tools by priority. |
 | `js/rulers.js` | Rulers, their zero point, `fitViewBox()`. |
 | `js/letter-points.js` | Nodes and curve tips of the warped letters that guides stick to. |
-| `js/guides.js` | Guides pulled from the rulers; sticking to letter points; envelope points snap to them. |
+| `js/guide-math.js` | Every guide record as a line; angles, projection, crossings, snapping points and shifts to guides. Pure. |
+| `js/guides.js` | Ordinary and angled guides: pulled from the rulers, drawn, selected, moved, turned by angle, deleted; sticking to letter points. |
+| `js/guide-popup.js` | The window of a guide: its angle, adding and deleting lines. |
+| `js/guide-sets.js` | Converging sets: guides through one point, markers, the Converge button. |
 | `js/leading.js` | On-canvas leading: junction zones, indicator, dragging. |
 | `js/resize.js` | Selecting a field on the canvas and scaling its type size by a corner marker. |
 | `js/boxes.js` | Boxes layer: one warped outline per text field. |
@@ -45,7 +48,7 @@ Open only the file for the mechanic you are changing.
 | `js/google-catalog.js` | Google Fonts catalog (`data/google-fonts.json`), filtering, file URLs, downloading a family. |
 | `js/google-dialog.js` | Google Fonts dialog: search, filters, list, Add. |
 | `js/main.js` | Startup. Loaded last. |
-| `css/*.css` | Split by area, loaded in cascade order: base, panel, lines, layers, fonts, controls, states, stage, overlay. |
+| `css/*.css` | Split by area, loaded in cascade order: base, panel, lines, layers, fonts, controls, states, stage, overlay, guides. |
 
 `tools/build-google-catalog.py` regenerates `data/google-fonts.json` (run when the list should be refreshed).
 
@@ -76,6 +79,9 @@ Checks for pure logic: `node --test tests/` (no dependencies). Not needed to run
   until the user removes it or presses Clear. Only fonts that fields or the default need are parsed at
   startup; others are parsed by `ensureFont(id)` when picked. A failed read of the index is never
   overwritten.
+- `S.rulerGuides` is one list with three shapes: `{id,axis,pos}`, angled `{id,x,y,angle}` and a set
+  `{id,x,y,rays:[{id,angle,grip}]}`. Code that needs `axis` must filter for it; everything else goes
+  through `guideLines()`. Angles: 0 flat, positive rises to the right.
 - Nothing above the canvas is drawn by `render()` itself: add a layer with `overlayLayer()` and take
   pointer presses with `overlayTool()`. Hovering must not call `recompute()`.
 - While typing on the canvas, redraw with `redrawInPlace()`, never `refit()`: the zoom must not

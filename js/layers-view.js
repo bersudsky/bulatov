@@ -122,8 +122,28 @@ function layerSnapPoints(){
 }
 function layerSnapTargets(){
   var zero = rulerZero(), out = {x:[zero.x], y:[zero.y]};
-  S.rulerGuides.forEach(function(g){ out[g.axis].push(zero[g.axis] + g.pos); });
+  S.rulerGuides.forEach(function(g){ if(g.axis) out[g.axis].push(zero[g.axis] + g.pos); });
   return out;
+}
+/* куда сдвинуть слой с точками points: на пересечение направляющих, иначе на ближайшее из
+   наклонной линии и обычных направляющих с нулём линеек (по осям, как раньше) */
+function layerGuideShift(points, tol, allow){
+  var lines = guideLines(S.rulerGuides, rulerZero()), targets = layerSnapTargets();
+  if(allow.x && allow.y){
+    var cross = shiftToCrossing(points, crossings(lines), tol);
+    if(cross) return {dx:cross.dx, dy:cross.dy};
+  }
+  var slant = shiftToLines(points, lines.filter(function(l){ return !l.plain; }), tol, allow);
+  if(slant){
+    var plainD = Infinity;
+    ['x','y'].forEach(function(axis){
+      if(allow[axis]) points.forEach(function(p){
+        targets[axis].forEach(function(t){ plainD = Math.min(plainD, Math.abs(t-p[axis])); });
+      });
+    });
+    if(slant.d < plainD) return {dx:slant.dx, dy:slant.dy};
+  }
+  return layerSnap(points, targets, tol, allow);
 }
 function moveStep(){ ensureLayers(); return JSON.stringify({op:'move', uid:S.layer, x:S.x, y:S.y}); }
 function moveSession(uid, ev){
@@ -145,7 +165,7 @@ function moveSession(uid, ev){
         else { dx = 0; allow.x = false; }
       }
       if(S.snap && S.rulers){
-        var s = layerSnap(points.map(function(q){ return {x:q.x+dx, y:q.y+dy}; }), layerSnapTargets(), 6*u, allow);
+        var s = layerGuideShift(points.map(function(q){ return {x:q.x+dx, y:q.y+dy}; }), 6*u, allow);
         dx += s.dx; dy += s.dy;
       }
       S.x = x0+dx; S.y = y0+dy;
