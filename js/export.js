@@ -2,34 +2,29 @@
 "use strict";
 
 /* ---------- экспорт ---------- */
-/* габариты искажённой рамки: границы огибающей, без учёта чернил */
-function frameBounds(){
-  if(!geo.bb) return null;
-  var bb=geo.bb, nx=1e9, ny=1e9, xx=-1e9, xy=-1e9;
-  function add(u,v){
-    var q=warpUV(u,v), px=bb.x+q[0]*bb.w, py=bb.y+q[1]*bb.h;
-    if(px<nx)nx=px; if(px>xx)xx=px; if(py<ny)ny=py; if(py>xy)xy=py;
-  }
-  for(var i=0;i<=32;i++){ var t=i/32; add(t,0); add(t,1); add(0,t); add(1,t); }
-  return {x:nx, y:ny, w:Math.max(xx-nx,1), h:Math.max(xy-ny,1)};
-}
+/* все видимые слои, от заднего к переднему, каждый своим контуром и цветом */
 function svgString(scale){
   scale = scale||1;
-  var x,y,w,h;
-  var fb = S.expFrame ? frameBounds() : null;
-  if(fb){ x=fb.x; y=fb.y; w=fb.w; h=fb.h; }
-  else {
+  var shapes = visibleShapes(); if(!shapes.length) return '';
+  var b = S.expFrame ? unionRect(shapes.map(function(s){ return s.frame; })) : null;
+  if(!b){
     var minX=1e9,minY=1e9,maxX=-1e9,maxY=-1e9;
-    geo.warped.forEach(function(sp){sp.forEach(function(p){
+    shapes.forEach(function(s){ s.warped.forEach(function(sp){ sp.forEach(function(p){
       if(p[0]<minX)minX=p[0]; if(p[0]>maxX)maxX=p[0];
       if(p[1]<minY)minY=p[1]; if(p[1]>maxY)maxY=p[1];
-    });});
+    });});});
     var pad = 2;
-    x=minX-pad; y=minY-pad; w=(maxX-minX)+pad*2; h=(maxY-minY)+pad*2;
+    b = {x:minX-pad, y:minY-pad, w:(maxX-minX)+pad*2, h:(maxY-minY)+pad*2};
   }
-  var fill = 'fill="'+S.ink+'" fill-rule="nonzero"';
-  return '<svg xmlns="http://www.w3.org/2000/svg" overflow="visible" width="'+(w*scale).toFixed(0)+'" height="'+(h*scale).toFixed(0)+
-         '" viewBox="'+x.toFixed(2)+' '+y.toFixed(2)+' '+w.toFixed(2)+' '+h.toFixed(2)+'">\n  <path d="'+curvePathData(40)+'" '+fill+'/>\n</svg>';
+  var paths = shapes.map(function(s){
+    var d = withLayer(s.uid, function(){
+      if(s.uid !== S.layer || !geo.bb) recompute();
+      return curvePathData(40);
+    });
+    return '  <path d="'+d+'" fill="'+s.ink+'" fill-rule="nonzero"/>';
+  });
+  return '<svg xmlns="http://www.w3.org/2000/svg" overflow="visible" width="'+(b.w*scale).toFixed(0)+'" height="'+(b.h*scale).toFixed(0)+
+         '" viewBox="'+b.x.toFixed(2)+' '+b.y.toFixed(2)+' '+b.w.toFixed(2)+' '+b.h.toFixed(2)+'">\n'+paths.join('\n')+'\n</svg>';
 }
 function download(blob, name){
   var url=URL.createObjectURL(blob), a=document.createElement('a');
@@ -37,11 +32,13 @@ function download(blob, name){
   setTimeout(function(){URL.revokeObjectURL(url); a.remove();},400);
 }
 function baseName(){
-  return ((S.lines&&S.lines[0]&&S.lines[0].text)||'text').slice(0,24).replace(/[^\wА-Яа-яЁё-]+/g,'_') || 'warp';
+  var back = visibleLayers()[0];
+  var lines = back.uid === S.layer ? S.lines : back.lines;
+  return ((lines&&lines[0]&&lines[0].text)||'text').slice(0,24).replace(/[^\wА-Яа-яЁё-]+/g,'_') || 'warp';
 }
 
 document.getElementById('exSvg').addEventListener('click',function(){
-  if(!geo.bb) return;
+  if(!visibleShapes().length) return;
   download(new Blob([svgString()],{type:'image/svg+xml'}), baseName()+'.svg');
 });
 function showCode(s){
@@ -51,7 +48,7 @@ function showCode(s){
 document.getElementById('dlgClose').addEventListener('click',function(){document.getElementById('dlg').close();});
 
 document.getElementById('exPng').addEventListener('click',function(){
-  if(!geo.bb) return;
+  if(!visibleShapes().length) return;
   var s=svgString(2), img=new Image();
   img.onload=function(){
     var c=document.createElement('canvas');

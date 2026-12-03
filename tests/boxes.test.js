@@ -22,6 +22,7 @@ test('with both layers on, the canvas itself holds the letters, the area outline
   };
   c.updateZoomLabel = () => {}; c.scheduleSave = () => {}; c.drawOverlay = () => {};
   c.lineLayout = () => []; c.LAYOUT_X = []; c.kernSel = null; c.drag = {key:null};
+  c.visibleShapes = () => [{uid:'l1', ink:'#ffffff', d:'M0 0Z'}];
   c.font = {}; c.S.mesh = true; c.S.guides = true; c.S.kernMode = false;
   c.geo = {bb:{x:0,y:0,w:100,h:50}, d:'M0 0Z', warped:[]};
   c.render(false);

@@ -48,8 +48,11 @@ function recompute(){
   });
   geo = {subs:subs, bb:bb, warped:warped, d:d, pts:pts};
   if(!(drag&&drag.key) && !(typeof pan!=='undefined' && pan.on) && !isInteracting()){ var cd = curvePathData(QUALITY*2); if(cd) geo.d = cd; }
-  document.getElementById('hudPts').textContent = pts;
-  document.getElementById('hudSub').textContent = warped.length;
+  showCounts();
+}
+function showCounts(){
+  document.getElementById('hudPts').textContent = geo.pts;
+  document.getElementById('hudSub').textContent = geo.warped.length;
 }
 
 function hPos(k){ var bb=geo.bb; return [bb.x + S.h[k][0]*bb.w, bb.y + S.h[k][1]*bb.h]; }
@@ -59,7 +62,8 @@ function render(recalc){
   var empty = document.getElementById('empty');
   /* пока на холсте набирают, стёртый текст — не повод просить шрифт */
   var typingNow = typeof typing !== 'undefined' && typing;
-  empty.style.display = (font && (geo.bb || typingNow)) ? 'none' : 'flex';
+  var shapes = font ? visibleShapes() : [];
+  empty.style.display = (font && (shapes.length || typingNow)) ? 'none' : 'flex';
   svg.innerHTML = '';
   var stage = document.querySelector('.stage');
   var pal = chrome();
@@ -70,18 +74,17 @@ function render(recalc){
   updateZoomLabel();
   scheduleSave();
   drawOverlay();
-  if(!geo.bb) return;
+  if(!shapes.length) return;
 
   svg.setAttribute('viewBox', view.x+' '+view.y+' '+view.w+' '+view.h);
   var k = view.w / Math.max(svg.clientWidth,1);   // единиц viewBox на пиксель
 
-  var g = document.createElementNS(NS,'g');
-  var path = document.createElementNS(NS,'path');
-  path.setAttribute('d', geo.d);
-  path.setAttribute('fill', S.ink);
-  path.setAttribute('fill-rule','nonzero');
-  g.appendChild(path);
-  svg.appendChild(g);
+  var letters = document.createElementNS(NS,'g');
+  shapes.forEach(function(s){
+    svgEl('path', {d:s.d, fill:s.ink, 'fill-rule':'nonzero', 'data-layer':s.uid}, letters);
+  });
+  svg.appendChild(letters);
+  if(!geo.bb) return;                              /* дальше — служебное выбранного слоя */
 
   if(S.kernMode && kernSel){
     var gh=null;
@@ -166,17 +169,29 @@ function framePath(bb){
   return d+'Z';
 }
 
+/* габариты искажённой рамки: границы огибающей, без учёта чернил */
+function frameBounds(){
+  if(!geo.bb) return null;
+  var bb=geo.bb, nx=1e9, ny=1e9, xx=-1e9, xy=-1e9;
+  function add(u,v){
+    var q=warpUV(u,v), px=bb.x+q[0]*bb.w, py=bb.y+q[1]*bb.h;
+    if(px<nx)nx=px; if(px>xx)xx=px; if(py<ny)ny=py; if(py>xy)xy=py;
+  }
+  for(var i=0;i<=32;i++){ var t=i/32; add(t,0); add(t,1); add(0,t); add(1,t); }
+  return {x:nx, y:ny, w:Math.max(xx-nx,1), h:Math.max(xy-ny,1)};
+}
 /* ---------- вписать ---------- */
 /* после правки: сначала пересчитать геометрию, потом вписать — иначе вид отстаёт на шаг */
 function refit(){ recompute(); fitView(); render(false); }
 function fitView(){
-  if(!geo.bb) { recompute(); if(!geo.bb) return; }
+  if(!geo.bb) recompute();
+  var shapes = visibleShapes(); if(!shapes.length) return;
   var minX=1e9,minY=1e9,maxX=-1e9,maxY=-1e9;
-  geo.warped.forEach(function(sp){sp.forEach(function(p){
+  shapes.forEach(function(s){ s.warped.forEach(function(sp){sp.forEach(function(p){
     if(p[0]<minX)minX=p[0]; if(p[0]>maxX)maxX=p[0];
     if(p[1]<minY)minY=p[1]; if(p[1]>maxY)maxY=p[1];
-  });});
-  if(S.mesh) KEYS.forEach(function(key){
+  });});});
+  if(S.mesh && geo.bb) KEYS.forEach(function(key){
     var p=hPos(key);
     if(p[0]<minX)minX=p[0]; if(p[0]>maxX)maxX=p[0];
     if(p[1]<minY)minY=p[1]; if(p[1]>maxY)maxY=p[1];

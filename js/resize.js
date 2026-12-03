@@ -38,15 +38,16 @@ function fieldPoint(x, y){
   var w = warpedPoint((x-geo.bb.x)/geo.bb.w, y);
   return canvasToScreen(w.x, w.y);
 }
-function boxOutline(b){
+function boxPoints(b, point){
   var pts = [], n = 16, i;
   function lerp(a, z, t){ return a + (z-a)*t; }
-  for(i=0;i<n;i++) pts.push(fieldPoint(lerp(b.x0,b.x1,i/n), b.top));
-  for(i=0;i<n;i++) pts.push(fieldPoint(b.x1, lerp(b.top,b.bottom,i/n)));
-  for(i=0;i<n;i++) pts.push(fieldPoint(lerp(b.x1,b.x0,i/n), b.bottom));
-  for(i=0;i<n;i++) pts.push(fieldPoint(b.x0, lerp(b.bottom,b.top,i/n)));
+  for(i=0;i<n;i++) pts.push(point(lerp(b.x0,b.x1,i/n), b.top));
+  for(i=0;i<n;i++) pts.push(point(b.x1, lerp(b.top,b.bottom,i/n)));
+  for(i=0;i<n;i++) pts.push(point(lerp(b.x1,b.x0,i/n), b.bottom));
+  for(i=0;i<n;i++) pts.push(point(b.x0, lerp(b.bottom,b.top,i/n)));
   return pts;
 }
+function boxOutline(b){ return boxPoints(b, fieldPoint); }
 /* отступ 12px отделяет маркеры от точек искажения */
 function currentBox(li, padPx){
   if(!font || !geo.bb || S.kernMode || li < 0) return null;
