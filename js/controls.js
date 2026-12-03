@@ -141,6 +141,7 @@ document.getElementById('mode').addEventListener('click',function(ev){
 });
 /* пока плоскость включена, группа Distortion правит её */
 function setDistortionMode(m){
+  if(flatMember()) return;
   if(planeOn()) S.plane.mode = m; else S.mode = m;
   syncModeUI(); refit();
 }
@@ -151,6 +152,7 @@ function syncModeUI(){
   });
 }
 function resetDistortion(){
+  if(flatMember()) return;
   if(planeOn()){ pushUndo(planeSnapshot()); S.plane.h = defaultHandles(); }
   else { pushUndo(); S.h = defaultHandles(); }
   refit();

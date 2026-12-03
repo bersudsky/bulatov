@@ -55,6 +55,16 @@ function blockBounds(){
                                   .map(function(r){ return memberBox(r.uid); }));
 }
 
+/* ---------- место блока ---------- */
+function moveBlock(from, dx, dy){ S.block.x = from.x + dx; S.block.top = from.top + dy; }
+function blockAt(){ return {x:S.block.x, top:S.block.top, align:S.block.align}; }
+/* вернуть блок на прежнее место; выключка с тех пор могла смениться — тогда пересчитать линию */
+function restoreAnchor(was){
+  var b = blockBounds();
+  S.block.top = was.top;
+  S.block.x = was.x + (b ? alignEdge(b, S.block.align) - alignEdge(b, was.align) : 0);
+}
+
 /* ---------- расстановка ---------- */
 var SETTLING = false;
 /* записать видимым участникам их места; вызывается перед каждым пересчётом выбранного слоя */
@@ -79,7 +89,7 @@ function settleBlock(){
 function blockStep(uid, joining){
   ensureLayers(); stowLayer();
   var r = layerRecord(uid);
-  return JSON.stringify({op:'block', block:S.block, order:S.layers.map(function(l){ return l.uid; }),
+  return JSON.stringify({op:'block', block:blockAt(), order:S.layers.map(function(l){ return l.uid; }),
     layers:[{uid:uid, x:r.x, y:r.y, stack:isMember(r),
              aligns:joining ? r.lines.map(function(L){ return L.align === undefined ? null : L.align; }) : null}]});
 }
@@ -117,9 +127,10 @@ function restoreBlock(u){
     var r = layerRecord(was.uid); if(!r) return;
     var to = was.uid === S.layer ? S : r;
     /* блок опустел и мог начаться заново в другом месте: возвращается и его место */
-    if(was.stack && !blockMembers().length){ S.block.x = u.block.x; S.block.top = u.block.top; }
+    var anew = was.stack && !blockMembers().length;
     setMember(was.uid, was.stack);
     to.x = was.x; to.y = was.y;
+    if(anew) restoreAnchor(u.block);
     if(was.aligns) layerLines(r).forEach(function(L, i){ if(i < was.aligns.length) L.align = was.aligns[i]; });
   });
   function at(r){ var i = u.order.indexOf(r.uid); return i < 0 ? u.order.length : i; }

@@ -96,3 +96,33 @@ test('Reset all keeps the block, its gap and alignment', () => {
   const c = joined(); c.S.block.gap = 40; c.setBlockAlign('right'); c.resetAllSettings();
   assert.deepEqual(plain([c.S.block.gap, c.S.block.align, c.S.stack]), [40,'right',true]);
 });
+
+/* ---------- на холсте ---------- */
+test('nudging a member moves the whole block, and undo returns it', () => {
+  const c = joined(); c.nudgeLayer('ArrowRight', true, false); c.recompute();
+  assert.deepEqual(plain([at(c,'l1')[0], at(c,'b')[0]]), [10,10]);
+  c.undo();
+  assert.deepEqual(plain([at(c,'l1')[0], at(c,'b')[0]]), [0,0]);
+});
+test('undoing a move after the alignment changed returns the block, not just its line', () => {
+  const c = joined(); c.nudgeLayer('ArrowRight', true, false); c.setBlockAlign('left'); c.undo();
+  assert.deepEqual(plain([c.S.block.x, at(c,'b')[0]]), [-75,0]);
+});
+test('dragging a member moves the block', () => {
+  const c = joined(); c.S.snap = false;
+  const ev = p => ({clientX:p.x, clientY:p.y, shiftKey:false});
+  c.overlayPoint = e => ({x:e.clientX, y:e.clientY});
+  const u = c.unitsPerPx(), s = c.moveSession('l1', ev({x:0,y:0}));
+  s.move(ev({x:30/u, y:50/u})); s.end();
+  assert.deepEqual(plain([c.S.block.x, c.S.block.top, at(c,'b')].map(v => JSON.parse(JSON.stringify(v), (k,n) => typeof n === 'number' ? Math.round(n*1000)/1000 : n))), [30,-20,[30,105]]);
+});
+test('a member snaps by the box of the block', () => {
+  const c = joined();
+  assert.deepEqual(plain(c.layerSnapPoints()),
+    [{x:-75,y:-70},{x:75,y:-70},{x:75,y:55},{x:-75,y:55},{x:0,y:-70}]);
+});
+test('with Plane off a member has no distortion to reset', () => {
+  const c = make(); c.S.h.c10 = [1,-0.5]; c.joinBlock('l1');
+  const kept = c.S.h.c10[1]; c.resetDistortion(); c.setDistortionMode('mesh');
+  assert.deepEqual(plain([c.S.h.c10[1], c.S.mode, c.flatMember()]), [kept,'persp',true]);
+});

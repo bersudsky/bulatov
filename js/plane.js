@@ -9,6 +9,8 @@ var PLANE_BOX = null;
 /* on — композиция гнётся плоскостью; open — слева открыт плоский редактор. В настройках,
    сохранённых до появления open, редактор открыт */
 function planeOn(){ return !!(S.plane && S.plane.on); }
+/* участник блока без плоскости: лежит прямо, своих точек под рукой нет */
+function flatMember(){ return !!S.stack && !planeOn(); }
 function planeOpen(){ return planeOn() && S.plane.open !== false; }
 function planeBox(shapes){ return unionRect(shapes.map(function(s){ return s.bb; })); }
 function planeCurrentBox(){ return PLANE_BOX; }

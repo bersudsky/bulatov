@@ -125,7 +125,8 @@ function drawPane(flat, pal){
     document.getElementById('hudDrag').textContent='';
   }
 
-  if(!S.mesh || paneRole() === 'flat') return;     /* на плоской половине точек нет */
+  /* на плоской половине и у участника блока без плоскости точек нет */
+  if(!S.mesh || paneRole() === 'flat' || (S.stack && !planeOn())) return;
 
   svg.appendChild(svgEl('path', {d:framePath(env.box), fill:'none', stroke:pal.frame,
                                  'stroke-width':1*k, 'data-frame':'', 'pointer-events':'none'}));
@@ -207,7 +208,7 @@ function fitView(){
     if(p[0]<minX)minX=p[0]; if(p[0]>maxX)maxX=p[0];
     if(p[1]<minY)minY=p[1]; if(p[1]>maxY)maxY=p[1];
   });});});
-  if(S.mesh && paneRole() !== 'flat' && envelope().box) KEYS.forEach(function(key){
+  if(S.mesh && paneRole() !== 'flat' && !(S.stack && !planeOn()) && envelope().box) KEYS.forEach(function(key){
     var p=hPos(key);
     if(p[0]<minX)minX=p[0]; if(p[0]>maxX)maxX=p[0];
     if(p[1]<minY)minY=p[1]; if(p[1]>maxY)maxY=p[1];

@@ -123,10 +123,14 @@ function layerSnap(points, targets, tol, allow){
 /* углы рамки выбранного слоя, по кругу от левого верхнего; в плоскости слой прямой */
 function layerCorners(){
   var b = geo.bb; if(!b) return [];
-  if(planeOn()) return [{x:b.x, y:b.y}, {x:b.x+b.w, y:b.y}, {x:b.x+b.w, y:b.y+b.h}, {x:b.x, y:b.y+b.h}];
+  if(planeOn() || S.stack) return [{x:b.x, y:b.y}, {x:b.x+b.w, y:b.y}, {x:b.x+b.w, y:b.y+b.h}, {x:b.x, y:b.y+b.h}];
   return ['c00','c10','c11','c01'].map(function(k){ var p = hPos(k); return {x:p[0], y:p[1]}; });
 }
 function layerSnapPoints(){
+  /* участника двигают вместе с блоком — и липнет он рамкой блока и своей линией выключки */
+  var all = S.stack ? blockBounds() : null;
+  if(all) return [{x:all.x0, y:all.top}, {x:all.x1, y:all.top}, {x:all.x1, y:all.bottom}, {x:all.x0, y:all.bottom},
+                  {x:S.block.x, y:S.block.top}];
   return layerCorners().concat([{x:S.x, y:S.y}]);
 }
 function layerSnapTargets(){
@@ -154,11 +158,22 @@ function layerGuideShift(points, tol, allow){
   }
   return layerSnap(points, targets, tol, allow);
 }
-function moveStep(){ ensureLayers(); return JSON.stringify({op:'move', uid:S.layer, x:S.x, y:S.y}); }
+function moveStep(){
+  ensureLayers();
+  return JSON.stringify({op:'move', uid:S.layer, x:S.x, y:S.y, block:S.stack ? blockAt() : null});
+}
+/* куда сдвинуть выбранное: слой, а участника — вместе с блоком */
+function mover(){
+  var inBlock = S.stack, x = S.x, y = S.y, from = blockAt();
+  return {name: inBlock ? 'BLOCK' : 'LAYER',
+    to: function(dx, dy){ if(inBlock) moveBlock(from, dx, dy); else { S.x = x+dx; S.y = y+dy; } },
+    moved: function(){ return inBlock ? (S.block.x !== from.x || S.block.top !== from.top) : (S.x !== x || S.y !== y); },
+    at: function(){ return inBlock ? {x:S.block.x, y:S.block.top} : {x:S.x, y:S.y}; }};
+}
 function moveSession(uid, ev){
   var p0 = overlayPoint(ev);
   if(uid !== S.layer) selectLayer(uid);
-  var before = moveStep(), x0 = S.x, y0 = S.y, points = layerSnapPoints(), moved = false;
+  var before = moveStep(), target = mover(), points = layerSnapPoints(), moved = false;
   function done(){
     document.getElementById('hudDrag').textContent = '';
     render();                                   /* без refit(): вид не меняется */
@@ -177,18 +192,19 @@ function moveSession(uid, ev){
         var s = layerGuideShift(points.map(function(q){ return {x:q.x+dx, y:q.y+dy}; }), 6*u, allow);
         dx += s.dx; dy += s.dy;
       }
-      S.x = x0+dx; S.y = y0+dy;
+      target.to(dx, dy);
+      var now = target.at();
       document.getElementById('hudDrag').innerHTML =
-        'LAYER <b>'+Math.round(S.x*100)/100+', '+Math.round(S.y*100)/100+'</b>';
+        target.name+' <b>'+Math.round(now.x*100)/100+', '+Math.round(now.y*100)/100+'</b>';
       render();
     },
     end: function(){
       if(!moved) selectFieldAt(p0);
-      else if(S.x !== x0 || S.y !== y0) pushUndo(before);
+      else if(target.moved()) pushUndo(before);
       done();
     },
     cancel: function(){
-      S.x = x0; S.y = y0;
+      target.to(0, 0);
       done();
     }
   };
@@ -198,7 +214,7 @@ function nudgeLayer(key, shift, repeat){
   if(!d || typingActive()) return false;
   if(!repeat) pushUndo(moveStep());             /* удержание клавиши — один шаг отмены */
   var n = shift ? 10 : 1;
-  S.x += d[0]*n; S.y += d[1]*n;
+  mover().to(d[0]*n, d[1]*n);
   render();
   return true;
 }
