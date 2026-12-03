@@ -64,3 +64,17 @@ test('neither list uses native drag and drop', () => {
   c.buildLineRows();
   assert.ok(made.length && made.every(el => !el.draggable));
 });
+
+/* строки списков и карточка шрифта помечаются классом over; тот же класс у слоя над холстом
+   растягивал помеченный блок на всю панель */
+test('no stylesheet styles a bare .over, the class that marks drop targets', () => {
+  const fs = require('node:fs'), dir = __dirname+'/../css/';
+  const bare = [];
+  fs.readdirSync(dir).forEach(f => {
+    const css = fs.readFileSync(dir+f, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+    (css.match(/[^{}]+(?=\{)/g) || []).forEach(list => list.split(',').forEach(sel => {
+      if(/(^|[\s>+~])\.over(?![\w-])/.test(sel.trim())) bare.push(f+': '+sel.trim());
+    }));
+  });
+  assert.deepEqual(bare, []);
+});
