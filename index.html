@@ -16,6 +16,7 @@
 <link rel="stylesheet" href="css/controls.css?v=22">
 <link rel="stylesheet" href="css/states.css?v=22">
 <link rel="stylesheet" href="css/stage.css?v=22">
+<link rel="stylesheet" href="css/panes.css?v=22">
 <link rel="stylesheet" href="css/overlay.css?v=22">
 <link rel="stylesheet" href="css/guides.css?v=22">
 <script defer src="https://cdn.jsdelivr.net/npm/opentype.js@2.0.0/dist/opentype.min.js"></script>
@@ -30,6 +31,7 @@
 <script defer src="js/curves.js?v=22"></script>
 <script defer src="js/render.js?v=22"></script>
 <script defer src="js/overlay.js?v=22"></script>
+<script defer src="js/panes.js?v=22"></script>
 <script defer src="js/rulers.js?v=22"></script>
 <script defer src="js/letter-points.js?v=22"></script>
 <script defer src="js/guide-math.js?v=22"></script>
@@ -186,8 +188,21 @@
   </aside>
 
   <main class="stage">
-    <svg id="svg" xmlns="http://www.w3.org/2000/svg"></svg>
-    <svg id="overlay" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"></svg>
+    <div class="pane active" id="paneMain">
+      <svg id="svg" class="canvas" xmlns="http://www.w3.org/2000/svg"></svg>
+      <svg id="overlay" class="over" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"></svg>
+    </div>
+    <div class="pane" id="paneBent">
+      <svg id="svgBent" class="canvas" xmlns="http://www.w3.org/2000/svg"></svg>
+      <svg id="overlayBent" class="over" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"></svg>
+      <div class="zoomgrp">
+        <button class="navbtn" id="zoomOutBent" title="Zoom out">–</button>
+        <button class="navbtn wide" id="zoomValBent" title="Reset to 100%">100%</button>
+        <button class="navbtn" id="zoomInBent" title="Zoom in">+</button>
+        <button class="navbtn wide" id="fitBent" title="Fit to screen">Fit</button>
+      </div>
+    </div>
+    <div id="paneDivider" title="Drag to resize the panes"></div>
     <textarea id="typeProxy" class="typeproxy" wrap="off" spellcheck="false" autocomplete="off"
               autocorrect="off" autocapitalize="off" tabindex="-1" aria-label="Text on canvas"></textarea>
     <div class="gpop" id="guidePop" hidden>
@@ -200,16 +215,18 @@
       <b>LOAD A FONT</b>
       <p>The tool parses the file into glyph outlines and bends them along the envelope. Formats: ttf, otf or woff — woff2 is not supported.</p>
     </div>
-    <div class="nav">
+    <div class="nav" id="nav">
       <button class="navbtn" id="btnMesh" title="Distortion points. Shift+G hides or shows both layers">Points</button>
       <button class="navbtn" id="btnGuides" title="Text field boxes. Shift+G hides or shows both layers">Boxes</button>
       <button class="navbtn" id="btnConverge" title="Add guides that meet at one point">Converge</button>
       <button class="navbtn" id="btnPlane" title="Edit flat, bend the whole composition">Plane</button>
       <span class="navgap"></span>
-      <button class="navbtn" id="zoomOut" title="Zoom out">–</button>
-      <button class="navbtn wide" id="zoomVal" title="Reset to 100%">100%</button>
-      <button class="navbtn" id="zoomIn" title="Zoom in">+</button>
-      <button class="navbtn wide" id="fit" title="Fit to screen">Fit</button>
+      <div class="zoomgrp" id="zoomGrp">
+        <button class="navbtn" id="zoomOut" title="Zoom out">–</button>
+        <button class="navbtn wide" id="zoomVal" title="Reset to 100%">100%</button>
+        <button class="navbtn" id="zoomIn" title="Zoom in">+</button>
+        <button class="navbtn wide" id="fit" title="Fit to screen">Fit</button>
+      </div>
     </div>
     <div class="hud">
       <div>POINTS <b id="hudPts">0</b>&nbsp;&nbsp; CONTOURS <b id="hudSub">0</b></div>

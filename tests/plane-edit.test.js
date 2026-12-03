@@ -2,7 +2,7 @@ const test = require('node:test'), assert = require('node:assert/strict');
 const {setup, two, plain} = require('./layers-setup');
 const EXTRA = ['js/layers-view.js','js/field-fonts.js','js/layers-panel.js','js/export.js','js/presets.js'];
 
-const on = () => { const c = two(setup(EXTRA)); c.S.plane.mode = 'mesh'; c.setPlane(true); return c; };
+const on = () => { const c = two(setup(EXTRA)); c.S.plane.mode = 'mesh'; c.setPlane(true); c.usePane('bent'); return c; };
 test('the 12 points belong to the plane while it is on', () => {
   const c = on();
   assert.deepEqual(plain(c.envelope().box), {x:-25,y:-70,w:400,h:270});

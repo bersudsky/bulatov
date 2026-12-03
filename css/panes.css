@@ -1,0 +1,23 @@
+/* The canvas panes: one by default, flat and bent side by side while the plane is on. */
+.pane{position:absolute;inset:0}
+.canvas{width:100%;height:100%;display:block;touch-action:none}
+#paneBent,#paneDivider{display:none}
+.zoomgrp{display:flex;gap:5px}
+
+.stage.split #paneMain{right:calc(100% - var(--split))}
+.stage.split #paneBent{display:block;left:var(--split)}
+.stage.split #paneDivider{display:block;position:absolute;top:0;bottom:0;left:calc(var(--split) - 4px);
+  width:8px;cursor:col-resize;touch-action:none;z-index:1}
+#paneDivider::after{content:'';position:absolute;top:0;bottom:0;left:4px;width:1px;background:rgba(255,255,255,.18)}
+.stage.light #paneDivider::after{background:rgba(0,0,0,.18)}
+.stage.split .pane.active::after{content:'';position:absolute;inset:0;border:1px solid var(--accent);pointer-events:none}
+.stage.split .pane>.zoomgrp{position:absolute;right:var(--s2);bottom:var(--s2)}
+.stage.split .navgap{display:none}
+.stage.split .hud{justify-content:flex-start}
+.stage.split.kern #paneBent{cursor:grab}
+.stage.split.panning #paneBent{cursor:grabbing}
+
+.stage.split.stacked #paneMain{right:0;bottom:calc(100% - var(--split))}
+.stage.split.stacked #paneBent{left:0;top:var(--split)}
+.stage.split.stacked #paneDivider{top:calc(var(--split) - 4px);bottom:auto;left:0;right:0;width:auto;height:8px;cursor:row-resize}
+.stage.split.stacked #paneDivider::after{top:4px;bottom:auto;left:0;right:0;width:auto;height:1px}

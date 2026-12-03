@@ -119,7 +119,7 @@ function toSvg(ev){
   return pt.matrixTransform(svg.getScreenCTM().inverse());
 }
 var pan = {on:false, x:0, y:0, vx:0, vy:0};
-svg.addEventListener('pointerdown', function(ev){
+canvasOn('pointerdown', function(ev){
   var key = ev.target.getAttribute && ev.target.getAttribute('data-key');
   /* порядок: линейки, точки искажения, остальные инструменты слоя, кернинг, сдвиг холста */
   deselectGuide();                      /* нажатие на направляющую выделит её снова */
@@ -184,7 +184,7 @@ function glyphAt(p){
   if(best && best.d < geo.bb.h*0.6) return best.g;
   return null;
 }
-svg.addEventListener('pointermove', function(ev){
+canvasOn('pointermove', function(ev){
   if(overlayPointerMove(ev, !!(drag.key || pan.on || kernDrag))) return;
   if(kernDrag && kernSel){
     var ln = S.lines[kernSel.li];
@@ -244,9 +244,9 @@ function endDrag(ev){
   drag.key=null; drag.start=null; drag.axis=null; document.getElementById('hudDrag').textContent='';
   redrawPoints();
 }
-svg.addEventListener('pointerup', endDrag);
-svg.addEventListener('pointercancel', endDrag);
-svg.addEventListener('dblclick', function(ev){
+canvasOn('pointerup', endDrag);
+canvasOn('pointercancel', endDrag);
+canvasOn('dblclick', function(ev){
   var key = ev.target.getAttribute && ev.target.getAttribute('data-key');
   if(!key){
     if(paneRole() !== 'bent' && typingDoubleClick(overlayPoint(ev))) return;

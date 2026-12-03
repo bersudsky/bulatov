@@ -46,8 +46,8 @@ function bendShape(shape, rough){
 }
 
 /* ---------- чьи 12 точек правят ---------- */
-/* 'normal' — обычный холст, 'bent' — изогнутая композиция */
-function paneRole(){ return planeOn() ? 'bent' : 'normal'; }
+/* 'normal' — обычный холст, 'flat' — плоская половина, 'bent' — изогнутая композиция */
+function paneRole(){ return !planeOn() ? 'normal' : currentPane() === 'bent' ? 'bent' : 'flat'; }
 /* огибающая под рукой: плоскости на изогнутой стороне, иначе выбранного слоя. h меняют на месте */
 function envelope(){
   if(paneRole() !== 'bent') return {h:S.h, box:geo.bb, mode:S.mode, warp:warpUV};
@@ -73,6 +73,7 @@ function bentShapes(shapes, rough){
 function setPlane(on){
   finishTyping(); resetSelection();
   S.plane.on = !!on;
+  usePane('main'); applyPanes();
   recompute(); syncPlane(); syncUI(); refit();
 }
 function planeSnapshot(){ return JSON.stringify({op:'plane', h:S.plane.h, frame:S.plane.frame}); }

@@ -91,8 +91,8 @@ document.getElementById('guideDel').addEventListener('click', function(){
   deleteSelectedGuide();
 });
 /* холст уезжает из-под окна */
-svg.addEventListener('wheel', function(){ closeGuidePopup(true); }, {passive:true});
+canvasOn('wheel', function(){ closeGuidePopup(true); }, {passive:true});
 /* нажатия на холст закрывают окно сами (deselectGuide), здесь — всё остальное */
 document.addEventListener('pointerdown', function(ev){
-  if(guidePop && !guideBox.contains(ev.target) && !svg.contains(ev.target)) closeGuidePopup(true);
+  if(guidePop && !guideBox.contains(ev.target) && !onCanvas(ev.target)) closeGuidePopup(true);
 }, true);

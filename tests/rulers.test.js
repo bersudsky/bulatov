@@ -1,6 +1,6 @@
 const test = require('node:test'), assert = require('node:assert/strict');
 const {load} = require('./load');
-const c = load(['js/state.js','js/overlay.js','js/rulers.js']);
+const c = load(['js/state.js','js/overlay.js','js/panes.js','js/rulers.js']);
 
 test('ruler step is 1, 2 or 5 times a power of ten and never below 1', () => {
   assert.equal(c.rulerStep(1), 100);

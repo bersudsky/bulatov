@@ -3,7 +3,7 @@ const fs = require('fs'), vm = require('vm');
 const {load, plain} = require('./load');
 const {fakeFont} = require('./fakes');
 const FILES = ['js/state.js','js/layers.js','js/plane.js','js/colors.js','js/geometry.js','js/font-library.js','js/metrics.js','js/layout.js',
-  'js/curves.js','js/render.js','js/overlay.js','js/rulers.js','js/guide-math.js','js/guides.js','js/guide-popup.js','js/guide-sets.js','js/handles.js',
+  'js/curves.js','js/render.js','js/overlay.js','js/panes.js','js/rulers.js','js/guide-math.js','js/guides.js','js/guide-popup.js','js/guide-sets.js','js/handles.js',
   'js/lines-panel.js','js/field-fonts.js','js/leading.js','js/resize.js','js/caret.js'];
 
 function setup(){

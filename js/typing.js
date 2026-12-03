@@ -14,14 +14,17 @@ function typingRows(){
 function compositionCentre(){ return geo.bb ? geo.bb.x + geo.bb.w/2 : null; }
 /* без refit(): масштаб не меняется, вид только едет за центром набора, чтобы тот не уползал вбок.
    Пока весь текст стёрт, помним последний центр */
+/* набор живёт на плоской (или единственной) половине, где бы ни нажимали перед этим */
 function redrawInPlace(){
-  recompute();
-  var cx = compositionCentre();
-  if(typing && cx !== null){
-    if(typing.cx !== null) view.x += cx - typing.cx;
-    typing.cx = cx;
-  }
-  render(false);
+  withPane('main', function(){
+    recompute();
+    var cx = compositionCentre();
+    if(typing && cx !== null){
+      if(typing.cx !== null) view.x += cx - typing.cx;
+      typing.cx = cx;
+    }
+    render(false);
+  });
 }
 
 /* ---------- позиции в тексте и на экране ---------- */
@@ -72,6 +75,9 @@ function refocusPanel(L, name){
 }
 function finishTyping(){
   if(!typing) return false;
+  return withPane('main', endTyping);
+}
+function endTyping(){
   var t = typing;
   typing = null;
   typeProxy.blur();
@@ -116,6 +122,9 @@ function typeVertical(dir, extend){
 
 /* ---------- невидимое поле ---------- */
 typeProxy.addEventListener('keydown', function(ev){
+  withPane('main', function(){ typingKey(ev); });
+});
+function typingKey(ev){
   if(!typing || ev.isComposing) return;
   if(ev.key === 'Escape'){ ev.preventDefault(); ev.stopPropagation(); finishTyping(); return; }
   if(ev.key === 'Enter' && !ev.shiftKey){ ev.preventDefault(); typeNewField(); return; }
@@ -123,15 +132,16 @@ typeProxy.addEventListener('keydown', function(ev){
     ev.preventDefault(); typeVertical(ev.key === 'ArrowUp' ? -1 : 1, ev.shiftKey); return;
   }
   if(ev.key !== 'Shift') typing.wantX = null;
-});
-typeProxy.addEventListener('input', function(){
+}
+function typingInput(){
   if(!typing) return;
   var L = typing.field, i = S.lines.indexOf(L);
   L.text = typeProxy.value;
   var box = lineHost.children[i] && lineHost.children[i].querySelector('.ltext');
   if(box){ box.value = L.text; autoGrow(box); }
   redrawInPlace();
-});
+}
+typeProxy.addEventListener('input', typingInput);
 typeProxy.addEventListener('keyup', function(){ if(typing) drawOverlay(); });
 document.addEventListener('selectionchange', function(){
   if(typing && document.activeElement === typeProxy) drawOverlay();

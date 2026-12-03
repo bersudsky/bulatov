@@ -2,7 +2,7 @@ const test = require('node:test'), assert = require('node:assert/strict');
 const {load, plain} = require('./load');
 const {fakeFont} = require('./fakes');
 const FILES = ['js/state.js','js/geometry.js','js/font-library.js','js/metrics.js','js/layout.js',
-  'js/overlay.js','js/leading.js','js/lines-panel.js','js/field-fonts.js','js/resize.js'];
+  'js/overlay.js','js/panes.js','js/leading.js','js/lines-panel.js','js/field-fonts.js','js/resize.js'];
 function setup(){
   const c = load(FILES);
   c.opentype = {parse:() => fakeFont(1000,700)};

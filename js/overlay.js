@@ -33,7 +33,8 @@ function overlayLayer(order, draw, where){
   OVERLAY_LAYERS.sort(function(a,b){ return a.order-b.order; });
 }
 /* перерисовывает только слой — буквы не трогает */
-function drawOverlay(){
+function drawOverlay(){ eachPane(drawPaneOverlay); }
+function drawPaneOverlay(){
   overlayEl.innerHTML = '';
   OVERLAY_LAYERS.filter(overlayHere).forEach(function(l){ l.draw(svgEl('g', {}, overlayEl)); });
 }
@@ -96,4 +97,4 @@ function overlayCancel(){
   return true;
 }
 function isInteracting(){ return overlaySession !== null; }
-svg.addEventListener('pointerleave', function(){ if(!overlaySession) setHover(null); });
+canvasOn('pointerleave', function(){ if(!overlaySession) setHover(null); });

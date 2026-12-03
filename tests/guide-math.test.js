@@ -1,6 +1,6 @@
 const test = require('node:test'), assert = require('node:assert/strict');
 const {load, plain} = require('./load');
-const c = load(['js/state.js','js/layers.js','js/plane.js','js/geometry.js','js/handles.js','js/overlay.js','js/rulers.js',
+const c = load(['js/state.js','js/layers.js','js/plane.js','js/geometry.js','js/handles.js','js/overlay.js','js/panes.js','js/rulers.js',
   'js/letter-points.js','js/guide-math.js','js/guides.js']);
 
 const near = (a, b, msg) => assert.ok(Math.abs(a-b) < 1e-6, (msg||'')+' '+a+' ≠ '+b);

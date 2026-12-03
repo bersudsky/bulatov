@@ -2,7 +2,7 @@ const test = require('node:test'), assert = require('node:assert/strict');
 const {load, plain} = require('./load');
 const {fakeFont} = require('./fakes');
 const FILES = ['js/state.js','js/layers.js','js/plane.js','js/geometry.js','js/font-library.js','js/metrics.js','js/layout.js',
-  'js/curves.js','js/render.js','js/overlay.js','js/rulers.js','js/guide-math.js','js/guides.js','js/guide-popup.js','js/guide-sets.js','js/handles.js',
+  'js/curves.js','js/render.js','js/overlay.js','js/panes.js','js/rulers.js','js/guide-math.js','js/guides.js','js/guide-popup.js','js/guide-sets.js','js/handles.js',
   'js/controls.js','js/lines-panel.js','js/storage.js'];
 
 function setup(){

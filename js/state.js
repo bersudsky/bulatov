@@ -28,3 +28,21 @@ var S = {
 var QUALITY = 8;   /* плотность выборки контура */
 var DEF = JSON.parse(JSON.stringify(S));
 var view = {x:-500,y:-300,w:1000,h:600};
+
+/* ---------- события холста ---------- */
+/* холстов может быть два: обработчик вешается на все и срабатывает в своей половине (panes.js) */
+var CANVASES = [{el:svg, id:'main'}], CANVAS_EVENTS = [];
+function bindCanvas(c, e){
+  c.el.addEventListener(e.type, function(ev){ paneEvent(c.id, ev, e.fn); }, e.opts);
+}
+function canvasOn(type, fn, opts){
+  var e = {type:type, fn:fn, opts:opts};
+  CANVAS_EVENTS.push(e);
+  CANVASES.forEach(function(c){ bindCanvas(c, e); });
+}
+function attachCanvas(el, id){
+  var c = {el:el, id:id};
+  CANVASES.push(c);
+  CANVAS_EVENTS.forEach(function(e){ bindCanvas(c, e); });
+}
+function onCanvas(node){ return CANVASES.some(function(c){ return c.el.contains(node); }); }

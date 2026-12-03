@@ -120,10 +120,13 @@ function flatEdge(){
     v=parseFloat(v); if(isNaN(v)) return;
     if(Math.abs(v-100)<=2) v=100;
     v=Math.max(80,Math.min(120,v));
-    var e0=flatEdge();
-    r.value=v; n.value=v; fillFor(r); setAllVscale(v, fit);
-    var e1=flatEdge();
-    if(e0 && e1){ view.y += (e1.y-e0.y); render(false); }
+    /* это правка слоя: ровный край держится на месте там, где слои правят */
+    withPane('main', function(){
+      var e0=flatEdge();
+      r.value=v; n.value=v; fillFor(r); setAllVscale(v, fit);
+      var e1=flatEdge();
+      if(e0 && e1){ view.y += (e1.y-e0.y); render(false); }
+    });
   }
   r.addEventListener('input',function(){set(r.value,false);});
   r.addEventListener('change',function(){set(r.value,false);});
@@ -180,7 +183,6 @@ document.getElementById('kernReset').addEventListener('click',function(){
     render();
   });
 });
-document.getElementById('fit').addEventListener('click',function(){ refit(); });
 
 /* ---------- сброс ---------- */
 function syncUI(){

@@ -4,7 +4,7 @@
 /* ---------- масштаб и панорама ---------- */
 function unitsPerPx(){ return view.w / Math.max(svg.clientWidth,1); }
 function updateZoomLabel(){
-  var el=document.getElementById('zoomVal');
+  var el=document.getElementById('zoomVal' + (currentPane() === 'bent' ? 'Bent' : ''));
   if(el) el.textContent = Math.round(100/unitsPerPx()) + '%';
 }
 function zoomAt(cx, cy, f){
@@ -23,7 +23,7 @@ function zoomTo(scale){
   var f = scale/(1/unitsPerPx()), c = viewCenter();
   zoomAt(c.x, c.y, f); render(false);
 }
-svg.addEventListener('wheel', function(ev){
+canvasOn('wheel', function(ev){
   ev.preventDefault();
   var m = (ev.deltaMode===1 ? 16 : (ev.deltaMode===2 ? svg.clientHeight : 1));
   if(ev.ctrlKey || ev.metaKey){
@@ -36,9 +36,16 @@ svg.addEventListener('wheel', function(ev){
   }
   render(false);
 }, {passive:false});
-document.getElementById('zoomIn').addEventListener('click',function(){ zoomCenter(1.25); });
-document.getElementById('zoomOut').addEventListener('click',function(){ zoomCenter(1/1.25); });
-document.getElementById('zoomVal').addEventListener('click',function(){ zoomTo(1); });
+/* у каждой половины свои кнопки; нажатие делает её активной */
+[['main',''],['bent','Bent']].forEach(function(pair){
+  function on(id, fn){
+    document.getElementById(id + pair[1]).addEventListener('click', function(){ usePane(pair[0]); fn(); });
+  }
+  on('zoomIn', function(){ zoomCenter(1.25); });
+  on('zoomOut', function(){ zoomCenter(1/1.25); });
+  on('zoomVal', function(){ zoomTo(1); });
+  on('fit', function(){ recompute(); fitView(); render(false); });
+});
 document.addEventListener('keydown', function(ev){
   if(ev.key==='Escape' && overlayCancel()){ ev.preventDefault(); return; }
   var t=ev.target.tagName;

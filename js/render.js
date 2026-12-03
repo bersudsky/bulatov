@@ -58,25 +58,30 @@ function showCounts(){
 function hPos(k){ var e=envelope(), bb=e.box; return [bb.x + e.h[k][0]*bb.w, bb.y + e.h[k][1]*bb.h]; }
 
 function render(recalc){
+  applyPanes();
   if(recalc!==false) recompute(); else updateMatrix();
   var empty = document.getElementById('empty');
   /* пока на холсте набирают, стёртый текст — не повод просить шрифт */
   var typingNow = typeof typing !== 'undefined' && typing;
   var shapes = font ? visibleShapes() : [];
-  var bent = paneRole() === 'bent';
-  if(bent) shapes = bentShapes(shapes, !!(drag && drag.key));
   empty.style.display = (font && (shapes.length || typingNow)) ? 'none' : 'flex';
-  svg.innerHTML = '';
   var stage = document.querySelector('.stage');
   var pal = chrome();
   stage.style.background = S.bg;
   stage.classList.toggle('light', pal.light);
   stage.classList.toggle('kern', S.kernMode);
   stage.classList.toggle('rulers', S.rulers);
-  updateZoomLabel();
   scheduleSave();
   drawOverlay();
   if(typeof buildLayerRows === 'function') buildLayerRows();
+  eachPane(function(){ drawPane(shapes, pal); });
+}
+/* один холст: flat — плоские фигуры видимых слоёв, изогнутая половина пропускает их через плоскость */
+function drawPane(flat, pal){
+  var bent = paneRole() === 'bent';
+  var shapes = bent ? bentShapes(flat, !!(drag && drag.key)) : flat;
+  svg.innerHTML = '';
+  updateZoomLabel();
   if(!shapes.length) return;
 
   svg.setAttribute('viewBox', view.x+' '+view.y+' '+view.w+' '+view.h);
@@ -118,7 +123,7 @@ function render(recalc){
     document.getElementById('hudDrag').textContent='';
   }
 
-  if(!S.mesh) return;
+  if(!S.mesh || paneRole() === 'flat') return;     /* на плоской половине точек нет */
 
   svg.appendChild(svgEl('path', {d:framePath(env.box), fill:'none', stroke:pal.frame,
                                  'stroke-width':1*k, 'data-frame':'', 'pointer-events':'none'}));
@@ -189,7 +194,7 @@ function frameBounds(){
 }
 /* ---------- вписать ---------- */
 /* после правки: сначала пересчитать геометрию, потом вписать — иначе вид отстаёт на шаг */
-function refit(){ recompute(); fitView(); render(false); }
+function refit(){ applyPanes(); recompute(); eachPane(fitView); render(false); }
 function fitView(){
   if(!geo.bb) recompute();
   var shapes = visibleShapes();
@@ -200,7 +205,7 @@ function fitView(){
     if(p[0]<minX)minX=p[0]; if(p[0]>maxX)maxX=p[0];
     if(p[1]<minY)minY=p[1]; if(p[1]>maxY)maxY=p[1];
   });});});
-  if(S.mesh && envelope().box) KEYS.forEach(function(key){
+  if(S.mesh && paneRole() !== 'flat' && envelope().box) KEYS.forEach(function(key){
     var p=hPos(key);
     if(p[0]<minX)minX=p[0]; if(p[0]>maxX)maxX=p[0];
     if(p[1]<minY)minY=p[1]; if(p[1]>maxY)maxY=p[1];
