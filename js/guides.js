@@ -168,7 +168,9 @@ function guideGesture(before, from, slack, drag, drop, click){
       endGuideDrag();
     },
     cancel: function(){
-      setPaneGuides(JSON.parse(before).guides);
+      /* в тот список, откуда снят: Escape может прийти, когда текущей стала другая половина */
+      var was = JSON.parse(before);
+      setGuideList(was.role, was.guides);
       guideSel = guideRay = null;
       endGuideDrag();
     }

@@ -62,7 +62,7 @@ var BENT_CACHE = {};
 function bentShapes(shapes, rough){
   if(!syncPlane()) return [];
   return shapes.map(function(s){
-    var key = JSON.stringify([S.plane.h, S.plane.mode, PLANE_BOX]) + s.d;
+    var key = JSON.stringify([S.plane.h, S.plane.mode, PLANE_BOX, s.ink]) + s.d;
     var hit = BENT_CACHE[s.uid];
     if(hit && hit.key === key) return hit.shape;
     var shape = bendShape(s, rough);
