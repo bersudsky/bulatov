@@ -26,8 +26,8 @@ function svgEl(tag, attrs, parent){
   return e;
 }
 var OVERLAY_LAYERS = [], OVERLAY_TOOLS = [];
-/* where 'text' — инструмент набора и раскладки: на изогнутой стороне его нет */
-function overlayHere(item){ return !(item.where === 'text' && paneRole() === 'bent'); }
+/* where 'text' — инструмент набора и раскладки: на изогнутой половине его нет */
+function overlayHere(item){ return item.where !== 'text' || textHere(); }
 function overlayLayer(order, draw, where){
   OVERLAY_LAYERS.push({order:order, draw:draw, where:where});
   OVERLAY_LAYERS.sort(function(a,b){ return a.order-b.order; });

@@ -60,7 +60,7 @@ function editField(L){
   typeProxy.focus({preventScroll:true});
 }
 function startTyping(L, p){
-  if(!font || !geo.bb || S.kernMode || !L || paneRole() === 'bent') return;
+  if(!font || !geo.bb || S.kernMode || !L || !textHere()) return;
   finishTyping();
   openPanelField(L);
   typing = {field:L, added:[], cx:compositionCentre(), wantX:null, caretAt:null};

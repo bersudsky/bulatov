@@ -13,10 +13,8 @@ test('closing the editor keeps the bend on the single canvas', () => {
   assert.deepEqual(plain([c.planeOpen(), c.paneRole()]), [true,'flat']);
   assert.equal(c.svgString(), svg);
 });
-test('with the editor closed the canvas has no text tools, and guides are those of the bent view', () => {
+test('with the editor closed the guides are those of the bent view', () => {
   const c = closed(); c.S.rulerGuides = [{id:1,axis:'y',pos:10}];
-  const hit = c.overlayHit(c.canvasToScreen(0,-35));
-  assert.equal(hit && hit.key, null);
   assert.equal(c.paneGuides()[0].pos, 10);
 });
 test('releasing the plane returns every layer its own shape and keeps the plane points', () => {

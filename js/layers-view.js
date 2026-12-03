@@ -118,7 +118,7 @@ function layerAt(p){
   for(var i=list.length-1;i>=0;i--){
     var shape = layerShape(list[i].uid); if(!shape) continue;
     var hit = shape.boxes.some(function(poly){
-      return pointInPolygon(p, poly.map(function(q){ return canvasToScreen(q.x, q.y); }));
+      return pointInPolygon(p, poly.map(function(q){ var s = shownPoint(q); return canvasToScreen(s.x, s.y); }));
     });
     if(hit) return list[i].uid;
   }
@@ -190,8 +190,10 @@ function mover(){
     at: function(){ return inBlock ? {x:S.block.x, y:S.block.top} : {x:S.x, y:S.y}; }};
 }
 function moveSession(uid, ev){
-  var p0 = overlayPoint(ev);
+  var at = overlayPoint(ev);
   if(uid !== S.layer) selectLayer(uid);
+  /* на изогнутом холсте направляющие стоят среди изогнутого, а слой двигают плоским: не липнем */
+  var flat = screenFlattener(), p0 = flat(at), snaps = !bentCanvas();
   var before = moveStep(), target = mover(), points = layerSnapPoints(), moved = false;
   function done(){
     document.getElementById('hudDrag').textContent = '';
@@ -199,7 +201,7 @@ function moveSession(uid, ev){
   }
   return {
     move: function(e){
-      var p = overlayPoint(e);
+      var p = flat(overlayPoint(e));
       if(!moved && Math.hypot(p.x-p0.x, p.y-p0.y) < 3) return;
       moved = true;
       var u = unitsPerPx(), dx = (p.x-p0.x)*u, dy = (p.y-p0.y)*u, allow = {x:true, y:true};
@@ -207,7 +209,7 @@ function moveSession(uid, ev){
         if(Math.abs(dx) >= Math.abs(dy)){ dy = 0; allow.y = false; }
         else { dx = 0; allow.x = false; }
       }
-      if(S.snap && S.rulers){
+      if(snaps && S.snap && S.rulers){
         var s = layerGuideShift(points.map(function(q){ return {x:q.x+dx, y:q.y+dy}; }), 6*u, allow);
         dx += s.dx; dy += s.dy;
       }
@@ -218,7 +220,7 @@ function moveSession(uid, ev){
       render();
     },
     end: function(){
-      if(!moved) selectFieldAt(p0);
+      if(!moved) selectFieldAt(at);
       else if(target.moved()) pushUndo(before);
       done();
     },

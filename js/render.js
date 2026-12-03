@@ -71,9 +71,10 @@ function render(recalc){
   var pal = chrome();
   stage.style.background = S.bg;
   stage.classList.toggle('light', pal.light);
-  stage.classList.toggle('kern', S.kernMode && !(planeOn() && !planeOpen()));
+  stage.classList.toggle('kern', S.kernMode);
   stage.classList.toggle('rulers', S.rulers);
   scheduleSave();
+  if(bentCanvas()) syncPlane();            /* слой над холстом рисуется по нынешней рамке плоскости */
   drawOverlay();
   if(typeof buildLayerRows === 'function') buildLayerRows();
   eachPane(function(){ drawPane(shapes, pal); });
@@ -99,7 +100,7 @@ function drawPane(flat, pal){
   var env = envelope();
   if(!env.box) return;                             /* дальше — служебное той огибающей, что под рукой */
 
-  if(bent){ /* кернинг принадлежит плоской стороне */ }
+  if(!textHere()){ /* кернинг принадлежит плоской стороне */ }
   else if(S.kernMode && kernSel){
     var gh=null;
     for(var gi=0;gi<GLYPH_HIT.length;gi++){
@@ -109,11 +110,13 @@ function drawPane(flat, pal){
       var bb2=geo.bb;
       var q0=warpUV((gh.gapX-bb2.x)/bb2.w,(gh.yTop-bb2.y)/bb2.h);
       var q1=warpUV((gh.gapX-bb2.x)/bb2.w,(gh.yBot-bb2.y)/bb2.h);
+      var a=shownPoint({x:bb2.x+q0[0]*bb2.w, y:bb2.y+q0[1]*bb2.h});
+      var z=shownPoint({x:bb2.x+q1[0]*bb2.w, y:bb2.y+q1[1]*bb2.h});
       var cur=document.createElementNS(NS,'line');
-      cur.setAttribute('x1',(bb2.x+q0[0]*bb2.w).toFixed(1));
-      cur.setAttribute('y1',(bb2.y+q0[1]*bb2.h).toFixed(1));
-      cur.setAttribute('x2',(bb2.x+q1[0]*bb2.w).toFixed(1));
-      cur.setAttribute('y2',(bb2.y+q1[1]*bb2.h).toFixed(1));
+      cur.setAttribute('x1',a.x.toFixed(1));
+      cur.setAttribute('y1',a.y.toFixed(1));
+      cur.setAttribute('x2',z.x.toFixed(1));
+      cur.setAttribute('y2',z.y.toFixed(1));
       cur.setAttribute('stroke','#2545f5');
       cur.setAttribute('stroke-width', 2.5*(view.w/Math.max(svg.clientWidth,1)));
       svg.appendChild(cur);

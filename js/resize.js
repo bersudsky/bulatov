@@ -35,7 +35,7 @@ function resizedCap(start, factor, snap){
 /* ---------- на холсте ---------- */
 /* точка раскладки (x, y) -> экран, с учётом искажения */
 function fieldPoint(x, y){
-  var w = warpedPoint((x-geo.bb.x)/geo.bb.w, y);
+  var w = shownPoint(warpedPoint((x-geo.bb.x)/geo.bb.w, y));
   return canvasToScreen(w.x, w.y);
 }
 function boxPoints(b, point){

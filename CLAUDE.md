@@ -77,7 +77,9 @@ Checks for pure logic: `node --test tests/` (no dependencies). Not needed to run
 - Letters and the area outline have `pointer-events: none`: a redraw during a press must not remove
   the pressed node, or the browser drops the double-click.
 - Plane mode (`S.plane`): `on` — the plane exists, `open` — the flat editor is shown (`planeOpen()`);
-  closed, the single canvas has the `bent` role. While on, a layer's own warp is identity and its stored `h` and `frame`
+  closed, the single canvas has the `bent` role and still
+  has the text tools (`textHere()`): their geometry stays flat and goes to the screen through
+  `shownPoint()`, back through `screenFlattener()`. While on, a layer's own warp is identity and its stored `h` and `frame`
   stay untouched; the plane is a second envelope applied to the flat outlines. Code that edits the
   12 points takes its target from `envelope()`, never from `S.h` or `geo.bb` directly.
 - Two canvases: `svg`, `overlayEl` and `view` point at the current pane. Listen with `canvasOn()`,
@@ -102,7 +104,8 @@ Checks for pure logic: `node --test tests/` (no dependencies). Not needed to run
   `{id,x,y,rays:[{id,angle,grip}]}`. Code that needs `axis` must filter for it; everything else goes
   through `guideLines()`. Angles: 0 flat, positive rises to the right.
 - Nothing above the canvas is drawn by `render()` itself: add a layer with `overlayLayer()` and take
-  pointer presses with `overlayTool()` (pass `'text'` for tools that the bent pane does not have). Hovering must not call `recompute()`.
+  pointer presses with `overlayTool()` (pass `'text'` for tools that the bent
+  half of the split view does not have). Hovering must not call `recompute()`.
 - While typing on the canvas, redraw with `redrawInPlace()`, never `refit()`: the zoom must not
   change under the cursor. A pointer tool that keeps typing going calls `ev.preventDefault()`.
 - The open panel field and the canvas selection go together: use `selectField()` / `openPanelField()`.

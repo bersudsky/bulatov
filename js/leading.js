@@ -62,7 +62,7 @@ function warpedPoint(u, y){
 function warpedLine(y){
   var pts = [];
   for(var i=0;i<=32;i++){
-    var w = warpedPoint(i/32, y);
+    var w = shownPoint(warpedPoint(i/32, y));
     pts.push(canvasToScreen(w.x, w.y));
   }
   return pts;
@@ -96,7 +96,7 @@ function leadingSession(grabbed, ev){
   var anchor = anchorRowOf(rows), junctions = leadingJunctions(rows);
   var dir = leadingDirection(grabbed.lower, anchor), steps = leadingSteps(junctions, grabbed, anchor);
   var L = S.lines[grabbed.li], start = L[grabbed.prop];
-  var size = rows[grabbed.lower].size, p0 = overlayPoint(ev);
+  var size = rows[grabbed.lower].size, flat = screenFlattener(), p0 = flat(overlayPoint(ev));
   /* масштаб берётся один раз: во время перетаскивания рамка и огибающая меняются */
   var u = Math.max(0, Math.min(1, (screenToCanvas(p0.x,p0.y).x - geo.bb.x)/geo.bb.w));
   var stretch = localStretch(u, (leadingZone(rows, grabbed.lower, 0).mid - geo.bb.y)/geo.bb.h);
@@ -110,7 +110,7 @@ function leadingSession(grabbed, ev){
   }
   return {
     move: function(e){
-      var dy = (overlayPoint(e).y - p0.y)*unitsPerPx()/stretch;
+      var dy = (flat(overlayPoint(e)).y - p0.y)*unitsPerPx()/stretch;
       var next = leadingValue(start, dy, size, dir, steps, e.shiftKey);
       if(next === value) return;
       value = L[grabbed.prop] = next;

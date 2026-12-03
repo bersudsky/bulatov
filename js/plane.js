@@ -57,6 +57,39 @@ function paneRole(){
   if(!planeOn()) return 'normal';
   return planeOpen() && currentPane() !== 'bent' ? 'flat' : 'bent';
 }
+/* ---------- холст с изгибом без редактора ---------- */
+/* при закрытом редакторе набирать и раскладывать больше негде: инструменты работают прямо по
+   изогнутым буквам. Считают они по-прежнему плоскими, переводя точки туда и обратно */
+function bentCanvas(){ return planeOn() && !planeOpen(); }
+function textHere(){ return paneRole() !== 'bent' || bentCanvas(); }
+/* плоская точка холста -> где она видна */
+function shownPoint(p){
+  if(!bentCanvas() || !PLANE_BOX) return p;
+  var q = planePoint([p.x, p.y]);
+  return {x:q[0], y:q[1]};
+}
+/* обратный перевод по нынешней плоскости. Снимается один раз: перенос слоя и тяга интерлиньяжа
+   меняют рамку плоскости, а отсчитывать надо от той, при которой нажали */
+function screenFlattener(){
+  if(!bentCanvas() || !PLANE_BOX) return function(p){ return p; };
+  var map = planeMapper(), h = Math.max(PLANE_BOX.w, PLANE_BOX.h)*1e-5;
+  return function(p){
+    var t = screenToCanvas(p.x, p.y), x = t.x, y = t.y;
+    for(var i=0;i<20;i++){                                   /* Ньютон: якобиан по разностям */
+      var q = map([x, y]), ex = q[0]-t.x, ey = q[1]-t.y;
+      if(Math.abs(ex) + Math.abs(ey) < h) break;
+      var a = map([x+h, y]), b = map([x, y+h]);
+      var ax = (a[0]-q[0])/h, ay = (a[1]-q[1])/h, bx = (b[0]-q[0])/h, by = (b[1]-q[1])/h;
+      var det = ax*by - bx*ay;
+      if(!det) break;
+      x -= (ex*by - ey*bx)/det; y -= (ey*ax - ex*ay)/det;
+    }
+    return canvasToScreen(x, y);
+  };
+}
+function flatPoint(p){ return screenFlattener()(p); }
+function flatCanvas(p){ var s = flatPoint(p); return screenToCanvas(s.x, s.y); }
+
 /* огибающая под рукой: плоскости на изогнутой стороне, иначе выбранного слоя. h меняют на месте */
 function envelope(){
   if(paneRole() !== 'bent') return {h:S.h, box:geo.bb, mode:S.mode, warp:warpUV};

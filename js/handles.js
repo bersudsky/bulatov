@@ -134,8 +134,8 @@ canvasOn('pointerdown', function(ev){
   /* порядок: линейки, точки искажения, остальные инструменты слоя, кернинг, сдвиг холста */
   deselectGuide();                      /* нажатие на направляющую выделит её снова */
   if(overlayPointerDown(ev, key ? 100 : 0)) return;
-  if(S.kernMode && !key && paneRole() !== 'bent'){
-    var hit = glyphAt(toSvg(ev));
+  if(S.kernMode && !key && textHere()){
+    var hit = glyphAt(bentCanvas() ? flatCanvas(overlayPoint(ev)) : toSvg(ev));
     if(hit){
       pushUndo();
       kernSel = {li:hit.li, j:hit.j};
@@ -248,7 +248,7 @@ function endDrag(ev){
   if(pan.on){
     pan.on=false; document.querySelector('.stage').classList.remove('panning');
     /* не сдвинули — значит щёлкнули: выбрать поле под курсором */
-    if(ev.type==='pointerup' && paneRole() !== 'bent' && Math.hypot(ev.clientX-pan.x, ev.clientY-pan.y) < 3) selectFieldAt(overlayPoint(ev));
+    if(ev.type==='pointerup' && textHere() && Math.hypot(ev.clientX-pan.x, ev.clientY-pan.y) < 3) selectFieldAt(overlayPoint(ev));
   }
   if(!drag.key) return;
   drag.key=null; drag.start=null; drag.axis=null; document.getElementById('hudDrag').textContent='';
@@ -259,7 +259,7 @@ canvasOn('pointercancel', endDrag);
 canvasOn('dblclick', function(ev){
   var key = ev.target.getAttribute && ev.target.getAttribute('data-key');
   if(!key){
-    if(paneRole() !== 'bent' && typingDoubleClick(overlayPoint(ev))) return;
+    if(textHere() && typingDoubleClick(overlayPoint(ev))) return;
     fitView(); render(false); return;
   }
   pushPointStep(); envelope().h[key] = defaultHandles()[key]; redrawPoints();
