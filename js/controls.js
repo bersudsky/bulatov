@@ -203,7 +203,10 @@ function syncSkewUI(){
     return function(){
       setSkew(p[1], el.value, done);
       if(el === r) n.value = skewOwner().skew[p[1]];
-      else { r.value = skewOwner().skew[p[1]]; fillFor(r); }
+      else {
+        r.value = skewOwner().skew[p[1]]; fillFor(r);
+        if(done) n.value = skewOwner().skew[p[1]];   /* принятое число могли обрезать по краю */
+      }
     };
   }
   r.addEventListener('input', from(r, false)); r.addEventListener('change', from(r, true));

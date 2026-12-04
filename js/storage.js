@@ -117,7 +117,10 @@ function straightenShape(owner){
   }
   owner.h = {c00:h.c00, c10:h.c10, c11:h.c11, c01:h.c01};
 }
-function sayStraightened(){ memSay('Curved edges from the old editor were straightened.', true); }
+/* зовётся после загрузки шрифтов: их сообщение иначе затёрло бы это */
+function sayStraightened(){
+  if(STRAIGHTENED) memSay('Curved edges from the old editor were straightened.', true);
+}
 
 /* Форма одного снимка настроек (текущего или сохранённого состояния).
    Идемпотентна: смотрит на наличие полей, а не на номер версии */
@@ -200,7 +203,7 @@ function restore(){
     syncUI(); render();
   }).then(function(){ return true; }, function(){ return false; }).then(function(ok){
     storeReady = true;
-    if(bent && ok){ scheduleSave(); sayStraightened(); }   /* записать сразу: сообщение разовое */
+    if(bent && ok) scheduleSave();   /* записать сразу: сообщение разовое */
     return ok;
   });
 }

@@ -246,7 +246,7 @@ function loadPresets(){
     if(r && r.value){
       var a=JSON.parse(r.value), before=STRAIGHTENED;
       if(Array.isArray(a)) PRESETS=migratePresets(a);
-      if(STRAIGHTENED > before){ persistPresets(); sayStraightened(); }   /* записать сразу: сообщение разовое */
+      if(STRAIGHTENED > before) persistPresets();   /* записать сразу: сообщение разовое */
     }
     return true;
   }).catch(function(){ return false; }).then(function(ok){ renderPresets(); return ok; });
