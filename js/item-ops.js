@@ -66,9 +66,13 @@ function pasteClip(clip, d){
   var at = top < 0 ? S.layers.length : top + 1, made = [];
   /* внутрь чужого блока копия не встаёт */
   while(at < S.layers.length && S.layers[at-1] && blkOf(S.layers[at-1]) && blkOf(S.layers[at-1]) === blkOf(S.layers[at])) at++;
+  /* скрытый участник остаётся скрытым и в копии; скрытое целиком копируется видимым */
+  var shown = {};
+  clip.layers.forEach(function(c){ if(c.record.visible !== false) shown[c.record.blk || c.record.uid] = true; });
   clip.layers.forEach(function(c){
     var r = JSON.parse(JSON.stringify(c.record));
-    r.uid = newUid(); r.visible = true; r.x += d.dx; r.y += d.dy;
+    r.visible = r.visible !== false || !shown[r.blk || r.uid];
+    r.uid = newUid(); r.x += d.dx; r.y += d.dy;
     r.lines.forEach(function(L){ delete L.uid; });     /* метка поля должна оставаться одной на всех */
     if(c.into && blockById(c.into) && layerRecord(c.source)){ r.blk = c.into; S.layers.splice(layerIndex(c.source), 0, r); }
     else { r.blk = ids[r.blk] || ''; S.layers.splice(Math.min(at++, S.layers.length), 0, r); }
@@ -155,10 +159,12 @@ function duplicateSelection(){
   return true;
 }
 function deleteSelection(){
-  if(!selected().length) return false;
+  return selected().length ? deleteLayers(selectedUids()) : false;
+}
+function deleteLayers(uids){
   finishTyping();
   var step = selectionStep({op:'removed', blocks:JSON.parse(JSON.stringify(S.blocks))});
-  step.entries = takeLayers(selectedUids());
+  step.entries = takeLayers(uids);
   if(!step.entries.length) return false;
   pruneBlocks();
   pushUndo(JSON.stringify(step));

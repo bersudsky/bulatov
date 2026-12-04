@@ -101,3 +101,33 @@ test('keys typed into fields never reach the layers', () => {
   press('BODY', 'Backspace', 'Backspace');
   assert.equal(c.S.layers.length, 1);
 });
+test('a copy of a block keeps its hidden members hidden', () => {
+  const c = view(); c.setSelection(['l1','b']); c.groupSelection();
+  const block = c.S.blocks[0].id;
+  c.setLayerVisible('l1', false);
+  c.setSelection([block]); c.duplicateSelection();
+  assert.deepEqual(plain(c.packState().layers.slice(2).map(r => r.visible)), [false, true]);
+});
+test('Copy on the row of a hidden block makes a copy that is shown', () => {
+  const c = view(); c.addLayerAction(); c.SEL = [];
+  c.setSelection(['l1','b']); c.groupSelection();
+  const block = c.S.blocks[0].id;
+  c.toggleBlockAction(block);
+  c.duplicateBlockAction(block);
+  const shown = plain(c.packState().layers.map(r => r.visible));
+  assert.equal(shown.length, 5);
+  assert.equal(shown.filter(Boolean).length, 3);
+});
+test('× on the row of a hidden block deletes it, and undo brings it back hidden', () => {
+  const c = view(); c.addLayerAction(); c.SEL = [];
+  c.setSelection(['l1','b']); c.groupSelection();
+  const block = c.S.blocks[0].id;
+  c.toggleBlockAction(block);
+  c.deleteBlockAction(block);
+  assert.equal(c.S.layers.length, 1);
+  assert.equal(c.S.blocks.length, 0);
+  c.undo();
+  assert.equal(c.S.layers.length, 3);
+  assert.equal(c.S.blocks.length, 1);
+  assert.equal(c.packState().layers.filter(r => r.visible).length, 1);
+});

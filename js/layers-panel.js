@@ -90,11 +90,12 @@ function toggleBlockAction(id){
   if(S.layer !== was) resetSelection();
   pruneSelection(); syncUI(); render();
 }
+/* скрытый блок выделить нечем, но копию с его строки сделать можно */
 function duplicateBlockAction(id){
-  finishTyping(); setSelection([id]); duplicateSelection();
+  finishTyping(); setSelection([id]); addCopies(copyItems([id]));
 }
 function deleteBlockAction(id){
-  finishTyping(); setSelection([id]); deleteSelection();
+  finishTyping(); setSelection([id]); deleteLayers(itemLayers(id));
 }
 /* перетащили строку: from и to — {uid} или {blk} */
 function dragRows(from, to){
