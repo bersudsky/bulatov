@@ -16,8 +16,8 @@ function boxFont(width){
 }
 const bytes = s => new TextEncoder().encode(s).buffer;
 
-function setup(extra){
-  const c = load(FILES.concat(extra || []));
+function setup(extra, globals){
+  const c = load(FILES.concat(extra || []), globals);
   const narrow = boxFont(500), wide = boxFont(1000);
   c.opentype = {parse: buf => Buffer.from(buf).toString() === 'W' ? wide : narrow};
   c.setDefaultFont(c.registerFont(bytes('A'), 'a').id);

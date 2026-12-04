@@ -2,7 +2,7 @@
 "use strict";
 
 /* ---------- сохранённые состояния ---------- */
-var K_PRESETS='typewarp:presets', PRESETS=[];
+var K_PRESETS='typewarp:presets2', K_OLD_PRESETS='typewarp:presets', PRESETS=[];
 var presetList=document.getElementById('presetList');
 var presetName=document.getElementById('presetName');
 
@@ -242,7 +242,7 @@ function migratePresets(list){
 }
 function loadPresets(){
   if(!STORE){ renderPresets(); return Promise.resolve(false); }
-  return STORE.get(K_PRESETS,false).then(function(r){
+  return readSaved(K_PRESETS, K_OLD_PRESETS).then(function(r){
     if(r && r.value){
       var a=JSON.parse(r.value), before=STRAIGHTENED;
       if(Array.isArray(a)) PRESETS=migratePresets(a);

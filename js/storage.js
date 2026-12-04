@@ -44,7 +44,16 @@ var STORE = (function(){
     }
   };
 })();
-var K_FONT='typewarp:font', K_STATE='typewarp:state';
+var K_FONT='typewarp:font';
+/* сохранения версии с метки before-layers только читаются: новая пишет под своими именами,
+   и после отката старая находит свою работу такой, какой оставила */
+var K_STATE='typewarp:state2', K_OLD_STATE='typewarp:state';
+/* старое читается, пока нового нет */
+function readSaved(key, oldKey){
+  return STORE.get(key,false).then(function(r){
+    return (r && r.value) ? r : STORE.get(oldKey,false);
+  });
+}
 /* у localStorage запас куда меньше, чем у хранилища артефакта */
 var MAX_B64 = (STORE_KIND==='local' ? 2.2*1024*1024 : 4.4*1024*1024);
 var memInfo = document.getElementById('memInfo');
@@ -83,6 +92,7 @@ function forgetAll(){
   fontStore.clear();
   LIB = [];                    /* файлов больше нет — в списке им делать нечего */
   STORE['delete'](K_STATE,false).catch(function(){});
+  STORE['delete'](K_OLD_STATE,false).catch(function(){});
   memSay('Storage cleared. Saved states were kept.');
 }
 forgetBtn.addEventListener('click', function(){ forgetAll(); });
@@ -191,7 +201,7 @@ function restore(){
   }
   var bent = false;
   /* результат: удалось ли прочитать настройки (их отсутствие — тоже удача) */
-  return STORE.get(K_STATE,false).then(function(r){
+  return readSaved(K_STATE, K_OLD_STATE).then(function(r){
     if(!r || !r.value) return;
     var saved = JSON.parse(r.value);
     var before = STRAIGHTENED;
