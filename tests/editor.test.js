@@ -157,3 +157,13 @@ test('the divider stays within limits and a narrow stage stacks', () => {
   assert.deepEqual(plain([c.dividerSplit(10,1000), c.dividerSplit(900,1000), c.dividerSplit(400,1000)]), [0.25,0.75,0.4]);
   assert.deepEqual(plain([c.panesStacked(699), c.panesStacked(700)]), [true,false]);
 });
+test('Select all on the left takes only what is in the editor', () => {
+  const c = open(grouped()); c.selectAll();
+  assert.deepEqual([plain(c.selected().sort()), c.entered(), c.editorTarget()], [['b','l1'], c.id, c.id]);
+  const f = open(free()); f.selectAll();
+  assert.deepEqual([plain(f.selected()), f.editorTarget()], [['l1'], 'l1']);
+});
+test('with manual kerning on, a press on the right pane still takes the selected layer', () => {
+  const c = open(free()); c.S.kernMode = true; c.svg.getBoundingClientRect = () => ({left:0, top:0});
+  c.withPane('bent', () => { const hit = c.overlayHit(c.canvasToScreen(0, -35)); assert.equal(hit && hit.key, 'move-l1'); });
+});

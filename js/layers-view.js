@@ -261,7 +261,7 @@ function nudgeLayer(key, shift, repeat){
 /* ниже выделения, интерлиньяжа и набора: они принадлежат выбранному слою */
 overlayTool(40, function(p){
   var uid = layerAt(p);
-  if(!uid || (S.kernMode && uid === S.layer && layerFocused())) return null;
+  if(!uid || (S.kernMode && textHere() && uid === S.layer && layerFocused())) return null;
   return {key:'move-'+uid, cursor:'move', start:function(ev){
     if(ev.shiftKey){ toggleSelected(itemOf(uid)); return null; }
     return moveSession(uid, ev);

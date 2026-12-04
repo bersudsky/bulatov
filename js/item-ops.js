@@ -165,9 +165,15 @@ function deleteSelection(){
   setSelection([]);
   return true;
 }
+/* внутри блока — все его участники; на плоской половине только то, что в редакторе */
 function selectAll(){
   finishTyping();
-  setSelection(visibleLayers().map(function(r){ return itemOf(r.uid); }), entered());
+  var flat = paneRole() === 'flat';
+  var inside = entered() || (flat && blockById(editorTarget()) ? editorTarget() : '');
+  if(flat && !inside) return;
+  var uids = visibleLayers().map(function(r){ return r.uid; })
+                            .filter(function(uid){ return !inside || blockOf(uid) === inside; });
+  setSelection(inside ? uids : uids.map(itemOf), inside);
 }
 function groupSelection(){
   finishTyping();
