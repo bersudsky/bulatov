@@ -85,8 +85,7 @@ function restoreSnapshot(snap){
   if(u.op){                                  /* шаг над слоями: состав, место или всё состояние */
     undoLayerStep(u);
     resetSelection(); syncUI();
-    /* вернулся другой состав — вид подгоняется, как при самом действии; перенос вид не трогает */
-    if(u.op === 'move') render(); else refit();
+    render();
     return;
   }
   /* точки и кернинг принадлежат слою, в котором сделаны: он снова выбирается */
@@ -119,7 +118,7 @@ function skewSnapshot(){
 function restoreSkew(u){
   if(u.plane){
     S.plane.skew = u.skew;
-    if(!planeOn()) setPlane(true); else { syncSkewUI(); refit(); }
+    if(!planeOn()) setPlane(true); else { syncSkewUI(); settle(); }
     return;
   }
   if(u.layer !== S.layer){
@@ -128,7 +127,7 @@ function restoreSkew(u){
   }
   S.skew = u.skew;
   /* под плоскостью наклон слоя не виден, как и его точки */
-  if(planeOn()) releasePlane(); else { syncSkewUI(); refit(); }
+  if(planeOn()) releasePlane(); else { syncSkewUI(); settle(); }
 }
 function sameShape(a, b){
   return KEYS.every(function(k){ return Math.hypot(a[k][0]-b[k][0], a[k][1]-b[k][1]) < 1e-4; });

@@ -32,7 +32,7 @@ function newLayerY(){
   var f = geo.bb ? frameBounds() : null;
   return (f ? f.y + f.h : S.y) + lineCapExact(S.lines[S.main] || S.lines[0])*1.35;
 }
-function layersChanged(){ resetSelection(); syncUI(); refit(); }
+function layersChanged(){ resetSelection(); syncUI(); settle(); }
 function pushLayerStep(step){ pushUndo(JSON.stringify(step)); }
 function addLayerAction(){
   finishTyping(); ensureLayers();

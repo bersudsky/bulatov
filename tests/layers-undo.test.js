@@ -79,14 +79,14 @@ test('Reset all keeps text and positions of every layer', () => {
   assert.deepEqual(plain([b.x, b.lines[0].text, b.ink, b.mode]), [300,'BBBBBB',c.DEF.ink,c.DEF.mode]);
   assert.deepEqual(plain([c.S.ink, c.S.h.c10, c.S.lines[0].text]), [c.DEF.ink,[1,0],'A']);
 });
-test('undoing a step that changed the composition fits the view again, undoing a move does not', () => {
+test('undo never moves the view', () => {
   const c = view(); let fits = 0;
-  c.addLayerAction(); c.refit = () => { fits++; }; c.undo();
-  assert.equal(fits, 1);
+  c.addLayerAction(); c.FITTED = true; c.refit = () => { fits++; }; c.undo();
+  assert.equal(fits, 0);
   c.pushUndo(JSON.stringify({op:'state', state:c.presetSnapshot()})); c.undo();
-  assert.equal(fits, 2);
+  assert.equal(fits, 0);
   c.nudgeLayer('ArrowRight', true, false); c.undo();
-  assert.equal(fits, 2);
+  assert.equal(fits, 0);
 });
 
 /* скрытый слой, пока его не видно, пережил смену шрифта по умолчанию */

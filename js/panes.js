@@ -69,7 +69,7 @@ attachCanvas(PANES.bent.svg, 'bent');
       ? dividerSplit(ev.clientY-r.top, r.height) : dividerSplit(ev.clientX-r.left, r.width);
     render(false);
   });
-  function release(){ if(held){ held = false; refit(); } }
+  function release(){ if(held){ held = false; render(); } }
   divider.addEventListener('pointerup', release);
   divider.addEventListener('pointercancel', release);
 })();

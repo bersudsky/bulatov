@@ -19,7 +19,7 @@ function setup(){
     return fakeFont(1000, 700, {family, style, weight:+weight, italic:it === 'i'});
   }};
   c.PRESETS = [];
-  ['buildLineRows','refit','render','refreshCapChips','drawOverlay'].forEach(n => c[n] = () => {});
+  ['buildLineRows','refit','settle','render','refreshCapChips','drawOverlay'].forEach(n => c[n] = () => {});
   c.cards = []; c.showFontCard = name => c.cards.push(name);
   c.file = (name, text) => ({name, arrayBuffer: async () => new TextEncoder().encode(text).buffer});
   return {c, ls};

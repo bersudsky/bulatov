@@ -9,7 +9,7 @@ function toggleBlockAction(uid){
   finishTyping(); ensureLayers();
   var r = layerRecord(uid); if(!r) return;
   if(isMember(r)) leaveBlock(uid); else joinBlock(uid);
-  syncUI(); refit();
+  syncUI(); settle();
 }
 /* вызывается на каждой отрисовке вместе со списком слоёв */
 function syncBlockUI(){
@@ -27,12 +27,12 @@ function syncBlockUI(){
 function setBlockGap(v, fit){
   v = parseFloat(v); if(isNaN(v)) return;
   S.block.gap = v;
-  if(fit) refit(); else render();
+  if(fit) settle(); else render();
 }
 blockGap.addEventListener('input', function(){ setBlockGap(blockGap.value, false); });
 blockGap.addEventListener('change', function(){ setBlockGap(blockGap.value, true); });
 blockAlign.addEventListener('click', function(ev){
   var b = ev.target.closest('button'); if(!b) return;
   finishTyping(); setBlockAlign(b.dataset.a);
-  syncUI(); refit();
+  syncUI(); settle();
 });

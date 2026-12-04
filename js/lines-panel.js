@@ -115,7 +115,7 @@ function reorderLine(from, to){
   S.lines.splice(to,0,moved);
   S.lines.forEach(function(L,i){ L.gap = gaps[i]; L.space = spaces[i]; });
   S.main = S.lines.indexOf(mainLine);
-  buildLineRows(); refit();
+  buildLineRows(); settle();
 }
 function rowIndex(el){ var b=el.closest('.lblock'); return b ? (+b.dataset.i) : -1; }
 lineHost.addEventListener('input', function(ev){
@@ -123,12 +123,12 @@ lineHost.addEventListener('input', function(ev){
   if(inp.tagName!=='INPUT' && inp.tagName!=='TEXTAREA') return;
   var i = rowIndex(inp); if(i<0 || !S.lines[i]) return;
   if(inp.dataset.f === 'text'){
-    S.lines[i].text = inp.value; autoGrow(inp); refit(); return;
+    S.lines[i].text = inp.value; autoGrow(inp); settle(); return;
   }
   var v = parseFloat(inp.value);
   if(isNaN(v)) return;
   if(inp.dataset.f === 'axis'){ setFieldAxis(S.lines[i], inp.dataset.tag, v); return; }
-  if(inp.dataset.f === 'capPx'){ S.lines[i].scale = capPxToScale(v, S.lines[i]); refit(); return; }
+  if(inp.dataset.f === 'capPx'){ S.lines[i].scale = capPxToScale(v, S.lines[i]); settle(); return; }
   S.lines[i][inp.dataset.f] = v;
   render();
 });
@@ -137,11 +137,11 @@ function setFieldAxis(L, tag, value){
   var fe = fontFor(L); if(!fe) return;
   if(!L.font){ L.font = fe.id; L.fontName = fontLabel(fe); L.axes = DEFAULT_AXES; }
   L.axes = withAxis(fe, L.axes, tag, value);
-  refit();
+  settle();
 }
 lineHost.addEventListener('change', function(ev){
   if(ev.target.tagName==='INPUT'){
-    refit();
+    settle();
     if(ev.target.dataset.f === 'axis') buildLineRows();     /* список начертаний покажет новое значение */
   }
 });
@@ -154,7 +154,7 @@ lineHost.addEventListener('click', function(ev){
   if(!b.dataset.a) return;
   S.lines[i].align = b.dataset.a;
   [].forEach.call(b.parentNode.children,function(c){ c.classList.toggle('on', c===b); });
-  refit();
+  settle();
 });
 /* redraw — чем перерисовать холст; набор на холсте не даёт виду подстраиваться */
 function removeLine(i, redraw){

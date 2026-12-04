@@ -48,11 +48,12 @@ var K_FONT='typewarp:font';
 /* сохранения версии с метки before-layers только читаются: новая пишет под своими именами,
    и после отката старая находит свою работу такой, какой оставила */
 var K_STATE='typewarp:state2', K_OLD_STATE='typewarp:state';
-/* старое читается, пока нового нет */
+/* старое читается, пока нового нет. Хранилище артефакта на отсутствующий ключ отвечает отказом;
+   в localStorage отказ — настоящая неудача, и подменять новое старым нельзя */
 function readSaved(key, oldKey){
-  return STORE.get(key,false).then(function(r){
-    return (r && r.value) ? r : STORE.get(oldKey,false);
-  });
+  function old(){ return STORE.get(oldKey,false); }
+  return STORE.get(key,false).then(function(r){ return (r && r.value) ? r : old(); },
+    function(e){ if(STORE_KIND === 'artifact') return old(); throw e; });
 }
 /* у localStorage запас куда меньше, чем у хранилища артефакта */
 var MAX_B64 = (STORE_KIND==='local' ? 2.2*1024*1024 : 4.4*1024*1024);

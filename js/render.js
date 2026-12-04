@@ -63,8 +63,24 @@ function hPos(k){
   return [bb.x + q[0]*bb.w, bb.y + q[1]*bb.h];
 }
 
+/* тот же центр и тот же масштаб на холсте другого размера */
+function resizedView(v, fromW, fromH, toW, toH){
+  var u = Math.max(v.w/fromW, v.h/fromH);
+  return {x:v.x + v.w/2 - toW*u/2, y:v.y + v.h/2 - toH*u/2, w:toW*u, h:toH*u};
+}
+/* вид помнит, для какого размера холста посчитан; только что вписанный этого ещё не знает */
+function keepView(){
+  var w = svg.clientWidth, h = svg.clientHeight, was = view.px;
+  if(!w || !h) return;
+  if(was && (was.w !== w || was.h !== h)){
+    var to = resizedView(view, was.w, was.h, w, h);
+    view.x = to.x; view.y = to.y; view.w = to.w; view.h = to.h;
+  }
+  view.px = {w:w, h:h};
+}
 function render(recalc){
   applyPanes();
+  eachPane(keepView);
   if(recalc!==false) recompute(); else updateMatrix();
   var empty = document.getElementById('empty');
   /* пока на холсте набирают, стёртый текст — не повод просить шрифт */
@@ -200,6 +216,9 @@ function frameBounds(){
 /* ---------- вписать ---------- */
 /* после правки: сначала пересчитать геометрию, потом вписать — иначе вид отстаёт на шаг */
 function refit(){ applyPanes(); recompute(); eachPane(fitView); render(false); }
+/* после правки вид остаётся где был: вписывается только то, что ещё ни разу не вписывали */
+var FITTED = false;
+function settle(){ if(FITTED) render(); else refit(); }
 function fitView(){
   if(!geo.bb) recompute();
   var shapes = visibleShapes();
@@ -215,6 +234,7 @@ function fitView(){
     if(p[0]<minX)minX=p[0]; if(p[0]>maxX)maxX=p[0];
     if(p[1]<minY)minY=p[1]; if(p[1]>maxY)maxY=p[1];
   });
+  FITTED = true;
   view = fitViewBox({minX:minX, minY:minY, maxX:maxX, maxY:maxY},
                     svg.clientWidth||1000, svg.clientHeight||600, rulerInset());
 }

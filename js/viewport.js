@@ -75,4 +75,4 @@ document.addEventListener('keydown', function(ev){
   ev.preventDefault();
 });
 
-window.addEventListener('resize',function(){ if(font) refit(); });
+window.addEventListener('resize',function(){ if(font) render(false); });

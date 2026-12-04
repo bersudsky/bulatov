@@ -113,7 +113,7 @@ function stored(extra){
     return fakeFont(1000, 700, {family, style, weight:+weight});
   }};
   c.PRESETS = [];
-  ['buildLineRows','refit','render','refreshCapChips','renderFontsPanel','showFontCard'].forEach(n => c[n] = () => {});
+  ['buildLineRows','refit','settle','render','refreshCapChips','renderFontsPanel','showFontCard'].forEach(n => c[n] = () => {});
   c.bytes = t => new TextEncoder().encode(t).buffer;
   return {c, ls};
 }

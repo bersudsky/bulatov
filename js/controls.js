@@ -79,7 +79,7 @@ function pairNum(rangeId,numId,key,apply){
   function set(v,fit){
     v=parseFloat(v); if(isNaN(v)) return;
     if(apply) apply(v); else S[key]=v;
-    r.value=v; n.value=v; fillFor(r); if(fit) refit(); else render();
+    r.value=v; n.value=v; fillFor(r); if(fit) settle(); else render();
   }
   r.addEventListener('input',function(){set(r.value,false);});
   r.addEventListener('change',function(){set(r.value,true);});
@@ -104,7 +104,7 @@ function setAllVscale(v, fit){
   syncLines();
   S.lines.forEach(function(L){ L.vscale = v; });
   refreshCapChips();
-  if(fit) refit(); else render();
+  if(fit) settle(); else render();
 }
 /* сторона рамки, которая ближе к горизонтали — от неё и растём */
 function flatEdge(){
@@ -143,7 +143,7 @@ document.getElementById('mode').addEventListener('click',function(ev){
 function setDistortionMode(m){
   if(flatMember()) return;
   if(planeOn()) S.plane.mode = m; else S.mode = m;
-  syncModeUI(); refit();
+  syncModeUI(); settle();
 }
 function syncModeUI(){
   var mode = planeOn() ? S.plane.mode : S.mode;
@@ -155,7 +155,7 @@ function resetDistortion(){
   if(flatMember()) return;
   if(planeOn()){ pushUndo(planeSnapshot()); S.plane.h = defaultHandles(); }
   else { pushUndo(); S.h = defaultHandles(); }
-  refit();
+  settle();
 }
 /* ---------- наклон ---------- */
 var SKEW_MAX = 44;          /* при 45 и 45 фигура сложилась бы в линию */
@@ -175,7 +175,7 @@ function setSkew(axis, v, done){
       owner.skew = next;
     }
   }
-  if(done){ SKEW_STEP = null; syncSkewUI(); refit(); } else render();
+  if(done){ SKEW_STEP = null; syncSkewUI(); settle(); } else render();
 }
 function resetSkew(){
   if(flatMember()) return;
@@ -184,7 +184,7 @@ function resetSkew(){
   SKEW_STEP = null;
   pushUndo(skewSnapshot());
   owner.skew = noSkew();
-  syncSkewUI(); refit();
+  syncSkewUI(); settle();
 }
 function syncSkewUI(){
   var skew = skewOwner().skew || noSkew(), flat = flatMember();
@@ -217,11 +217,11 @@ document.getElementById('resetSkew').addEventListener('click', resetSkew);
 
 document.getElementById('boxMetrics').addEventListener('change',function(){
   S.box = this.checked ? 'metrics' : 'ink';
-  syncBoxUI(); refit();
+  syncBoxUI(); settle();
 });
 document.getElementById('capBox').addEventListener('change',function(){
   S.capBox = this.checked;
-  refit();
+  settle();
 });
 /* вторая галочка имеет смысл только в режиме метрик */
 function syncBoxUI(){
@@ -287,5 +287,5 @@ function resetAllSettings(){
   if(plane.curved) S.plane.curved = plane.curved;
   adoptLayers();
   resetSelection();
-  syncUI(); refit();
+  syncUI(); settle();
 }
