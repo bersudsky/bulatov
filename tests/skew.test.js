@@ -70,3 +70,11 @@ test('exported SVG carries the skew', () => {
   c.S.skew = {x:20, y:0}; c.recompute();
   assert.notEqual(c.svgString(), a);
 });
+test('a plane corner dragged over skew lands under the pointer', () => {
+  const c = one(); c.setPlane(true); c.setPlaneOpen(false); c.S.snap = false;
+  c.S.plane.skew = {x:20, y:13}; c.recompute(); c.syncPlane();
+  const at = c.hPos('c10');
+  c.S.plane.h.c10 = c.pointTarget({x:at[0]+30, y:at[1]-45});
+  const now = c.hPos('c10');
+  close(now[0], at[0]+30); close(now[1], at[1]-45);
+});
