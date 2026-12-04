@@ -1,6 +1,6 @@
 # Free canvas: selection, several blocks, a bend per item
 
-Date: 2026-12-04. Status: waiting for approval. Replaces the one block of
+Date: 2026-12-04. Status: approved. Replaces the one block of
 `2026-12-03-auto-layout-design.md` and the one plane of `2026-12-03-plane-mode-design.md`.
 
 **(my call)** marks a point that was not discussed. Check those first.
