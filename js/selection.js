@@ -1,0 +1,70 @@
+/* What is selected: items (free layers or blocks), the block stepped into, and the focused layer. */
+"use strict";
+
+/* ---------- выделение ---------- */
+/* предмет — свободный слой или блок целиком. Выделение живёт только в этой вкладке: не
+   сохраняется и шагом отмены не бывает. Выбранный слой S.layer — рабочий: он выложен всегда,
+   а инструменты слоя действуют, только когда выделен ровно он */
+var SEL = [], INSIDE = '';
+var ONE_BLOCK = 'block';
+
+function blockOf(uid){ var r = layerRecord(uid); return r && isMember(r) ? ONE_BLOCK : ''; }
+function itemOf(uid){ var b = blockOf(uid); return b && b !== INSIDE ? b : uid; }
+function itemLayers(id){
+  if(id === ONE_BLOCK) return blockMembers().map(function(r){ return r.uid; });
+  return layerRecord(id) ? [id] : [];
+}
+function selected(){ return SEL.slice(); }
+function entered(){ return INSIDE; }
+function selectedUids(){
+  return SEL.reduce(function(all, id){ return all.concat(itemLayers(id)); }, []);
+}
+function focusLayer(){ return SEL.length === 1 && SEL[0] !== ONE_BLOCK && layerRecord(SEL[0]) ? SEL[0] : null; }
+function layerFocused(){ var f = focusLayer(); return !!f && f === S.layer; }
+/* выделен ровно один блок */
+function focusBlock(){ return SEL.length === 1 && SEL[0] === ONE_BLOCK ? ONE_BLOCK : null; }
+function layerPicked(uid){ return SEL.indexOf(uid) >= 0 || SEL.indexOf(itemOf(uid)) >= 0; }
+/* скрытое, удалённое и вошедшее в блок из выделения уходит */
+function pruneSelection(){
+  ensureLayers();
+  if(INSIDE && !blockMembers().length) INSIDE = '';
+  var seen = {};
+  SEL = SEL.map(function(id){ return layerRecord(id) ? itemOf(id) : id; }).filter(function(id){
+    if(seen[id]) return false;
+    seen[id] = true;
+    return itemLayers(id).some(function(uid){ return uid === S.layer || layerRecord(uid).visible; });
+  });
+}
+/* рабочим становится передний из выделенных, если прежний не среди них */
+function checkOutSelection(){
+  var uids = selectedUids();
+  if(!uids.length || uids.indexOf(S.layer) >= 0) return;
+  var front = uids.slice().sort(function(a,b){ return layerIndex(b) - layerIndex(a); })[0];
+  layerRecord(front).visible = true;
+  openLayer(front);
+}
+function setSelection(ids, inside){
+  finishTyping(); ensureLayers();
+  INSIDE = inside || '';
+  SEL = ids.slice();
+  pruneSelection();
+  checkOutSelection();
+  resetSelection(); syncUI(); render();
+}
+/* ровно этот слой; участник блока — вместе с шагом внутрь блока */
+function selectLayer(uid){
+  ensureLayers();
+  var r = layerRecord(uid); if(!r) return;
+  finishTyping();
+  openLayer(uid);
+  layerRecord(uid).visible = true;
+  setSelection([uid], blockOf(uid));
+}
+function toggleSelected(id){ setSelection(toggled(SEL, id), INSIDE); }
+/* на шаг наружу: слой, блок, ничего. false — выходить неоткуда */
+function stepOut(){
+  if(INSIDE){ setSelection([INSIDE], ''); return true; }
+  if(!SEL.length) return false;
+  setSelection([]);
+  return true;
+}

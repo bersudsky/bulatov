@@ -76,7 +76,7 @@ function localStretch(u, v){
   return (isFinite(k) && k >= 0.2) ? k : 1;
 }
 function leadingRows(){
-  if(!font || !geo.bb || S.kernMode) return null;
+  if(!font || !geo.bb || S.kernMode || !layerFocused()) return null;
   return lineLayout();
 }
 function leadingAt(p){

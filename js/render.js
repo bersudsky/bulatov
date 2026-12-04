@@ -120,7 +120,7 @@ function drawPane(flat, pal){
   var env = envelope();
   if(!env.box) return;                             /* дальше — служебное той огибающей, что под рукой */
 
-  if(!textHere()){ /* кернинг принадлежит плоской стороне */ }
+  if(!textHere() || !layerFocused()){ /* кернинг принадлежит плоской стороне и выделенному слою */ }
   else if(S.kernMode && kernSel){
     var gh=null;
     for(var gi=0;gi<GLYPH_HIT.length;gi++){
@@ -148,8 +148,7 @@ function drawPane(flat, pal){
     document.getElementById('hudDrag').textContent='';
   }
 
-  /* на плоской половине и у участника блока без плоскости точек нет */
-  if(!S.mesh || paneRole() === 'flat' || (S.stack && !planeOn())) return;
+  if(!S.mesh || !pointsHere()) return;
 
   svg.appendChild(svgEl('path', {d:framePath(env.box), fill:'none', stroke:pal.frame,
                                  'stroke-width':1*k, 'data-frame':'', 'pointer-events':'none'}));
@@ -229,7 +228,7 @@ function fitView(){
     if(p[0]<minX)minX=p[0]; if(p[0]>maxX)maxX=p[0];
     if(p[1]<minY)minY=p[1]; if(p[1]>maxY)maxY=p[1];
   });});});
-  if(S.mesh && paneRole() !== 'flat' && !(S.stack && !planeOn()) && envelope().box) KEYS.forEach(function(key){
+  if(S.mesh && pointsHere() && envelope().box) KEYS.forEach(function(key){
     var p=hPos(key);
     if(p[0]<minX)minX=p[0]; if(p[0]>maxX)maxX=p[0];
     if(p[1]<minY)minY=p[1]; if(p[1]>maxY)maxY=p[1];

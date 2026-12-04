@@ -12,6 +12,7 @@
 <link rel="stylesheet" href="css/panel.css?v=30">
 <link rel="stylesheet" href="css/lines.css?v=30">
 <link rel="stylesheet" href="css/layers.css?v=30">
+<link rel="stylesheet" href="css/selection.css?v=30">
 <link rel="stylesheet" href="css/fonts.css?v=30">
 <link rel="stylesheet" href="css/controls.css?v=30">
 <link rel="stylesheet" href="css/states.css?v=30">
@@ -25,6 +26,8 @@
 <script defer src="js/geometry.js?v=30"></script>
 <script defer src="js/font-library.js?v=30"></script>
 <script defer src="js/layers.js?v=30"></script>
+<script defer src="js/selection-math.js?v=30"></script>
+<script defer src="js/selection.js?v=30"></script>
 <script defer src="js/block-math.js?v=30"></script>
 <script defer src="js/block.js?v=30"></script>
 <script defer src="js/plane.js?v=30"></script>
@@ -117,6 +120,8 @@
 
     <div class="group">
       <h2>Text</h2>
+      <div class="hint" id="textHint" hidden>Select one layer to edit its text.</div>
+      <div id="textBody">
       <div id="lineRows"></div>
       <button class="btn ghost accent full" id="lineAdd">+ line</button>
       <input type="file" id="fieldFile" accept=".ttf,.otf,.woff,font/ttf,font/otf,font/woff" multiple hidden>
@@ -142,6 +147,7 @@
           <button class="linkbtn" id="kernReset">Reset</button>
         </div>
       </details>
+      </div>
     </div>
 
 
@@ -178,7 +184,7 @@
         <input class="hex" id="bgHex" type="text" maxlength="7" spellcheck="false" aria-label="Background color, hex">
         <input class="swatch" id="bgPick" type="color" aria-label="Background color">
       </div>
-      <div class="colorrow">
+      <div class="colorrow" id="inkRow">
         <span>Text color</span>
         <input class="hex" id="inkHex" type="text" maxlength="7" spellcheck="false" aria-label="Text color, hex">
         <input class="swatch" id="inkPick" type="color" aria-label="Text color">

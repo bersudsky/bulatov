@@ -84,7 +84,7 @@ function restoreSnapshot(snap){
   if(u.op === 'skew'){ restoreSkew(u); return; }
   if(u.op){                                  /* шаг над слоями: состав, место или всё состояние */
     undoLayerStep(u);
-    resetSelection(); syncUI();
+    pruneSelection(); resetSelection(); syncUI();
     render();
     return;
   }
@@ -148,7 +148,7 @@ canvasOn('pointerdown', function(ev){
   /* порядок: линейки, точки искажения, остальные инструменты слоя, кернинг, сдвиг холста */
   deselectGuide();                      /* нажатие на направляющую выделит её снова */
   if(overlayPointerDown(ev, key ? 100 : 0)) return;
-  if(S.kernMode && !key && textHere()){
+  if(S.kernMode && !key && textHere() && layerFocused()){
     var hit = glyphAt(bentCanvas() ? flatCanvas(overlayPoint(ev)) : toSvg(ev));
     if(hit){
       pushUndo();

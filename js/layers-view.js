@@ -96,21 +96,11 @@ function unionRect(rects){
           h:Math.max.apply(null, list.map(function(r){ return r.y+r.h; })) - y};
 }
 
-/* ---------- выбор слоя ---------- */
 /* всё, что было выделено, принадлежало прежнему слою */
 function resetSelection(){
   selectedField = null; openField = null; kernSel = null; leadingActive = null;
   drag = {key:null, start:null, axis:null};
 }
-function selectLayer(uid){
-  ensureLayers();
-  if(!layerRecord(uid)) return;
-  finishTyping();
-  openLayer(uid);
-  layerRecord(uid).visible = true;
-  resetSelection(); syncUI(); render();
-}
-
 /* ---------- выбор и перенос на холсте ---------- */
 /* слой под точкой экрана: по рамкам его полей, передний выигрывает */
 function layerAt(p){
@@ -191,7 +181,7 @@ function mover(){
 }
 function moveSession(uid, ev){
   var at = overlayPoint(ev);
-  if(uid !== S.layer) selectLayer(uid);
+  if(!layerPicked(uid)) setSelection([itemOf(uid)], INSIDE);
   /* на изогнутом холсте направляющие стоят среди изогнутого, а слой двигают плоским: не липнем */
   var flat = screenFlattener(), p0 = flat(at), snaps = !bentCanvas();
   var before = moveStep(), target = mover(), points = layerSnapPoints(), moved = false;
@@ -220,7 +210,7 @@ function moveSession(uid, ev){
       render();
     },
     end: function(){
-      if(!moved) selectFieldAt(at);
+      if(!moved) selectFieldAt(at);                 /* без фокуса на слое поля нет */
       else if(target.moved()) pushUndo(before);
       done();
     },
@@ -232,7 +222,7 @@ function moveSession(uid, ev){
 }
 function nudgeLayer(key, shift, repeat){
   var d = {ArrowLeft:[-1,0], ArrowRight:[1,0], ArrowUp:[0,-1], ArrowDown:[0,1]}[key];
-  if(!d || typingActive()) return false;
+  if(!d || typingActive() || !selected().length) return false;
   if(!repeat) pushUndo(moveStep());             /* удержание клавиши — один шаг отмены */
   var n = shift ? 10 : 1;
   mover().to(d[0]*n, d[1]*n);
@@ -242,6 +232,9 @@ function nudgeLayer(key, shift, repeat){
 /* ниже выделения, интерлиньяжа и набора: они принадлежат выбранному слою */
 overlayTool(40, function(p){
   var uid = layerAt(p);
-  if(!uid || (S.kernMode && uid === S.layer)) return null;
-  return {key:'move-'+uid, cursor:'move', start:function(ev){ return moveSession(uid, ev); }};
+  if(!uid || (S.kernMode && uid === S.layer && layerFocused())) return null;
+  return {key:'move-'+uid, cursor:'move', start:function(ev){
+    if(ev.shiftKey){ toggleSelected(itemOf(uid)); return null; }
+    return moveSession(uid, ev);
+  }};
 }, 'text');

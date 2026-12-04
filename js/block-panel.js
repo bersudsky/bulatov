@@ -13,7 +13,7 @@ function toggleBlockAction(uid){
 }
 /* вызывается на каждой отрисовке вместе со списком слоёв */
 function syncBlockUI(){
-  document.getElementById('blockRow').hidden = !blockMembers().length;
+  document.getElementById('blockRow').hidden = !(focusBlock() || (focusLayer() && S.stack));
   if(document.activeElement !== blockGap) blockGap.value = S.block.gap;   /* набираемое не трогаем */
   [].forEach.call(blockAlign.children, function(b){ b.classList.toggle('on', b.dataset.a === S.block.align); });
   /* участник без плоскости прямой: править в группе Distortion нечего */
@@ -23,6 +23,20 @@ function syncBlockUI(){
   mode.style.opacity = flat ? '.45' : '';
   mode.style.pointerEvents = flat ? 'none' : '';
   syncSkewUI();
+  syncIdle();
+}
+/* без выделенного слоя править в Text и в цвете букв нечего: группы гаснут */
+function syncIdle(){
+  var text = !layerFocused();
+  setIdle('textBody', text); setIdle('inkRow', text); setIdle('swapColors', text);
+  document.getElementById('textHint').hidden = !text;
+  var hint = document.getElementById('blockHint');
+  hint.textContent = focusLayer() && S.stack ? 'This layer is in the block. Turn on Plane to bend it.'
+                                             : 'Select one layer to bend it.';
+}
+function setIdle(id, off){
+  var el = document.getElementById(id);
+  el.classList.toggle('idle', off); el.inert = off;
 }
 function setBlockGap(v, fit){
   v = parseFloat(v); if(isNaN(v)) return;

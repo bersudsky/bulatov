@@ -190,7 +190,7 @@ function applyPreset(i, j){
   Object.keys(st).forEach(function(k){ if(k in S && k !== 'plane') S[k]=JSON.parse(JSON.stringify(st[k])); });
   assignPlane(st.plane);
   if(st.layers) adoptLayers();
-  PREV = null; resetSelection();
+  PREV = null; SEL = []; INSIDE = ''; resetSelection();
   syncUI(); refit();
 }
 var CURRENT_PRESET = null;   /* состояние, с которым сейчас работаем */
