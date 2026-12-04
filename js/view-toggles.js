@@ -5,12 +5,12 @@
 var LAYER_BUTTONS = {mesh:'btnMesh', guides:'btnGuides'};
 var hiddenLayers = null;       /* что было включено, когда Shift+G всё спрятал */
 
+/* Plane открывает редактор выделенного слоя или блока */
 function syncPlaneButton(){
-  var b = document.getElementById('btnPlane');
-  var open = !!S.plane.on && S.plane.open !== false;
+  var b = document.getElementById('btnPlane'), open = editorOpen();
   b.classList.toggle('on', open);
   b.setAttribute('aria-pressed', open ? 'true' : 'false');
-  document.getElementById('releasePlane').hidden = !S.plane.on;
+  b.disabled = !open && !canOpenEditor();
 }
 function syncViewButtons(){
   syncPlaneButton();
@@ -37,5 +37,4 @@ function toggleBothLayers(){
 Object.keys(LAYER_BUTTONS).forEach(function(key){
   document.getElementById(LAYER_BUTTONS[key]).addEventListener('click', function(){ toggleLayer(key); });
 });
-document.getElementById('btnPlane').addEventListener('click', function(){ togglePlane(); });
-document.getElementById('releasePlane').addEventListener('click', function(){ releasePlane(); });
+document.getElementById('btnPlane').addEventListener('click', function(){ toggleEditor(); });

@@ -155,6 +155,7 @@ function migrateStateShape(st){
   if(st.lines && !st.layers) wrapLayer(st);   /* раньше композиция была одна */
   (st.layers||[]).forEach(straightenShape);
   straightenShape(st.plane);
+  carryPlane(st);
   carryBlock(st);
   return st;
 }

@@ -19,7 +19,8 @@ const SAVES = {
   planeFree: () => settings([layer('a','AAA',0,0,{h:bent()}), layer('b','BB',150,220)], {plane:plane()}),
   planeBlock: () => settings([layer('b','BB',0,200,member), layer('a','AAAA',0,0,member)],
     {plane:plane(), block:{gap:30, align:'right', x:200, top:-70}}),
-  planeMixed: () => settings([layer('b','BB',0,200,member), layer('f','F',600,0,{h:bent()}),
+  /* места участников — как их пишет опубликованная версия: уже расставленные */
+  planeMixed: () => settings([layer('b','BB',0,100,member), layer('f','F',600,0,{h:bent()}),
     layer('h','HHH',-300,400,{visible:false}), layer('a','AAAA',0,0,member)],
     {plane:plane({mode:'mesh'}), block:{gap:30, align:'center', x:0, top:-70}})
 };

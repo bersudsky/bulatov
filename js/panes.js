@@ -1,4 +1,4 @@
-/* Two canvases side by side while the plane is on: which one is current, their views, the divider. */
+/* Two canvases side by side while the flat editor is open: which one is current, their views, the divider. */
 "use strict";
 
 /* ---------- половины ---------- */
@@ -14,7 +14,7 @@ var ACTIVE = 'main';       /* где нажимали или крутили по
 
 function currentPane(){ return CURRENT; }
 function activePane(){ return ACTIVE; }
-function paneIds(){ return planeOpen() ? ['main','bent'] : ['main']; }
+function paneIds(){ return editorOpen() ? ['main','bent'] : ['main']; }
 function setPane(id){
   if(id === CURRENT) return;
   PANES[CURRENT].view = view;
@@ -41,13 +41,13 @@ function panesStacked(width){ return width < 700; }
 function markActivePane(){
   ['main','bent'].forEach(function(id){ PANES[id].box.classList.toggle('active', ACTIVE === id); });
 }
-/* до любых измерений: размеры половин зависят от того, включена ли плоскость */
+/* до любых измерений: размеры половин зависят от того, открыт ли редактор */
 function applyPanes(){
-  var on = planeOpen(), stage = document.querySelector('.stage');
+  var on = editorOpen(), stage = document.querySelector('.stage');
   if(!on && ACTIVE !== 'main') usePane('main');
   stage.classList.toggle('split', on);
   stage.classList.toggle('stacked', on && panesStacked(stage.clientWidth));
-  if(stage.style.setProperty) stage.style.setProperty('--split', (S.plane.split*100)+'%');
+  if(stage.style.setProperty) stage.style.setProperty('--split', (S.editor.split*100)+'%');
   /* кнопки масштаба левой половины: в разделённом виде внутри неё, иначе в общем ряду */
   var zoom = document.getElementById('zoomGrp');
   var home = on ? PANES.main.box : document.getElementById('nav');
@@ -65,7 +65,7 @@ attachCanvas(PANES.bent.svg, 'bent');
   divider.addEventListener('pointermove', function(ev){
     if(!held) return;
     var stage = document.querySelector('.stage'), r = stage.getBoundingClientRect();
-    S.plane.split = panesStacked(stage.clientWidth)
+    S.editor.split = panesStacked(stage.clientWidth)
       ? dividerSplit(ev.clientY-r.top, r.height) : dividerSplit(ev.clientX-r.left, r.width);
     render(false);
   });

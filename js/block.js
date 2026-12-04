@@ -6,7 +6,7 @@
    слоёв всегда стоят подряд. auto — блок сам расставляет участников: с одним просветом и
    выключкой, x — линия выключки, top — верх; без него каждый стоит где поставили */
 function blockById(id){ return (S.blocks || []).filter(function(b){ return b.id === id; })[0] || null; }
-function newBlock(){ return {id:'b'+newUid(), auto:false, gap:20, align:'center', x:0, top:0}; }
+function newBlock(){ return bendFields({id:'b'+newUid(), auto:false, gap:20, align:'center', x:0, top:0}); }
 /* запись выбранного слоя устаревшая: его участие читается из S */
 function blkOf(r){ return (r.uid === S.layer ? S.blk : r.blk) || ''; }
 function isMember(r){ return !!blkOf(r); }
@@ -147,11 +147,11 @@ function restoreBlocks(u){
   u.layers.forEach(function(w){ was[w.uid] = w; });
   var changed = {};
   S.layers.forEach(function(r){ var w = was[r.uid]; if(w) changed[r.uid] = blkOf(r) !== w.blk; });
-  /* просвет и выключка шагами не бывают: у доживших блоков они остаются нынешними */
+  /* просвет и выключка шагами не бывают, а у изгиба свои шаги: у доживших блоков всё это нынешнее */
   S.blocks = u.blocks.map(function(old){
     var cur = now.filter(function(b){ return b.id === old.id; })[0];
     var b = JSON.parse(JSON.stringify(old));
-    if(cur){ b.gap = cur.gap; b.align = cur.align; }
+    if(cur) ['gap','align','h','skew','mode','frame'].forEach(function(k){ b[k] = cur[k]; });
     return b;
   });
   S.layers.forEach(function(r){

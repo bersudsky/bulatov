@@ -11,6 +11,8 @@ var groupBtn = document.getElementById('layerGroup');
 function panelBlock(){ return blockById(currentBlock()); }
 /* вызывается на каждой отрисовке вместе со списком слоёв */
 function syncBlockUI(){
+  syncPlaneButton();
+  syncModeUI();
   var b = panelBlock();
   document.getElementById('blockRow').hidden = !b;
   groupBtn.disabled = !canGroup(selected());
@@ -20,8 +22,8 @@ function syncBlockUI(){
     if(document.activeElement !== blockGap) blockGap.value = b.gap;   /* набираемое не трогаем */
     [].forEach.call(blockAlign.children, function(c){ c.classList.toggle('on', c.dataset.a === b.align); });
   }
-  /* участник без плоскости прямой: править в группе Distortion нечего */
-  var flat = flatMember(), mode = document.getElementById('mode');
+  /* без выделенного слоя или блока гнуть нечего: группа Distortion гаснет */
+  var flat = !bendOwner(), mode = document.getElementById('mode');
   document.getElementById('blockHint').hidden = !flat;
   document.getElementById('resetHandles').disabled = flat;
   mode.style.opacity = flat ? '.45' : '';
@@ -35,7 +37,7 @@ function syncIdle(){
   setIdle('textBody', text); setIdle('inkRow', text); setIdle('swapColors', text);
   document.getElementById('textHint').hidden = !text;
   document.getElementById('blockHint').textContent = focusLayer() && S.blk
-    ? 'This layer is in a block. Turn on Plane to bend it.' : 'Select one layer to bend it.';
+    ? 'This layer is in a block. Select the block to bend it.' : 'Select one layer or block to bend it.';
 }
 function setIdle(id, off){
   var el = document.getElementById(id);

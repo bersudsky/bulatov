@@ -6,7 +6,7 @@
 function svgString(scale){
   scale = scale||1;
   var shapes = visibleShapes(); if(!shapes.length) return '';
-  var plane = planeOn() && !!planeRecompute(shapes);
+  settleBends(shapes);
   /* контуры для файла плотнее холстовых */
   shapes = shapes.map(function(s){
     return withLayer(s.uid, function(){
@@ -14,12 +14,17 @@ function svgString(scale){
       recompute();
       var o = layerOutline(40);
       var fine = {uid:s.uid, ink:s.ink, frame:s.frame, subs:o.subs, warped:o.warped};
-      if(plane) return bendShape(fine);
+      var over = bendOver(s.uid);
+      if(over) return bendShape(fine, over.block, over.box);
       fine.d = curveFrom(o.subs, o.warped, Math.max(geo.bb.h*0.0012, 0.005));
       return fine;
     });
   });
-  var b = !S.expFrame ? null : plane ? planeBounds() : unionRect(shapes.map(function(s){ return s.frame; }));
+  /* рамка изогнутого блока — его огибающая, а не одни буквы */
+  var b = !S.expFrame ? null : unionRect(shapes.map(function(s){
+    var over = bendOver(s.uid);
+    return over ? bendBounds(over.block, over.box) : s.frame;
+  }));
   if(!b){
     var minX=1e9,minY=1e9,maxX=-1e9,maxY=-1e9;
     shapes.forEach(function(s){ s.warped.forEach(function(sp){ sp.forEach(function(p){

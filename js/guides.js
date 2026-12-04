@@ -12,14 +12,14 @@ var guideRole = null;        /* чья половина владеет выде�
 
 /* ---------- чей список ---------- */
 /* у плоской половины свой список; обычный холст и изогнутая половина делят S.rulerGuides */
-function guideList(role){ return role === 'flat' ? S.plane.guides : S.rulerGuides; }
-function setGuideList(role, list){ if(role === 'flat') S.plane.guides = list; else S.rulerGuides = list; }
+function guideList(role){ return role === 'flat' ? S.editor.guides : S.rulerGuides; }
+function setGuideList(role, list){ if(role === 'flat') S.editor.guides = list; else S.rulerGuides = list; }
 function paneGuides(){ return guideList(paneRole()); }
 function setPaneGuides(list){ setGuideList(paneRole(), list); }
 /* половина, где виден список роли */
-function guidePane(role){ return planeOpen() && role !== 'flat' ? 'bent' : 'main'; }
+function guidePane(role){ return editorOpen() && role !== 'flat' ? 'bent' : 'main'; }
 function selectGuide(id, ray){ guideSel = id; guideRay = ray; guideRole = paneRole(); }
-function selectionHere(){ return !planeOn() || guidePane(guideRole) === currentPane(); }
+function selectionHere(){ return !editorOpen() || guidePane(guideRole) === currentPane(); }
 
 /* ближайшая направляющая в пределах tol, по каждой оси отдельно */
 function snapPointToGuides(pt, guides, zero, tol, allow){
@@ -49,7 +49,7 @@ function placeGuide(axis, p){
 }
 /* контуры, к точкам которых липнут направляющие; null — не к чему или Snapping выключен */
 function stuckLetters(){
-  if(!S.snap || typeof geo === 'undefined' || !(geo.bb || planeOn())) return null;
+  if(!S.snap || typeof geo === 'undefined' || !(geo.bb || paneRole() === 'bent')) return null;
   var o = stickOutlines();
   return o.subs.length ? o : null;
 }

@@ -30,7 +30,8 @@
 <script defer src="js/selection.js?v=30"></script>
 <script defer src="js/block-math.js?v=30"></script>
 <script defer src="js/block.js?v=30"></script>
-<script defer src="js/plane.js?v=30"></script>
+<script defer src="js/bend.js?v=30"></script>
+<script defer src="js/editor.js?v=30"></script>
 <script defer src="js/metrics.js?v=30"></script>
 <script defer src="js/layout.js?v=30"></script>
 <script defer src="js/curves.js?v=30"></script>
@@ -179,11 +180,9 @@
       <label class="toggle"><input type="checkbox" id="vlock">Move points vertically only</label>
       <label class="toggle"><input type="checkbox" id="boxMetrics" checked>Vertical trim</label>
       <label class="toggle" id="capBoxRow"><input type="checkbox" id="capBox" checked>Cap height to baseline only</label>
-      <div class="hint" id="blockHint" hidden>This layer is in the block. Turn on Plane to bend it.</div>
+      <div class="hint" id="blockHint" hidden>Select one layer or block to bend it.</div>
       <button class="btn ghost accent full" id="resetSkew" style="margin-top:var(--s2)">Reset skew</button>
       <button class="btn ghost accent full" id="resetHandles" style="margin-top:var(--s2)">Reset distortion</button>
-      <button class="btn ghost accent full" id="releasePlane" style="margin-top:var(--s2)"
-              title="Remove the shared bend and return each layer its own shape" hidden>Release plane</button>
     </div>
 
     <div class="group">
@@ -259,7 +258,7 @@
       <button class="navbtn" id="btnMesh" title="Distortion points. Shift+G hides or shows both layers">Points</button>
       <button class="navbtn" id="btnGuides" title="Text field boxes. Shift+G hides or shows both layers">Boxes</button>
       <button class="navbtn" id="btnConverge" title="Add guides that meet at one point">Converge</button>
-      <button class="navbtn" id="btnPlane" title="Show or hide the flat editor of the whole composition">Plane</button>
+      <button class="navbtn" id="btnPlane" title="Edit the selected layer or block flat, beside the result">Plane</button>
       <span class="navgap"></span>
       <div class="zoomgrp" id="zoomGrp">
         <button class="navbtn" id="zoomOut" title="Zoom out">–</button>

@@ -55,11 +55,15 @@ function nearestLetterPoint(points, axis, p, tol){
   });
   return best;
 }
-/* контуры под рукой: выбранный слой, а на изогнутой половине все слои вместе, уже изогнутые */
+/* контуры под рукой: выбранный слой там, где он виден, а справа от редактора все слои вместе */
 function stickOutlines(){
-  if(paneRole() !== 'bent') return {subs:geo.subs, warped:geo.warped};
+  var role = paneRole();
+  if(role === 'flat') return {subs:geo.subs, warped:geo.subs.map(function(sp){ return sp.pts; })};
+  if(role === 'normal' && !bentCanvas()) return {subs:geo.subs, warped:geo.warped};
+  var shapes = visibleShapes();
+  if(role === 'normal') shapes = shapes.filter(function(s){ return s.uid === S.layer; });
   var out = {subs:[], warped:[]};
-  bentShapes(visibleShapes(), false).forEach(function(s){
+  composeShapes(shapes, false).forEach(function(s){
     out.subs = out.subs.concat(s.subs); out.warped = out.warped.concat(s.warped);
   });
   return out;

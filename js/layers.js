@@ -51,6 +51,7 @@ function adoptLayers(){
   if(!S.layers || !S.layers.length){ S.layers = []; ensureLayers(); return; }
   S.layers.forEach(function(r){ r.blk = r.blk || ''; });
   S.blocks = S.blocks || [];
+  if(typeof bendFields === 'function'){ S.blocks.forEach(bendFields); resetBends(); }
   checkOut(layerRecord(S.layer) || S.layers[0]);
 }
 /* то, что сохраняется: настройки холста и слои, без выложенной копии */
@@ -178,8 +179,7 @@ function undoLayerStep(u){
     putBlocks(u.blocks); putLayers(u.entries);
     SEL = u.sel; INSIDE = u.inside; checkOutSelection();
   } else if(u.op === 'state'){
-    Object.keys(u.state).forEach(function(k){ if(k in S && k !== 'plane') S[k] = u.state[k]; });
-    assignPlane(u.state.plane);
+    Object.keys(u.state).forEach(function(k){ if(k in S && k !== 'editor') S[k] = u.state[k]; });
     adoptLayers();
     PREV = null;
   }

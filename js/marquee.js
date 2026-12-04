@@ -23,9 +23,9 @@ addEventListener('blur', function(){ holdSpace(false); });    /* отпусти�
 var MARQUEE = null;      /* {rect, ids} пока тянут */
 /* рамки полей слоя там, где они видны на этой половине */
 function screenBoxes(uid){
-  var s = layerShape(uid); if(!s) return [];
+  var s = paneShape(uid); if(!s) return [];
   return s.boxes.map(function(poly){
-    return poly.map(function(q){ var w = shownPoint(q); return canvasToScreen(w.x, w.y); });
+    return poly.map(function(q){ return canvasToScreen(q.x, q.y); });
   });
 }
 /* предметы, чьи буквенные рамки задевает прямоугольник экрана. Внутри блока — его участники;
@@ -34,6 +34,11 @@ function itemsInRect(rect){
   var uids = visibleLayers().map(function(r){ return r.uid; }).filter(function(uid){
     return screenBoxes(uid).some(function(poly){ return polyTouchesRect(poly, rect); });
   });
+  /* на плоской половине выбирают только из того, что в редакторе */
+  if(paneRole() === 'flat'){
+    var target = editorTarget();
+    return blockById(target) && uids.length ? {ids:uids, inside:target} : {ids:[target], inside:''};
+  }
   var inside = entered();
   if(inside){
     var own = uids.filter(function(uid){ return blockOf(uid) === inside; });
@@ -52,7 +57,7 @@ function marqueeSession(ev){
   var from = overlayPoint(ev), add = ev.shiftKey, base = selected(), at = entered(), moved = false;
   function take(e){
     var found = itemsInRect(rectOf(from, overlayPoint(e)));
-    if(add && found.inside === at) found.ids = base.concat(found.ids.filter(function(id){ return base.indexOf(id) < 0; }));
+    if(add && found.inside === at && !(paneRole() === 'flat' && !found.inside)) found.ids = base.concat(found.ids.filter(function(id){ return base.indexOf(id) < 0; }));
     return found;
   }
   return {
@@ -66,7 +71,7 @@ function marqueeSession(ev){
     end: function(e){
       MARQUEE = null;
       if(moved){ var found = take(e); setSelection(found.ids, found.inside); }
-      else if(!add) setSelection([]);
+      else if(!add) setSelection(paneRole() === 'flat' ? [editorTarget()] : []);
     },
     cancel: function(){ MARQUEE = null; }
   };
@@ -78,12 +83,17 @@ function startMarquee(ev){
 }
 
 /* ---------- обводки ---------- */
-/* рамка предмета на экране: общая рамка его слоёв, пропущенная через изгиб */
+/* рамка предмета на экране: изогнутый блок обведён по своей огибающей, участник — по ней же */
 function itemOutline(id){
-  var all = unionRect(itemLayers(id).map(function(uid){ var s = layerShape(uid); return s && s.frame; }));
+  var flat = paneRole() === 'flat', b = blockById(id), rect = b && bendBox(id), over = null, all;
+  if(rect && !flat && !isUnbent(b)){ over = {block:b, box:rect}; all = rect; }
+  else if(!b && !flat && (over = bendOver(id))) all = layerShape(id) && layerShape(id).frame;
+  else all = unionRect(itemLayers(id).map(function(uid){ var s = paneShape(uid); return s && s.frame; }));
   if(!all) return null;
+  var map = over ? blockMapper(over.block, over.box) : null;
   return boxPoints({x0:all.x, x1:all.x+all.w, top:all.y, bottom:all.y+all.h}, function(x, y){
-    var w = shownPoint({x:x, y:y}); return canvasToScreen(w.x, w.y);
+    var q = map ? map([x, y]) : [x, y];
+    return canvasToScreen(q[0], q[1]);
   });
 }
 overlayLayer(20, function(g){

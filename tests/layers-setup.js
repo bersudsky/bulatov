@@ -2,7 +2,7 @@
 const {load, plain} = require('./load');
 const {fakeFont} = require('./fakes');
 
-const FILES = ['js/state.js','js/colors.js','js/geometry.js','js/font-library.js','js/layers.js','js/selection-math.js','js/selection.js','js/block-math.js','js/block.js','js/plane.js','js/metrics.js',
+const FILES = ['js/state.js','js/colors.js','js/geometry.js','js/font-library.js','js/layers.js','js/selection-math.js','js/selection.js','js/block-math.js','js/block.js','js/bend.js','js/editor.js','js/metrics.js',
   'js/layout.js','js/curves.js','js/render.js','js/overlay.js','js/panes.js','js/rulers.js','js/letter-points.js','js/guide-math.js','js/guides.js','js/guide-popup.js','js/guide-sets.js',
   'js/leading.js','js/resize.js','js/boxes.js','js/layers-view.js','js/item-ops.js','js/marquee.js','js/caret.js','js/typing.js','js/viewport.js','js/handles.js',
   'js/controls.js','js/view-toggles.js','js/reorder.js','js/lines-panel.js','js/carry-over.js','js/storage.js'];
@@ -22,13 +22,15 @@ function setup(extra, globals){
   c.opentype = {parse: buf => Buffer.from(buf).toString() === 'W' ? wide : narrow};
   c.setDefaultFont(c.registerFont(bytes('A'), 'a').id);
   c.buildLineRows = () => {}; c.syncUI = () => {};
-  c.render = () => c.recompute(); c.refit = () => c.recompute();
+  c.render = () => { c.followSelection(); c.recompute(); if(c.font) c.settleBends(c.visibleShapes()); }; c.refit = () => c.recompute();
   c.S.size = 100; c.S.main = 0;
   c.S.lines = [{text:'A', scale:100, vscale:100, gap:100, space:120, font:null}];
   /* прежние проверки работают со слоем под рукой — он выделен */
   c.ensureLayers(); c.SEL = [c.S.layer];
   c.useWideFont = () => c.setDefaultFont(c.registerFont(bytes('W'), 'w').id);
-  c.cornerAngle = () => { const a = c.hPos('c00'), b = c.hPos('c10'); return Math.atan2(b[1]-a[1], b[0]-a[0]); };
+  /* верхнее ребро рабочего слоя, выделен он или нет */
+  const corner = k => { const bb = c.geo.bb, q = c.skewUV(c.S.skew, bb, c.S.h[k][0], c.S.h[k][1]); return [bb.x+q[0]*bb.w, bb.y+q[1]*bb.h]; };
+  c.cornerAngle = () => { const a = corner('c00'), b = corner('c10'); return Math.atan2(b[1]-a[1], b[0]-a[0]); };
   return c;
 }
 /* второй слой «b» поверх первого или в стороне */

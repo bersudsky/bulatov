@@ -5,7 +5,7 @@ const GOLDEN = require('./fixtures/golden-v12.json');
 
 /* участники блока теперь стоят в списке подряд: свободный слой, лежавший между ними, уходит под
    блок. Буквы те же, меняется только очерёдность контуров */
-const MOVED = {block:[1,0,2], planeMixed:[1,0,2]};
+const MOVED = {block:[1,0,2]};
 for(const name of Object.keys(SAVES)) test('today\'s save "' + name + '" exports as before', async () => {
   const got = paths(await open(SAVES[name]()));
   const want = MOVED[name] ? MOVED[name].map(i => GOLDEN[name][i]) : GOLDEN[name];

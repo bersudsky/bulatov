@@ -23,9 +23,8 @@ var S = {
   h:defaultHandles(), skew:noSkew(), mode:'persp', box:'metrics', capBox:true, snap:true, vlock:false, kernMode:false, expFrame:true,
   mesh:true, guides:false, rulers:true, rulerGuides:[], bg:'#16161a', ink:'#f4f3ef', remember:true,
   blocks:[],                    /* записи блоков, см. block.js */
-  /* плоскость: одна огибающая на всю композицию. on — она есть, open — открыт плоский
-     редактор; guides — направляющие плоской части, split — доля ширины под неё */
-  plane:{on:false, open:true, h:defaultHandles(), skew:noSkew(), mode:'persp', frame:null, guides:[], split:0.5}
+  /* плоский редактор: свои направляющие и доля ширины под плоскую половину */
+  editor:{split:0.5, guides:[]}
 };
 var QUALITY = 8;   /* плотность выборки контура */
 var DEF = JSON.parse(JSON.stringify(S));

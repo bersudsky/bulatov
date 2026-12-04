@@ -9,9 +9,7 @@ var presetName=document.getElementById('presetName');
 function presetSnapshot(){
   var o=packState();
   delete o.remember;
-  delete o.rulers; delete o.rulerGuides;   /* общие для холста, а не часть композиции */
-  if(o.plane) o.plane = {on:o.plane.on, h:o.plane.h, skew:o.plane.skew, curved:o.plane.curved,
-                         mode:o.plane.mode, frame:o.plane.frame};
+  delete o.rulers; delete o.rulerGuides; delete o.editor;   /* общие для холста, а не часть композиции */
   return o;
 }
 /* неискажённые рамки всех слоёв: по ним отражаются места и рисуется значок */
@@ -39,7 +37,8 @@ function mirrorSkew(skew, flipX, flipY){
   return {x:k*s.x || 0, y:k*s.y || 0};
 }
 /* вся композиция в зеркале: каждая огибающая и место слоя относительно середины всех рамок.
-   Блок переезжает на зеркальное место целиком: порядок, выключка и прямые участники те же */
+   Блок переезжает на зеркальное место целиком и зеркалит свой изгиб: порядок, выключка и
+   прямые участники те же. blocks меняются на месте */
 function mirrorLayers(layers, rects, flipX, flipY, blocks){
   var all = unionRect(layers.map(function(r){ return rects[r.uid]; }));
   var shift = {};
@@ -49,6 +48,11 @@ function mirrorLayers(layers, rects, flipX, flipY, blocks){
     var d = {x: own && flipX ? 2*(all.x+all.w/2 - (own.x+own.w/2)) : 0,
              y: own && flipY ? 2*(all.y+all.h/2 - (own.y+own.h/2)) : 0};
     b.x += d.x; b.top += d.y;
+    if(b.h){
+      if(flipX) b.h = mirrorX(b.h);
+      if(flipY) b.h = mirrorY(b.h);
+      b.skew = mirrorSkew(b.skew, flipX, flipY);
+    }
     shift[b.id] = d;
   });
   return layers.map(function(r){
@@ -65,14 +69,7 @@ function mirrorItems(){
   return [['Original',false,false], ['Mirrored',true,false], ['Flipped',false,true], ['Flipped mirrored',true,true]]
     .map(function(v){
       var st = presetSnapshot(), moved = {};
-      /* с плоскостью зеркалится она одна: слои внутри неё стоят, где стояли */
-      var bentPlane = !!(st.plane && st.plane.on);
-      if(bentPlane){
-        if(v[1]) st.plane.h = mirrorX(st.plane.h);
-        if(v[2]) st.plane.h = mirrorY(st.plane.h);
-        st.plane.skew = mirrorSkew(st.plane.skew, v[1], v[2]);
-      }
-      var layers = mirrorLayers(st.layers, boxes, v[1] && !bentPlane, v[2] && !bentPlane, bentPlane ? [] : st.blocks);
+      var layers = mirrorLayers(st.layers, boxes, v[1], v[2], st.blocks);
       layers.forEach(function(r, i){
         var b = boxes[r.uid];
         if(b) moved[r.uid] = {x:b.x + r.x - st.layers[i].x, y:b.y + r.y - st.layers[i].y, w:b.w, h:b.h};
@@ -88,23 +85,31 @@ function silhouette(h, skew, b){
     return [b.x+q[0]*b.w, b.y+q[1]*b.h];
   });
 }
-/* участник блока в значке прямой */
-function layerSilhouette(r, b){
-  return r.blk ? silhouette(defaultHandles(), null, b) : silhouette(r.h, r.skew, b);
+/* свободный слой — своим силуэтом, блок — одним, по своему изгибу на общей рамке участников */
+function stateSilhouettes(st, boxes){
+  var shapes = [], seen = {};
+  st.layers.forEach(function(r){
+    if(r.visible === false || !boxes[r.uid]) return;
+    if(!r.blk){ shapes.push(silhouette(r.h, r.skew, boxes[r.uid])); return; }
+    if(seen[r.blk]) return;
+    seen[r.blk] = true;
+    var rect = unionRect(st.layers.filter(function(m){ return m.blk === r.blk && m.visible !== false; })
+                                  .map(function(m){ return boxes[m.uid]; }));
+    var b = (st.blocks || []).filter(function(x){ return x.id === r.blk; })[0] || {};
+    shapes.push(silhouette(b.h || defaultHandles(), b.skew, rect));
+  });
+  return shapes;
 }
-/* иконка: силуэты слоёв на своих местах (один слой — по пропорции ar), вписанные в превью */
+/* иконка: силуэты на своих местах (один предмет без рамок — по пропорции ar), вписанные в превью */
 function presetIcon(st, ar, boxes){
   var one = stateLayer(st); if(!one || !one.h) return '';
   ar = (isFinite(ar) && ar>0.05) ? ar : 4;
-  var shapes = [], plane = st.plane && st.plane.on ? st.plane : null;
-  if(plane){
-    var f = plane.frame;
-    shapes = [silhouette(plane.h, plane.skew, {x:0, y:0, w:f ? f.w/f.h : ar, h:1})];
+  var shapes = st.layers && st.layers.length>1 && boxes ? stateSilhouettes(st, boxes) : [];
+  if(!shapes.length){
+    var b = one.blk && (st.blocks || []).filter(function(x){ return x.id === one.blk; })[0];
+    var rect = {x:0, y:0, w:ar, h:1};
+    shapes = [b ? silhouette(b.h || defaultHandles(), b.skew, rect) : silhouette(one.h, one.skew, rect)];
   }
-  else if(st.layers && st.layers.length>1 && boxes) st.layers.forEach(function(r){
-    if(r.visible !== false && boxes[r.uid]) shapes.push(layerSilhouette(r, boxes[r.uid]));
-  });
-  if(!shapes.length) shapes = [layerSilhouette(one, {x:0, y:0, w:ar, h:1})];
   var nx=1e9,ny=1e9,xx=-1e9,xy=-1e9;
   shapes.forEach(function(pts){ pts.forEach(function(q){
     if(!isFinite(q[0])||!isFinite(q[1])) return;
@@ -191,8 +196,7 @@ function applyPreset(i, j){
   finishTyping();
   /* состояние заменяет слои целиком — отмена возвращает прежнюю композицию тоже целиком */
   pushUndo(JSON.stringify({op:'state', state:presetSnapshot()}));
-  Object.keys(st).forEach(function(k){ if(k in S && k !== 'plane') S[k]=JSON.parse(JSON.stringify(st[k])); });
-  assignPlane(st.plane);
+  Object.keys(st).forEach(function(k){ if(k in S && k !== 'editor') S[k]=JSON.parse(JSON.stringify(st[k])); });
   if(st.layers) adoptLayers();
   PREV = null; SEL = []; INSIDE = ''; resetSelection();
   syncUI(); refit();

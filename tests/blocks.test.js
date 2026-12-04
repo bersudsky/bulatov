@@ -114,7 +114,7 @@ test('a block row drags the whole block and never lands inside another', () => {
   assert.deepEqual(ids(c.dragPlan(list, {blk:'k'}, {uid:'d'})), ['f','d','e','a','b']);
 });
 test('group, ungroup and the auto switch undo', () => {
-  const c = three(); const state = () => JSON.stringify([order(c), plain(c.S.blocks), ['l1','b','c'].map(u => where(c, u))]);
+  const c = three(); const state = () => JSON.stringify([order(c), c.S.blocks.map(b => [b.id, b.auto, b.gap, b.align, b.x, b.top]), ['l1','b','c'].map(u => where(c, u))]);
   const s0 = state(); const id = group(c, ['l1','c']);
   const s1 = state(); c.setAuto(id, true); c.recompute();
   const s2 = state(); c.ungroup(id); c.recompute();

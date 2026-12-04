@@ -31,7 +31,7 @@ function recompute(){
   PREV = {w:bb.w, h:bb.h};
   var warped = subs.map(function(sp){
     return sp.pts.map(function(p){
-      var q = warpUV((p[0]-bb.x)/bb.w, (p[1]-bb.y)/bb.h, bb);
+      var q = ownWarpUV((p[0]-bb.x)/bb.w, (p[1]-bb.y)/bb.h, bb);
       return [bb.x + q[0]*bb.w, bb.y + q[1]*bb.h];
     });
   });
@@ -79,6 +79,7 @@ function keepView(){
   view.px = {w:w, h:h};
 }
 function render(recalc){
+  var moved = followSelection();
   applyPanes();
   eachPane(keepView);
   if(recalc!==false) recompute(); else updateMatrix();
@@ -94,20 +95,19 @@ function render(recalc){
   stage.classList.toggle('kern', S.kernMode);
   stage.classList.toggle('rulers', S.rulers);
   scheduleSave();
-  if(bentCanvas()) syncPlane();            /* слой над холстом рисуется по нынешней рамке плоскости */
+  settleBends(shapes);                     /* и слой над холстом рисуется по нынешним рамкам */
+  if(moved) withPane('main', fitView);     /* в редакторе другой предмет или он закрылся */
   drawOverlay();
   if(typeof buildLayerRows === 'function') buildLayerRows();
   eachPane(function(){ drawPane(shapes, pal); });
 }
-/* один холст: flat — плоские фигуры видимых слоёв, изогнутая половина пропускает их через плоскость */
+/* один холст: flat — плоские фигуры видимых слоёв, половина берёт из них своё и гнёт */
 function drawPane(flat, pal){
-  var bent = paneRole() === 'bent';
-  var shapes = bent ? bentShapes(flat, !!(drag && drag.key)) : flat;
+  var shapes = paneShapes(flat, !!(drag && drag.key) || isInteracting());
   svg.innerHTML = '';
   updateZoomLabel();
-  if(!shapes.length) return;
-
   svg.setAttribute('viewBox', view.x+' '+view.y+' '+view.w+' '+view.h);
+  if(!shapes.length) return;
   var k = view.w / Math.max(svg.clientWidth,1);   // единиц viewBox на пиксель
 
   /* буквы и контур не ловят указатель: нажатие приходит на сам холст, и перерисовка
@@ -117,9 +117,6 @@ function drawPane(flat, pal){
     svgEl('path', {d:s.d, fill:s.ink, 'fill-rule':'nonzero', 'data-layer':s.uid}, letters);
   });
   svg.appendChild(letters);
-  var env = envelope();
-  if(!env.box) return;                             /* дальше — служебное той огибающей, что под рукой */
-
   if(!textHere() || !layerFocused()){ /* кернинг принадлежит плоской стороне и выделенному слою */ }
   else if(S.kernMode && kernSel){
     var gh=null;
@@ -149,6 +146,8 @@ function drawPane(flat, pal){
   }
 
   if(!S.mesh || !pointsHere()) return;
+  var env = envelope();                            /* дальше — служебное той огибающей, что под рукой */
+  if(!env.box) return;
 
   svg.appendChild(svgEl('path', {d:framePath(env.box), fill:'none', stroke:pal.frame,
                                  'stroke-width':1*k, 'data-frame':'', 'pointer-events':'none'}));
@@ -206,7 +205,7 @@ function frameBounds(){
   if(!geo.bb) return null;
   var bb=geo.bb, nx=1e9, ny=1e9, xx=-1e9, xy=-1e9;
   function add(u,v){
-    var q=warpUV(u,v), px=bb.x+q[0]*bb.w, py=bb.y+q[1]*bb.h;
+    var q=ownWarpUV(u,v), px=bb.x+q[0]*bb.w, py=bb.y+q[1]*bb.h;
     if(px<nx)nx=px; if(px>xx)xx=px; if(py<ny)ny=py; if(py>xy)xy=py;
   }
   for(var i=0;i<=32;i++){ var t=i/32; add(t,0); add(t,1); add(0,t); add(1,t); }
@@ -220,8 +219,9 @@ var FITTED = false;
 function settle(){ if(FITTED) render(); else refit(); }
 function fitView(){
   if(!geo.bb) recompute();
-  var shapes = visibleShapes();
-  if(paneRole() === 'bent') shapes = bentShapes(shapes, false);
+  var flat = visibleShapes();
+  settleBends(flat);
+  var shapes = paneShapes(flat, false);
   if(!shapes.length) return;
   var minX=1e9,minY=1e9,maxX=-1e9,maxY=-1e9;
   shapes.forEach(function(s){ s.warped.forEach(function(sp){sp.forEach(function(p){

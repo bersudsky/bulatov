@@ -61,10 +61,10 @@ function undoSnapshot(spaced){
 }
 /* направляющие принадлежат холсту: их отмена не трогает ни слой, ни выделение */
 function guideSnapshot(){ return JSON.stringify({op:'guides', role:paneRole(), guides:paneGuides()}); }
-/* список возвращается туда, откуда снят; плоскую половину без плоскости не увидеть */
+/* список возвращается туда, откуда снят */
 function restoreGuides(u){
   setGuideList(u.role, u.guides);
-  if(u.role === 'flat' && !planeOpen()) setPlane(true); else render();
+  render();
 }
 /* метка поля: номер после перестановки указывал бы уже на другое */
 function fieldUid(L){
@@ -79,7 +79,7 @@ function restoreSnapshot(snap){
   var u = JSON.parse(snap), respaced = false;
   /* окно угла относится к тому, что сейчас заменят */
   if(typeof closeGuidePopup === 'function') closeGuidePopup(false);
-  if(u.op === 'plane'){ restorePlane(u); return; }
+  if(u.op === 'bend'){ restoreBend(u); return; }
   if(u.op === 'guides'){ restoreGuides(u); return; }
   if(u.op === 'skew'){ restoreSkew(u); return; }
   if(u.op){                                  /* шаг над слоями: состав, место или всё состояние */
@@ -93,8 +93,6 @@ function restoreSnapshot(snap){
     if(layerRecord(u.layer)) selectLayer(u.layer);
     else { S.rulerGuides = u.guides; render(); return; }
   }
-  /* в плоскости формы слоёв не видны, а повтора отмены нет: шаг, меняющий форму, снимает её */
-  var hidden = planeOn() && !sameShape(refitHandles(u.h, u.prev, PREV), S.h);
   S.h = u.h;
   /* без этого recompute() пересчитал бы уже возвращённые точки с рамки «после» на рамку «до» */
   PREV = u.prev;
@@ -107,27 +105,27 @@ function restoreSnapshot(snap){
     target[sp.prop] = sp.value;
   }
   if(respaced) buildLineRows();          /* чипы Leading должны показать возвращённое */
-  if(hidden) releasePlane(); else render();
+  render();
 }
 /* шаг наклона возвращает только наклон: точки, сдвинутые после, остаются */
 function skewSnapshot(){
   ensureLayers();
-  var plane = planeOn();
-  return JSON.stringify({op:'skew', plane:plane, layer:S.layer, skew:plane ? S.plane.skew : S.skew});
+  var o = bendOwner(), b = o && o.block;
+  return JSON.stringify(b ? {op:'skew', blk:b.id, skew:b.skew} : {op:'skew', layer:S.layer, skew:S.skew});
 }
 function restoreSkew(u){
-  if(u.plane){
-    S.plane.skew = u.skew;
-    if(!planeOn()) setPlane(true); else { syncSkewUI(); settle(); }
-    return;
+  if(u.blk){
+    var b = blockById(u.blk); if(!b) return;
+    b.skew = u.skew;
+    showBend(u.blk);
+  } else {
+    if(u.layer !== S.layer){
+      if(!layerRecord(u.layer)) return;
+      selectLayer(u.layer);
+    }
+    S.skew = u.skew;
   }
-  if(u.layer !== S.layer){
-    if(!layerRecord(u.layer)) return;
-    selectLayer(u.layer);
-  }
-  S.skew = u.skew;
-  /* под плоскостью наклон слоя не виден, как и его точки */
-  if(planeOn()) releasePlane(); else { syncSkewUI(); settle(); }
+  syncSkewUI(); settle();
 }
 function sameShape(a, b){
   return KEYS.every(function(k){ return Math.hypot(a[k][0]-b[k][0], a[k][1]-b[k][1]) < 1e-4; });
@@ -168,8 +166,7 @@ canvasOn('pointerdown', function(ev){
     if(kernSel){ kernSel = null; render(); }   /* мимо стыка — снять выбор и двигать холст */
   }
   if(!key){
-    /* на изогнутой половине выделять нечем: там холст двигают */
-    if(textHere()) startMarquee(ev); else startPan(ev);
+    startMarquee(ev);
     return;
   }
   pushPointStep();
@@ -186,9 +183,10 @@ function startPan(ev){
   document.querySelector('.stage').classList.add('panning');
 }
 /* шаг отмены точки — той огибающей, чью точку взяли */
-function pushPointStep(){ pushUndo(paneRole() === 'bent' ? planeSnapshot() : undefined); }
-/* точки плоскости не меняют раскладку: слои берутся готовыми */
-function redrawPoints(){ render(paneRole() !== 'bent'); }
+function blockPoints(){ var o = bendOwner(); return !!(o && o.block); }
+function pushPointStep(){ pushUndo(blockPoints() ? bendSnapshot() : undefined); }
+/* точки блока не меняют раскладку: слои берутся готовыми */
+function redrawPoints(){ render(!blockPoints()); }
 /* направляющая главнее целых градусов. at — точка после них, free — до; обе в долях рамки.
    Без замка меряем от курсора, с замком — от самой точки: она идёт по свободному направлению,
    пока не встретит линию, а запертая координата не меняется */
