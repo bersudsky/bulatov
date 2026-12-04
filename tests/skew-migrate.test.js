@@ -29,10 +29,10 @@ test('every layer and the plane are straightened', () => {
   assert.deepEqual(plain([Object.keys(s.layers[0].h).length, Object.keys(s.layers[1].h).length,
     Object.keys(s.plane.h).length, s.plane.curved.t1, s.plane.skew]), [4,4,4,[0.3,-0.4],{x:0,y:0}]);
 });
-test('settings of version 11 become version 12', () => {
+test('settings of version 11 become version 13', () => {
   const c = setup();
   const s = c.migrateSettings({v:11, layers:[{uid:'a', lines:[], h:curved()}], layer:'a'});
-  assert.equal(s.v, 12);
+  assert.equal(s.v, 13);
   assert.equal(c.STRAIGHTENED > 0, true);
 });
 test('kept originals survive saving, duplication and states', () => {

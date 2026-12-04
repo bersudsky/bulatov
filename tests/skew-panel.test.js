@@ -53,7 +53,7 @@ test('undoing a layer skew step under the plane releases it', () => {
   assert.deepEqual(plain([c.S.plane.on, c.S.skew]), [false,{x:0,y:0}]);
 });
 test('a block member has no skew to edit', () => {
-  const c = one(); c.S.stack = true; c.setSkew('x', 20, true);
+  const c = one(); c.S.blocks = [{id:'k', auto:false, gap:20, align:'center', x:0, top:0}]; c.S.blk = 'k'; c.setSkew('x', 20, true);
   assert.deepEqual(plain([c.S.skew, c.UNDO.length]), [{x:0,y:0},0]);
 });
 test('a new layer starts without skew, a copy keeps it', () => {

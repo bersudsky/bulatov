@@ -1,6 +1,6 @@
 const test = require('node:test'), assert = require('node:assert/strict');
 const {load, plain} = require('./load');
-const c = load(['js/state.js','js/layers.js','js/plane.js','js/storage.js']);
+const c = load(['js/state.js','js/layers.js','js/plane.js','js/block-math.js','js/carry-over.js','js/storage.js']);
 
 test('inv flag becomes explicit colors', () => {
   const a = c.migrateStateShape({inv:true});
@@ -13,15 +13,15 @@ test('existing colors are kept', () => {
 });
 test('v9 settings keep modes that older builds drop', () => {
   const s = c.migrateSettings({v:9, mode:'mesh', guides:true, track:2});
-  assert.deepEqual(plain([s.v, s.mode, s.guides, s.track]), [12, 'mesh', true, 2]);
+  assert.deepEqual(plain([s.v, s.mode, s.guides, s.track]), [13, 'mesh', true, 2]);
 });
 test('v8 swaps spacing roles, then reaches v10', () => {
   const s = c.migrateSettings({v:8, softLead:100, lines:[{text:'a'},{text:'b', gap:140}]});
-  assert.deepEqual(plain([s.v, s.layers[0].softLead, s.layers[0].lines[0].gap]), [12, 140, 100]);
+  assert.deepEqual(plain([s.v, s.layers[0].softLead, s.layers[0].lines[0].gap]), [13, 140, 100]);
 });
 test('pre-v8 settings drop modes and split text into lines', () => {
   const s = c.migrateSettings({mode:'mesh', text:'a\nb', lines:[{},{}]});
-  assert.deepEqual(plain([s.v, s.layers[0].mode, s.layers[0].lines[1].text, s.layers[0].main]), [12, 'persp', 'b', 0]);
+  assert.deepEqual(plain([s.v, s.layers[0].mode, s.layers[0].lines[1].text, s.layers[0].main]), [13, 'persp', 'b', 0]);
 });
 test('settings saved with Remember off are not touched', () => {
   assert.deepEqual(plain(c.migrateSettings({remember:false})), {remember:false});

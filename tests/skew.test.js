@@ -51,7 +51,7 @@ test('skew leaves the stored points alone', () => {
 });
 test('a block member lies flat whatever its skew', () => {
   const c = one(); const d = c.geo.d;
-  c.S.skew = {x:20, y:13}; c.S.stack = true; c.recompute();
+  c.S.skew = {x:20, y:13}; c.S.blocks = [{id:'k', auto:false, gap:20, align:'center', x:0, top:0}]; c.S.blk = 'k'; c.recompute();
   assert.deepEqual(plain(c.warpUV(0, 0)), [0,0]);
 });
 test('the plane has its own skew and layers lie flat', () => {

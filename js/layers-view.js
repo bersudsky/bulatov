@@ -34,7 +34,7 @@ function currentShape(){
 /* всё, от чего зависит вид невыбранного слоя. Участник блока всегда прямой, и перемена одного
    лишь места не меняет его вида — только сдвигает */
 function layerKey(r){
-  return JSON.stringify([LAYER_KEYS.map(function(k){ return r.stack && (k==='x' || k==='y') ? 0 : r[k]; }), r.frame, S.size, S.align,
+  return JSON.stringify([LAYER_KEYS.map(function(k){ return r.blk && (k==='x' || k==='y') ? 0 : r[k]; }), r.frame, S.size, S.align,
                          DEFAULT_FONT_ID, DEFAULT_AXES, Object.keys(FONTS), planeOn()]);
 }
 /* та же фигура, сдвинутая на dx, dy; в d только пары «x y» после M, L и C */
@@ -75,7 +75,7 @@ function layerShape(uid){
 /* точки сохраняются без рамки, поэтому перед записью каждый слой приводится к нынешней:
    скрытый не рисуется и иначе остался бы в долях старой (шрифт по умолчанию успели сменить) */
 function settleLayers(){
-  if(typeof settleBlock === 'function') settleBlock();
+  if(typeof settleBlocks === 'function') settleBlocks();
   S.layers.forEach(function(r){ if(r.uid !== S.layer) layerShape(r.uid); });
   if(S.plane && S.plane.frame) planeRecompute(visibleShapes());
 }
@@ -132,18 +132,22 @@ function layerSnap(points, targets, tol, allow){
 /* углы рамки выбранного слоя, по кругу от левого верхнего; в плоскости слой прямой */
 function layerCorners(){
   var b = geo.bb; if(!b) return [];
-  if(planeOn() || S.stack) return [{x:b.x, y:b.y}, {x:b.x+b.w, y:b.y}, {x:b.x+b.w, y:b.y+b.h}, {x:b.x, y:b.y+b.h}];
+  if(planeOn() || S.blk) return [{x:b.x, y:b.y}, {x:b.x+b.w, y:b.y}, {x:b.x+b.w, y:b.y+b.h}, {x:b.x, y:b.y+b.h}];
   return ['c00','c10','c11','c01'].map(function(k){ var p = hPos(k); return {x:p[0], y:p[1]}; });
 }
 function layerSnapPoints(){
-  var uids = selectedUids();
-  /* участников двигают вместе с блоком — и липнет он рамкой блока и своей линией выключки */
-  var all = uids.length && uids.every(function(uid){ return blockOf(uid); }) ? blockBounds() : null;
-  if(all) return [{x:all.x0, y:all.top}, {x:all.x1, y:all.top}, {x:all.x1, y:all.bottom}, {x:all.x0, y:all.bottom},
-                  {x:S.block.x, y:S.block.top}];
+  var parts = movingParts(), uids = selectedUids();
+  /* один блок целиком липнет своей рамкой по буквам, а с раскладкой ещё и линией выключки */
+  if(parts.blocks.length === 1 && !parts.free.length){
+    var b = blockById(parts.blocks[0]), all = blockBounds(b.id);
+    if(all){
+      var pts = [{x:all.x0, y:all.top}, {x:all.x1, y:all.top}, {x:all.x1, y:all.bottom}, {x:all.x0, y:all.bottom}];
+      return b.auto ? pts.concat([{x:b.x, y:b.top}]) : pts;
+    }
+  }
   if(uids.length > 1){
-    var b = unionRect(uids.map(function(uid){ var s = layerShape(uid); return s && s.frame; }));
-    return b ? [{x:b.x, y:b.y}, {x:b.x+b.w, y:b.y}, {x:b.x+b.w, y:b.y+b.h}, {x:b.x, y:b.y+b.h}] : [];
+    var box = unionRect(uids.map(function(uid){ var s = layerShape(uid); return s && s.frame; }));
+    return box ? [{x:box.x, y:box.y}, {x:box.x+box.w, y:box.y}, {x:box.x+box.w, y:box.y+box.h}, {x:box.x, y:box.y+box.h}] : [];
   }
   return layerCorners().concat([{x:S.x, y:S.y}]);
 }

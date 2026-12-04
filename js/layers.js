@@ -4,7 +4,7 @@
 /* ---------- слои ---------- */
 /* выбранный слой «выложен» в S и PREV, поэтому все инструменты работают с ним как прежде;
    его запись в S.layers при этом устаревшая — stowLayer() догоняет её перед сохранением */
-var LAYER_KEYS = ['x','y','ink','lines','main','h','skew','mode','box','capBox','track','softLead','vscaleAll','kern','stack'];
+var LAYER_KEYS = ['x','y','ink','lines','main','h','skew','mode','box','capBox','track','softLead','vscaleAll','kern','blk'];
 var AWAY = 0;      /* глубина withLayer: пока выложен чужой слой, блок не расставляют */
 
 function newUid(){ return Math.random().toString(36).slice(2,10); }
@@ -49,7 +49,8 @@ function openLayer(uid){
 /* S только что загружен из сохранения: выложить выбранный слой, ничего не складывая обратно */
 function adoptLayers(){
   if(!S.layers || !S.layers.length){ S.layers = []; ensureLayers(); return; }
-  S.layers.forEach(function(r){ r.stack = !!r.stack; });
+  S.layers.forEach(function(r){ r.blk = r.blk || ''; });
+  S.blocks = S.blocks || [];
   checkOut(layerRecord(S.layer) || S.layers[0]);
 }
 /* то, что сохраняется: настройки холста и слои, без выложенной копии */
@@ -89,9 +90,10 @@ function addLayer(y){
               space:src.softLead, track:first.track, font:first.font || null, fontName:first.fontName || '',
               axes:first.axes ? JSON.parse(JSON.stringify(first.axes)) : null}];
   r.main = 0; r.h = defaultHandles(); r.skew = noSkew(); r.y = y;
-  if(r.stack) r.lines[0].align = S.block.align;
+  var b = r.blk && blockById(r.blk);
+  if(b && b.auto) r.lines[0].align = b.align;
   /* в блоке новый слой встаёт под выбранным: ниже в списке — раньше в массиве */
-  S.layers.splice(layerIndex(src.uid) + (r.stack ? 0 : 1), 0, r);
+  S.layers.splice(layerIndex(src.uid) + (r.blk ? 0 : 1), 0, r);
   openLayer(r.uid);
   return r;
 }
@@ -101,7 +103,7 @@ function duplicateLayer(uid){
   var r = JSON.parse(JSON.stringify(src));
   r.uid = newUid(); r.visible = true; r.x += 40; r.y += 40;
   r.lines.forEach(function(L){ delete L.uid; });    /* метка поля должна оставаться одной на всех */
-  S.layers.splice(layerIndex(uid) + (r.stack ? 0 : 1), 0, r);
+  S.layers.splice(layerIndex(uid) + (r.blk ? 0 : 1), 0, r);
   openLayer(r.uid);
   return r;
 }
@@ -152,28 +154,28 @@ function fieldLayer(L){
 function undoLayerStep(u){
   ensureLayers();
   if(u.op === 'add'){
-    if(layerRecord(u.uid)) deleteLayer(u.uid);
+    if(layerRecord(u.uid)){ deleteLayer(u.uid); pruneBlocks(); }
     if(layerRecord(u.prev)) openLayer(u.prev);
   } else if(u.op === 'delete'){
-    stowLayer();
+    stowLayer(); putBlocks(u.blocks);
     if(!layerRecord(u.record.uid)) S.layers.splice(Math.min(u.index, S.layers.length), 0, u.record);
     if(layerRecord(u.prev)) openLayer(u.prev);
   } else if(u.op === 'order'){
     function at(r){ var i = u.order.indexOf(r.uid); return i < 0 ? u.order.length : i; }
     S.layers.sort(function(a,b){ return at(a) - at(b); });
-  } else if(u.op === 'block'){
-    restoreBlock(u);
+  } else if(u.op === 'blocks'){
+    restoreBlocks(u);
   } else if(u.op === 'move'){
     (u.places||[]).forEach(function(w){
       var r = w.uid === S.layer ? S : layerRecord(w.uid);
       if(r){ r.x = w.x; r.y = w.y; }
     });
-    if(u.block) restoreAnchor(u.block);
+    (u.blocks||[]).forEach(restoreAnchor);
   } else if(u.op === 'added'){
-    takeLayers(u.uids);
+    takeLayers(u.uids); pruneBlocks();
     SEL = u.sel; INSIDE = u.inside; checkOutSelection();
   } else if(u.op === 'removed'){
-    putLayers(u.entries);
+    putBlocks(u.blocks); putLayers(u.entries);
     SEL = u.sel; INSIDE = u.inside; checkOutSelection();
   } else if(u.op === 'state'){
     Object.keys(u.state).forEach(function(k){ if(k in S && k !== 'plane') S[k] = u.state[k]; });

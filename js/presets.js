@@ -40,16 +40,20 @@ function mirrorSkew(skew, flipX, flipY){
 }
 /* вся композиция в зеркале: каждая огибающая и место слоя относительно середины всех рамок.
    Блок переезжает на зеркальное место целиком: порядок, выключка и прямые участники те же */
-function mirrorLayers(layers, rects, flipX, flipY, block){
+function mirrorLayers(layers, rects, flipX, flipY, blocks){
   var all = unionRect(layers.map(function(r){ return rects[r.uid]; }));
-  var own = unionRect(layers.filter(function(r){ return r.stack && r.visible !== false; })
-                            .map(function(r){ return rects[r.uid]; }));
-  var dx = own && flipX ? 2*(all.x+all.w/2 - (own.x+own.w/2)) : 0;
-  var dy = own && flipY ? 2*(all.y+all.h/2 - (own.y+own.h/2)) : 0;
-  if(own && block){ block.x += dx; block.top += dy; }
+  var shift = {};
+  (blocks || []).forEach(function(b){
+    var own = unionRect(layers.filter(function(r){ return r.blk === b.id && r.visible !== false; })
+                              .map(function(r){ return rects[r.uid]; }));
+    var d = {x: own && flipX ? 2*(all.x+all.w/2 - (own.x+own.w/2)) : 0,
+             y: own && flipY ? 2*(all.y+all.h/2 - (own.y+own.h/2)) : 0};
+    b.x += d.x; b.top += d.y;
+    shift[b.id] = d;
+  });
   return layers.map(function(r){
     var o = JSON.parse(JSON.stringify(r)), b = rects[r.uid];
-    if(o.stack){ o.x += dx; o.y += dy; return o; }
+    if(o.blk){ var d = shift[o.blk]; if(d){ o.x += d.x; o.y += d.y; } return o; }
     o.skew = mirrorSkew(o.skew, flipX, flipY);
     if(flipX){ o.h = mirrorX(o.h); if(b) o.x += 2*(all.x+all.w/2 - (b.x+b.w/2)); }
     if(flipY){ o.h = mirrorY(o.h); if(b) o.y += 2*(all.y+all.h/2 - (b.y+b.h/2)); }
@@ -68,7 +72,7 @@ function mirrorItems(){
         if(v[2]) st.plane.h = mirrorY(st.plane.h);
         st.plane.skew = mirrorSkew(st.plane.skew, v[1], v[2]);
       }
-      var layers = mirrorLayers(st.layers, boxes, v[1] && !bentPlane, v[2] && !bentPlane, st.block);
+      var layers = mirrorLayers(st.layers, boxes, v[1] && !bentPlane, v[2] && !bentPlane, bentPlane ? [] : st.blocks);
       layers.forEach(function(r, i){
         var b = boxes[r.uid];
         if(b) moved[r.uid] = {x:b.x + r.x - st.layers[i].x, y:b.y + r.y - st.layers[i].y, w:b.w, h:b.h};
@@ -86,7 +90,7 @@ function silhouette(h, skew, b){
 }
 /* участник блока в значке прямой */
 function layerSilhouette(r, b){
-  return r.stack ? silhouette(defaultHandles(), null, b) : silhouette(r.h, r.skew, b);
+  return r.blk ? silhouette(defaultHandles(), null, b) : silhouette(r.h, r.skew, b);
 }
 /* иконка: силуэты слоёв на своих местах (один слой — по пропорции ar), вписанные в превью */
 function presetIcon(st, ar, boxes){

@@ -1,21 +1,25 @@
-/* The block in the panel: Block buttons of the layers list, the gap and alignment row, the hint. */
+/* The block in the panel: Group, the Block row (auto layout, gap, alignment, ungroup), idle parts. */
 "use strict";
 
 /* ---------- блок в панели ---------- */
 var blockGap = document.getElementById('blockGap');
 var blockAlign = document.getElementById('blockAlign');
+var blockAuto = document.getElementById('blockAuto');
+var groupBtn = document.getElementById('layerGroup');
 
-function toggleBlockAction(uid){
-  finishTyping(); ensureLayers();
-  var r = layerRecord(uid); if(!r) return;
-  if(isMember(r)) leaveBlock(uid); else joinBlock(uid);
-  syncUI(); settle();
-}
+/* блок, чьи настройки в панели: выделенный или тот, внутри которого стоят */
+function panelBlock(){ return blockById(currentBlock()); }
 /* вызывается на каждой отрисовке вместе со списком слоёв */
 function syncBlockUI(){
-  document.getElementById('blockRow').hidden = !(focusBlock() || (focusLayer() && S.stack));
-  if(document.activeElement !== blockGap) blockGap.value = S.block.gap;   /* набираемое не трогаем */
-  [].forEach.call(blockAlign.children, function(b){ b.classList.toggle('on', b.dataset.a === S.block.align); });
+  var b = panelBlock();
+  document.getElementById('blockRow').hidden = !b;
+  groupBtn.disabled = !canGroup(selected());
+  if(b){
+    blockAuto.checked = b.auto;
+    document.getElementById('blockTune').hidden = !b.auto;
+    if(document.activeElement !== blockGap) blockGap.value = b.gap;   /* набираемое не трогаем */
+    [].forEach.call(blockAlign.children, function(c){ c.classList.toggle('on', c.dataset.a === b.align); });
+  }
   /* участник без плоскости прямой: править в группе Distortion нечего */
   var flat = flatMember(), mode = document.getElementById('mode');
   document.getElementById('blockHint').hidden = !flat;
@@ -25,28 +29,34 @@ function syncBlockUI(){
   syncSkewUI();
   syncIdle();
 }
-/* без выделенного слоя править в Text и в цвете букв нечего: группы гаснут */
+/* без выделенного слоя править в Text и в цвете букв нечего: части гаснут */
 function syncIdle(){
   var text = !layerFocused();
   setIdle('textBody', text); setIdle('inkRow', text); setIdle('swapColors', text);
   document.getElementById('textHint').hidden = !text;
-  var hint = document.getElementById('blockHint');
-  hint.textContent = focusLayer() && S.stack ? 'This layer is in the block. Turn on Plane to bend it.'
-                                             : 'Select one layer to bend it.';
+  document.getElementById('blockHint').textContent = focusLayer() && S.blk
+    ? 'This layer is in a block. Turn on Plane to bend it.' : 'Select one layer to bend it.';
 }
 function setIdle(id, off){
   var el = document.getElementById(id);
   el.classList.toggle('idle', off); el.inert = off;
 }
-function setBlockGap(v, fit){
-  v = parseFloat(v); if(isNaN(v)) return;
-  S.block.gap = v;
-  if(fit) settle(); else render();
+function setBlockGap(v, done){
+  var b = panelBlock(); v = parseFloat(v); if(!b || isNaN(v)) return;
+  b.gap = v;
+  if(done) settle(); else render();
 }
 blockGap.addEventListener('input', function(){ setBlockGap(blockGap.value, false); });
 blockGap.addEventListener('change', function(){ setBlockGap(blockGap.value, true); });
 blockAlign.addEventListener('click', function(ev){
-  var b = ev.target.closest('button'); if(!b) return;
-  finishTyping(); setBlockAlign(b.dataset.a);
+  var c = ev.target.closest('button'), b = panelBlock(); if(!c || !b) return;
+  finishTyping(); setBlockAlign(b.id, c.dataset.a);
   syncUI(); settle();
 });
+blockAuto.addEventListener('change', function(){
+  var b = panelBlock(); if(!b) return;
+  finishTyping(); setAuto(b.id, blockAuto.checked);
+  syncUI(); settle();
+});
+groupBtn.addEventListener('click', function(){ groupSelection(); });
+document.getElementById('blockUngroup').addEventListener('click', function(){ ungroupSelection(); });

@@ -7,7 +7,7 @@ var PREV = null;
 
 function recompute(){
   /* участники блока встают на места до раскладки */
-  if(typeof settleBlock === 'function' && !AWAY) settleBlock();
+  if(typeof settleBlocks === 'function' && !AWAY) settleBlocks();
   updateMatrix();
   if(!font){ geo={subs:[],bb:null,warped:[],d:'',pts:0}; return; }
   var subs = flatten(buildPath());

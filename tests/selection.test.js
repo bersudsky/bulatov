@@ -3,7 +3,7 @@ const {setup, two, plain} = require('./layers-setup');
 const EXTRA = ['js/layers-view.js','js/field-fonts.js','js/layers-panel.js'];
 
 const none = () => { const c = two(setup(EXTRA)); c.SEL = []; return c; };
-const block = () => { const c = none(); c.selectLayer('l1'); c.joinBlock('l1'); c.joinBlock('b'); c.setSelection([]); return c; };
+const block = () => { const c = none(); c.id = c.groupItems(['l1','b']); c.setSelection([]); return c; };
 
 test('the page starts with nothing selected', () => {
   const c = setup(EXTRA); c.SEL = [];
@@ -28,15 +28,15 @@ test('the working layer follows the selection', () => {
 });
 test('a block is one item until you step inside it', () => {
   const c = block();
-  assert.equal(c.itemOf('b'), 'block');
+  assert.equal(c.itemOf('b'), c.id);
   c.setSelection([c.itemOf('b')]);
   assert.equal(c.focusLayer(), null);
   c.selectLayer('b');
-  assert.deepEqual(plain([c.entered(), c.selected()]), ['block', ['b']]);
+  assert.deepEqual(plain([c.entered(), c.selected()]), [c.id, ['b']]);
 });
 test('Esc steps out: layer, block, nothing', () => {
   const c = block(); c.selectLayer('b');
-  assert.equal(c.stepOut(), true); assert.deepEqual(plain(c.selected()), ['block']);
+  assert.equal(c.stepOut(), true); assert.deepEqual(plain(c.selected()), [c.id]);
   assert.equal(c.stepOut(), true); assert.deepEqual(plain(c.selected()), []);
   assert.equal(c.stepOut(), false);
 });

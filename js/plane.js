@@ -10,7 +10,7 @@ var PLANE_BOX = null;
    сохранённых до появления open, редактор открыт */
 function planeOn(){ return !!(S.plane && S.plane.on); }
 /* без плоскости гнуть можно только выделенный свободный слой: участник блока лежит прямо */
-function flatMember(){ return !planeOn() && !(layerFocused() && !S.stack); }
+function flatMember(){ return !planeOn() && !(layerFocused() && !S.blk); }
 /* есть ли на этой половине точки: плоскости на изогнутой стороне, иначе выделенного слоя */
 function pointsHere(){ return paneRole() === 'bent' || (!planeOn() && !flatMember()); }
 function planeOpen(){ return planeOn() && S.plane.open !== false; }

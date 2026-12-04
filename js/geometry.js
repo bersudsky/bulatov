@@ -74,5 +74,5 @@ function mapShape(h, M, skew, box, u, v){
 /* изгиб слоя; на плоскости и в блоке слои лежат плоско, их форма не трогается. box — рамка,
    в долях которой взяты u и v */
 function warpUV(u,v,box){
-  return (planeOn() || S.stack) ? [u,v] : mapShape(S.h, HMAT, S.skew, box || geo.bb, u, v);
+  return (planeOn() || S.blk) ? [u,v] : mapShape(S.h, HMAT, S.skew, box || geo.bb, u, v);
 }

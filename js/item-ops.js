@@ -3,55 +3,75 @@
 
 /* ---------- перенос выделенного ---------- */
 function placeOf(uid){ return uid === S.layer ? S : layerRecord(uid); }
-function pickedBlock(){ return selectedUids().some(function(uid){ return blockOf(uid); }); }
-/* куда сдвинуть выделенное: свободные слои — по одному, участника — вместе с блоком */
-function selectionMover(){
-  var free = selectedUids().filter(function(uid){ return !blockOf(uid); }).map(function(uid){
-    var p = placeOf(uid); return {uid:uid, x:p.x, y:p.y};
+/* что двигают: свободные слои и участников блока без раскладки — по одному; выделенный блок и
+   участника блока с раскладкой — вместе с блоком */
+function movingParts(){
+  var free = [], blocks = [];
+  selectedUids().forEach(function(uid){
+    var b = blockById(blkOf(layerRecord(uid)));
+    if(b && (b.auto || selected().indexOf(b.id) >= 0)){ if(blocks.indexOf(b.id) < 0) blocks.push(b.id); }
+    else free.push(uid);
   });
-  var block = pickedBlock() ? blockAt() : null, count = selected().length;
+  return {free:free, blocks:blocks};
+}
+function selectionMover(){
+  var parts = movingParts(), count = selected().length;
+  var free = parts.free.map(function(uid){ var p = placeOf(uid); return {uid:uid, x:p.x, y:p.y}; });
+  var blocks = parts.blocks.map(blockAt);
   function first(){
-    if(block) return {x:S.block.x, y:S.block.top};
-    return free.length ? {x:placeOf(free[0].uid).x, y:placeOf(free[0].uid).y} : {x:0, y:0};
+    if(blocks.length){ var b = blockById(blocks[0].id); return b.auto ? {x:b.x, y:b.top} : layerPlace(blocks[0].places[0].uid); }
+    return free.length ? layerPlace(free[0].uid) : {x:0, y:0};
   }
-  return {name: count > 1 ? 'SELECTION' : (block ? 'BLOCK' : 'LAYER'),
+  return {name: count > 1 ? 'SELECTION' : (blocks.length ? 'BLOCK' : 'LAYER'),
     to: function(dx, dy){
-      free.forEach(function(w){ var p = placeOf(w.uid); p.x = w.x+dx; p.y = w.y+dy; });
-      if(block) moveBlock(block, dx, dy);
+      free.forEach(function(w){ setPlace(w.uid, w.x+dx, w.y+dy); });
+      blocks.forEach(function(from){ moveBlock(from, dx, dy); });
     },
     moved: function(){
-      return (block && (S.block.x !== block.x || S.block.top !== block.top)) ||
-             free.some(function(w){ var p = placeOf(w.uid); return p.x !== w.x || p.y !== w.y; });
+      return blocks.some(function(w){
+          var b = blockById(w.id);
+          return b.x !== w.x || b.top !== w.top;
+        }) || free.some(function(w){ var p = placeOf(w.uid); return p.x !== w.x || p.y !== w.y; });
     },
     at: first,
-    step: function(){ ensureLayers(); return JSON.stringify({op:'move', places:free, block:block}); }};
+    step: function(){ ensureLayers(); return JSON.stringify({op:'move', places:free, blocks:blocks}); }};
 }
 
 /* ---------- копии ---------- */
-/* записи выделенного от заднего к переднему. into — слой копируется внутри блока и вернётся в него */
+/* слои выделенного от заднего к переднему и записи блоков, взятых целиком. into — слой
+   копируется внутри блока и вернётся в него */
 function copyItems(ids){
   ensureLayers(); settleLayers(); stowLayer();
   var uids = ids.reduce(function(all, id){ return all.concat(itemLayers(id)); }, []);
-  return S.layers.filter(function(r){ return uids.indexOf(r.uid) >= 0; }).map(function(r){
+  var layers = S.layers.filter(function(r){ return uids.indexOf(r.uid) >= 0; }).map(function(r){
     var into = entered() && ids.indexOf(r.uid) >= 0 ? entered() : '';
     var copy = JSON.parse(JSON.stringify(r));
-    delete copy.frame;
     copy.frame = r.frame ? {w:r.frame.w, h:r.frame.h} : null;
     return {record:copy, source:r.uid, into:into};
   });
+  return {layers:layers, blocks:JSON.parse(JSON.stringify(blocksAmong(ids).map(blockById)))};
 }
 /* копия участника встаёт под исходником внутри блока, остальные — над самым передним
-   исходником, а без него поверх всех. Отдаёт новые предметы */
+   исходником, а без него поверх всех. Копия блока — новый блок с теми же настройками.
+   Отдаёт uid новых слоёв */
 function pasteClip(clip, d){
   ensureLayers(); stowLayer();
-  var top = Math.max.apply(null, clip.map(function(c){ return layerIndex(c.source); }));
+  var ids = {};
+  clip.blocks.forEach(function(old){
+    var b = JSON.parse(JSON.stringify(old));
+    b.id = newBlock().id; b.x += d.dx; b.top += d.dy;
+    ids[old.id] = b.id; S.blocks.push(b);
+  });
+  var top = Math.max.apply(null, clip.layers.map(function(c){ return layerIndex(c.source); }));
   var at = top < 0 ? S.layers.length : top + 1, made = [];
-  clip.forEach(function(c){
+  /* внутрь чужого блока копия не встаёт */
+  while(at < S.layers.length && S.layers[at-1] && blkOf(S.layers[at-1]) && blkOf(S.layers[at-1]) === blkOf(S.layers[at])) at++;
+  clip.layers.forEach(function(c){
     var r = JSON.parse(JSON.stringify(c.record));
     r.uid = newUid(); r.visible = true; r.x += d.dx; r.y += d.dy;
     r.lines.forEach(function(L){ delete L.uid; });     /* метка поля должна оставаться одной на всех */
-    if(c.into && layerRecord(c.source)) S.layers.splice(layerIndex(c.source), 0, r);
-    else { r.stack = false; S.layers.splice(Math.min(at++, S.layers.length), 0, r); }
+    if(c.into && blockById(c.into) && layerRecord(c.source)){ r.blk = c.into; S.layers.splice(layerIndex(c.source), 0, r); }
+    else { r.blk = ids[r.blk] || ''; S.layers.splice(Math.min(at++, S.layers.length), 0, r); }
     made.push(r.uid);
   });
   return made;
@@ -66,7 +86,7 @@ function pasteOffset(box, seen){
   return {dx:dx, dy:dy};
 }
 function clipBox(clip){
-  return unionRect(clip.map(function(c){
+  return unionRect(clip.layers.map(function(c){
     var s = layerRecord(c.source) && layerShape(c.source);
     return s ? s.frame : {x:c.record.x, y:c.record.y, w:1, h:1};
   }));
@@ -88,6 +108,9 @@ function takeLayers(uids){
   }
   S.layers = S.layers.filter(function(r){ return uids.indexOf(r.uid) < 0; });
   return entries;
+}
+function putBlocks(blocks){
+  (blocks || []).forEach(function(b){ if(!blockById(b.id)) S.blocks.push(b); });
 }
 function putLayers(entries){
   ensureLayers(); stowLayer();
@@ -113,7 +136,7 @@ function addCopies(clip){
   var made = pasteClip(clip, pasteOffset(box, view));
   before.uids = made;
   pushUndo(JSON.stringify(before));
-  setSelection(made.map(itemOf), entered());
+  setSelection(made.map(itemOf), entered());          /* повторы одного блока уберёт prune */
   settle();
   return made;
 }
@@ -134,9 +157,10 @@ function duplicateSelection(){
 function deleteSelection(){
   if(!selected().length) return false;
   finishTyping();
-  var step = selectionStep({op:'removed'});
+  var step = selectionStep({op:'removed', blocks:JSON.parse(JSON.stringify(S.blocks))});
   step.entries = takeLayers(selectedUids());
   if(!step.entries.length) return false;
+  pruneBlocks();
   pushUndo(JSON.stringify(step));
   setSelection([]);
   return true;
@@ -145,9 +169,27 @@ function selectAll(){
   finishTyping();
   setSelection(visibleLayers().map(function(r){ return itemOf(r.uid); }), entered());
 }
+function groupSelection(){
+  finishTyping();
+  var id = groupItems(selected()); if(!id) return false;
+  setSelection([id]); settle();
+  return true;
+}
+/* блок под рукой: выделенный или тот, внутри которого стоят */
+function currentBlock(){
+  return focusBlock() || entered() || null;
+}
+function ungroupSelection(){
+  var id = currentBlock(); if(!id) return false;
+  finishTyping();
+  setSelection(ungroup(id), ''); settle();
+  return true;
+}
 /* Cmd или Ctrl с буквой; code, а не key: в русской раскладке тоже */
 function itemKey(ev){
   if(ev.target.closest && ev.target.closest('dialog')) return false;
+  if(ev.code === 'KeyG'){ if(ev.shiftKey) ungroupSelection(); else groupSelection(); return true; }
+  if(ev.shiftKey) return false;
   if(ev.code === 'KeyC'){
     /* выделенный на странице текст копирует сам браузер */
     if(typeof getSelection === 'function' && String(getSelection())) return false;

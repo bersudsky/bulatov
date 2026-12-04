@@ -56,7 +56,7 @@ document.addEventListener('keydown', function(ev){
   if((ev.metaKey||ev.ctrlKey) && (ev.key==='z'||ev.key==='Z'||ev.key==='я'||ev.key==='Я')){
     ev.preventDefault(); undo(); return;
   }
-  if((ev.metaKey||ev.ctrlKey) && !ev.altKey && !ev.shiftKey && itemKey(ev)){ ev.preventDefault(); return; }
+  if((ev.metaKey||ev.ctrlKey) && !ev.altKey && itemKey(ev)){ ev.preventDefault(); return; }
   if(ev.metaKey||ev.ctrlKey) return;
   if(!ev.altKey && nudgeLayer(ev.key, ev.shiftKey, ev.repeat)){ ev.preventDefault(); return; }
   if(ev.shiftKey && ev.code==='KeyG'){

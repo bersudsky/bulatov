@@ -10,7 +10,7 @@ function memoryStorage(init){
 const LEGACY = JSON.stringify({name:'old.ttf', size:3, b64:Buffer.from('abc').toString('base64')});
 function setup(init){
   const ls = memoryStorage(init);
-  const c = load(['js/state.js','js/layers.js','js/plane.js','js/font-library.js','js/metrics.js','js/storage.js','js/font-store.js'],
+  const c = load(['js/state.js','js/layers.js','js/plane.js','js/font-library.js','js/metrics.js','js/block-math.js','js/carry-over.js','js/storage.js','js/font-store.js'],
                  {localStorage:ls, atob, btoa});
   c.opentype = {parse: buf => {
     const [family, style, weight] = Buffer.from(buf).toString().split('|');
@@ -72,7 +72,7 @@ test('inside a Claude artifact fonts stay in window.storage even if IndexedDB op
   const storage = {get:async k => m.has(k) ? {value:m.get(k)} : null, set:async (k,v) => { m.set(k,v); },
     delete:async k => { m.delete(k); }, list:async p => ({keys:[...m.keys()].filter(k => k.startsWith(p))})};
   let opened = false;
-  const c = load(['js/state.js','js/layers.js','js/plane.js','js/font-library.js','js/storage.js','js/font-store.js'],
+  const c = load(['js/state.js','js/layers.js','js/plane.js','js/font-library.js','js/block-math.js','js/carry-over.js','js/storage.js','js/font-store.js'],
     {storage, atob, btoa, indexedDB:{open(){ opened = true; return {}; }}});
   const ok = await Promise.race([
     c.fontStore.put({id:'x', name:'n', size:3, buf:new TextEncoder().encode('abc').buffer}),

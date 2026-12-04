@@ -278,7 +278,7 @@ resetBtn.addEventListener('click',function(){
 function resetAllSettings(){
   finishTyping();
   resetLayers(DEF);
-  var keep = {layers:S.layers, layer:S.layer, remember:S.remember, rulerGuides:S.rulerGuides, block:S.block};
+  var keep = {layers:S.layers, layer:S.layer, remember:S.remember, rulerGuides:S.rulerGuides, blocks:S.blocks};
   var plane = S.plane;
   S = JSON.parse(JSON.stringify(DEF));
   Object.keys(keep).forEach(function(k){ S[k] = keep[k]; });

@@ -6,12 +6,11 @@
    сохраняется и шагом отмены не бывает. Выбранный слой S.layer — рабочий: он выложен всегда,
    а инструменты слоя действуют, только когда выделен ровно он */
 var SEL = [], INSIDE = '';
-var ONE_BLOCK = 'block';
 
-function blockOf(uid){ var r = layerRecord(uid); return r && isMember(r) ? ONE_BLOCK : ''; }
+function blockOf(uid){ var r = layerRecord(uid); return r ? blkOf(r) : ''; }
 function itemOf(uid){ var b = blockOf(uid); return b && b !== INSIDE ? b : uid; }
 function itemLayers(id){
-  if(id === ONE_BLOCK) return blockMembers().map(function(r){ return r.uid; });
+  if(blockById(id)) return blockMembers(id).map(function(r){ return r.uid; });
   return layerRecord(id) ? [id] : [];
 }
 function selected(){ return SEL.slice(); }
@@ -19,15 +18,15 @@ function entered(){ return INSIDE; }
 function selectedUids(){
   return SEL.reduce(function(all, id){ return all.concat(itemLayers(id)); }, []);
 }
-function focusLayer(){ return SEL.length === 1 && SEL[0] !== ONE_BLOCK && layerRecord(SEL[0]) ? SEL[0] : null; }
+function focusLayer(){ return SEL.length === 1 && layerRecord(SEL[0]) ? SEL[0] : null; }
 function layerFocused(){ var f = focusLayer(); return !!f && f === S.layer; }
 /* выделен ровно один блок */
-function focusBlock(){ return SEL.length === 1 && SEL[0] === ONE_BLOCK ? ONE_BLOCK : null; }
+function focusBlock(){ return SEL.length === 1 && blockById(SEL[0]) ? SEL[0] : null; }
 function layerPicked(uid){ return SEL.indexOf(uid) >= 0 || SEL.indexOf(itemOf(uid)) >= 0; }
 /* скрытое, удалённое и вошедшее в блок из выделения уходит */
 function pruneSelection(){
   ensureLayers();
-  if(INSIDE && !blockMembers().length) INSIDE = '';
+  if(INSIDE && !blockMembers(INSIDE).length) INSIDE = '';
   var seen = {};
   SEL = SEL.map(function(id){ return layerRecord(id) ? itemOf(id) : id; }).filter(function(id){
     if(seen[id]) return false;

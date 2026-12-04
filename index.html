@@ -61,6 +61,7 @@
 <script defer src="js/field-fonts.js?v=30"></script>
 <script defer src="js/layers-panel.js?v=30"></script>
 <script defer src="js/block-panel.js?v=30"></script>
+<script defer src="js/carry-over.js?v=30"></script>
 <script defer src="js/storage.js?v=30"></script>
 <script defer src="js/font-store.js?v=30"></script>
 <script defer src="js/presets.js?v=30"></script>
@@ -109,14 +110,21 @@
     <div class="group">
       <h2>Layers</h2>
       <div id="layerRows"></div>
-      <button class="btn ghost accent full" id="layerAdd">+ layer</button>
-      <div class="blockrow" id="blockRow" hidden>
-        <label class="lchip" title="Space between the letters of neighbouring layers in the block, px"><span>Block gap</span>
-          <input class="num" id="blockGap" type="number" step="1" value="20"></label>
-        <span class="seg mini align" id="blockAlign">
-          <button type="button" data-a="left" title="Align the block left"><i class="ico-l"></i></button>
-          <button type="button" data-a="center" title="Align the block centre" class="on"><i class="ico-c"></i></button>
-          <button type="button" data-a="right" title="Align the block right"><i class="ico-r"></i></button></span>
+      <div class="layerbtns">
+        <button class="btn ghost accent" id="layerGroup" title="Gather the selected layers into a block (Cmd+G)" disabled>Group</button>
+        <button class="btn ghost accent" id="layerAdd">+ layer</button>
+      </div>
+      <div id="blockRow" hidden>
+        <label class="toggle" title="Stack the members with one gap and one alignment"><input type="checkbox" id="blockAuto">Auto layout</label>
+        <div class="blockrow" id="blockTune" hidden>
+          <label class="lchip" title="Space between the letters of neighbouring layers in the block, px"><span>Gap</span>
+            <input class="num" id="blockGap" type="number" step="1" value="20"></label>
+          <span class="seg mini align" id="blockAlign">
+            <button type="button" data-a="left" title="Align the block left"><i class="ico-l"></i></button>
+            <button type="button" data-a="center" title="Align the block centre" class="on"><i class="ico-c"></i></button>
+            <button type="button" data-a="right" title="Align the block right"><i class="ico-r"></i></button></span>
+        </div>
+        <button class="btn ghost accent full" id="blockUngroup" title="Free the members where they are (Cmd+Shift+G)">Ungroup</button>
       </div>
     </div>
 
