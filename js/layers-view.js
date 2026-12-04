@@ -136,10 +136,15 @@ function layerCorners(){
   return ['c00','c10','c11','c01'].map(function(k){ var p = hPos(k); return {x:p[0], y:p[1]}; });
 }
 function layerSnapPoints(){
-  /* участника двигают вместе с блоком — и липнет он рамкой блока и своей линией выключки */
-  var all = S.stack ? blockBounds() : null;
+  var uids = selectedUids();
+  /* участников двигают вместе с блоком — и липнет он рамкой блока и своей линией выключки */
+  var all = uids.length && uids.every(function(uid){ return blockOf(uid); }) ? blockBounds() : null;
   if(all) return [{x:all.x0, y:all.top}, {x:all.x1, y:all.top}, {x:all.x1, y:all.bottom}, {x:all.x0, y:all.bottom},
                   {x:S.block.x, y:S.block.top}];
+  if(uids.length > 1){
+    var b = unionRect(uids.map(function(uid){ var s = layerShape(uid); return s && s.frame; }));
+    return b ? [{x:b.x, y:b.y}, {x:b.x+b.w, y:b.y}, {x:b.x+b.w, y:b.y+b.h}, {x:b.x, y:b.y+b.h}] : [];
+  }
   return layerCorners().concat([{x:S.x, y:S.y}]);
 }
 function layerSnapTargets(){
@@ -167,24 +172,22 @@ function layerGuideShift(points, tol, allow){
   }
   return layerSnap(points, targets, tol, allow);
 }
-function moveStep(){
-  ensureLayers();
-  return JSON.stringify({op:'move', uid:S.layer, x:S.x, y:S.y, block:S.stack ? blockAt() : null});
-}
-/* куда сдвинуть выбранное: слой, а участника — вместе с блоком */
-function mover(){
-  var inBlock = S.stack, x = S.x, y = S.y, from = blockAt();
-  return {name: inBlock ? 'BLOCK' : 'LAYER',
-    to: function(dx, dy){ if(inBlock) moveBlock(from, dx, dy); else { S.x = x+dx; S.y = y+dy; } },
-    moved: function(){ return inBlock ? (S.block.x !== from.x || S.block.top !== from.top) : (S.x !== x || S.y !== y); },
-    at: function(){ return inBlock ? {x:S.block.x, y:S.block.top} : {x:S.x, y:S.y}; }};
-}
+/* перетащить выделенное. Option — тащат копию: она появляется с первым движением */
 function moveSession(uid, ev){
-  var at = overlayPoint(ev);
-  if(!layerPicked(uid)) setSelection([itemOf(uid)], INSIDE);
+  var at = overlayPoint(ev), copying = !!ev.altKey;
+  var wasPicked = layerPicked(uid);
+  if(!wasPicked) setSelection([itemOf(uid)], blockOf(uid) === entered() ? entered() : '');
   /* на изогнутом холсте направляющие стоят среди изогнутого, а слой двигают плоским: не липнем */
   var flat = screenFlattener(), p0 = flat(at), snaps = !bentCanvas();
-  var before = moveStep(), target = mover(), points = layerSnapPoints(), moved = false;
+  var target = null, before = null, added = null, points = null, moved = false;
+  function begin(){
+    if(copying){
+      added = selectionStep({op:'added'});
+      added.uids = pasteClip(copyItems(selected()), {dx:0, dy:0});
+      setSelection(added.uids.map(itemOf), entered());
+    }
+    target = selectionMover(); before = target.step(); points = layerSnapPoints();
+  }
   function done(){
     document.getElementById('hudDrag').textContent = '';
     render();                                   /* без refit(): вид не меняется */
@@ -193,7 +196,7 @@ function moveSession(uid, ev){
     move: function(e){
       var p = flat(overlayPoint(e));
       if(!moved && Math.hypot(p.x-p0.x, p.y-p0.y) < 3) return;
-      moved = true;
+      if(!moved){ moved = true; begin(); }
       var u = unitsPerPx(), dx = (p.x-p0.x)*u, dy = (p.y-p0.y)*u, allow = {x:true, y:true};
       if(e.shiftKey){
         if(Math.abs(dx) >= Math.abs(dy)){ dy = 0; allow.y = false; }
@@ -210,12 +213,18 @@ function moveSession(uid, ev){
       render();
     },
     end: function(){
-      if(!moved) selectFieldAt(at);                 /* без фокуса на слое поля нет */
+      if(!moved){
+        /* щелчок по одному из нескольких оставляет его одного */
+        if(selected().length > 1) setSelection([itemOf(uid)], entered());
+        selectFieldAt(at);
+      }
+      else if(added) pushUndo(JSON.stringify(added));
       else if(target.moved()) pushUndo(before);
       done();
     },
     cancel: function(){
-      target.to(0, 0);
+      if(added){ takeLayers(added.uids); setSelection(added.sel, added.inside); }
+      else if(moved) target.to(0, 0);
       done();
     }
   };
@@ -223,9 +232,10 @@ function moveSession(uid, ev){
 function nudgeLayer(key, shift, repeat){
   var d = {ArrowLeft:[-1,0], ArrowRight:[1,0], ArrowUp:[0,-1], ArrowDown:[0,1]}[key];
   if(!d || typingActive() || !selected().length) return false;
-  if(!repeat) pushUndo(moveStep());             /* удержание клавиши — один шаг отмены */
+  var target = selectionMover();
+  if(!repeat) pushUndo(target.step());          /* удержание клавиши — один шаг отмены */
   var n = shift ? 10 : 1;
-  mover().to(d[0]*n, d[1]*n);
+  target.to(d[0]*n, d[1]*n);
   render();
   return true;
 }

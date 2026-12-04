@@ -146,6 +146,12 @@ var pan = {on:false, x:0, y:0, vx:0, vy:0};
 canvasOn('pointerdown', function(ev){
   var key = ev.target.getAttribute && ev.target.getAttribute('data-key');
   /* порядок: линейки, точки искажения, остальные инструменты слоя, кернинг, сдвиг холста */
+  /* средняя кнопка и пробел двигают холст откуда угодно, кроме линеек */
+  if(ev.button === 1 || (spaceHeld() && !ev.button)){
+    if(!overlayPointerDown(ev, 100)){ ev.preventDefault(); startPan(ev); }
+    return;
+  }
+  if(ev.button) return;
   deselectGuide();                      /* нажатие на направляющую выделит её снова */
   if(overlayPointerDown(ev, key ? 100 : 0)) return;
   if(S.kernMode && !key && textHere() && layerFocused()){
@@ -162,9 +168,8 @@ canvasOn('pointerdown', function(ev){
     if(kernSel){ kernSel = null; render(); }   /* мимо стыка — снять выбор и двигать холст */
   }
   if(!key){
-    pan.on=true; pan.x=ev.clientX; pan.y=ev.clientY; pan.vx=view.x; pan.vy=view.y;
-    svg.setPointerCapture(ev.pointerId);
-    document.querySelector('.stage').classList.add('panning');
+    /* на изогнутой половине выделять нечем: там холст двигают */
+    if(textHere()) startMarquee(ev); else startPan(ev);
     return;
   }
   pushPointStep();
@@ -175,6 +180,11 @@ canvasOn('pointerdown', function(ev){
   document.getElementById('hudDrag').innerHTML = 'POINT <b>'+key.toUpperCase()+'</b>';
   redrawPoints();
 });
+function startPan(ev){
+  pan.on=true; pan.x=ev.clientX; pan.y=ev.clientY; pan.vx=view.x; pan.vy=view.y;
+  svg.setPointerCapture(ev.pointerId);
+  document.querySelector('.stage').classList.add('panning');
+}
 /* шаг отмены точки — той огибающей, чью точку взяли */
 function pushPointStep(){ pushUndo(paneRole() === 'bent' ? planeSnapshot() : undefined); }
 /* точки плоскости не меняют раскладку: слои берутся готовыми */
@@ -265,8 +275,6 @@ function endDrag(ev){
   if(kernDrag){ kernDrag=null; }
   if(pan.on){
     pan.on=false; document.querySelector('.stage').classList.remove('panning');
-    /* не сдвинули — значит щёлкнули: выбрать поле под курсором */
-    if(ev.type==='pointerup' && textHere() && Math.hypot(ev.clientX-pan.x, ev.clientY-pan.y) < 3) selectFieldAt(overlayPoint(ev));
   }
   if(!drag.key) return;
   drag.key=null; drag.start=null; drag.axis=null; document.getElementById('hudDrag').textContent='';

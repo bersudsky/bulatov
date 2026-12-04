@@ -4,7 +4,7 @@ const {fakeFont} = require('./fakes');
 
 const FILES = ['js/state.js','js/colors.js','js/geometry.js','js/font-library.js','js/layers.js','js/selection-math.js','js/selection.js','js/block-math.js','js/block.js','js/plane.js','js/metrics.js',
   'js/layout.js','js/curves.js','js/render.js','js/overlay.js','js/panes.js','js/rulers.js','js/letter-points.js','js/guide-math.js','js/guides.js','js/guide-popup.js','js/guide-sets.js',
-  'js/leading.js','js/resize.js','js/boxes.js','js/caret.js','js/typing.js','js/viewport.js','js/handles.js',
+  'js/leading.js','js/resize.js','js/boxes.js','js/layers-view.js','js/item-ops.js','js/marquee.js','js/caret.js','js/typing.js','js/viewport.js','js/handles.js',
   'js/controls.js','js/view-toggles.js','js/reorder.js','js/lines-panel.js','js/storage.js'];
 
 function boxFont(width){
@@ -17,7 +17,7 @@ function boxFont(width){
 const bytes = s => new TextEncoder().encode(s).buffer;
 
 function setup(extra, globals){
-  const c = load(FILES.concat(extra || []), globals);
+  const c = load(FILES.concat((extra || []).filter(f => FILES.indexOf(f) < 0)), globals);
   const narrow = boxFont(500), wide = boxFont(1000);
   c.opentype = {parse: buf => Buffer.from(buf).toString() === 'W' ? wide : narrow};
   c.setDefaultFont(c.registerFont(bytes('A'), 'a').id);

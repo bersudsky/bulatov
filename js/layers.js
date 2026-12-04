@@ -164,9 +164,17 @@ function undoLayerStep(u){
   } else if(u.op === 'block'){
     restoreBlock(u);
   } else if(u.op === 'move'){
-    var r = u.uid === S.layer ? S : layerRecord(u.uid);
-    if(r){ r.x = u.x; r.y = u.y; }
+    (u.places||[]).forEach(function(w){
+      var r = w.uid === S.layer ? S : layerRecord(w.uid);
+      if(r){ r.x = w.x; r.y = w.y; }
+    });
     if(u.block) restoreAnchor(u.block);
+  } else if(u.op === 'added'){
+    takeLayers(u.uids);
+    SEL = u.sel; INSIDE = u.inside; checkOutSelection();
+  } else if(u.op === 'removed'){
+    putLayers(u.entries);
+    SEL = u.sel; INSIDE = u.inside; checkOutSelection();
   } else if(u.op === 'state'){
     Object.keys(u.state).forEach(function(k){ if(k in S && k !== 'plane') S[k] = u.state[k]; });
     assignPlane(u.state.plane);

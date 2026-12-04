@@ -1,2 +1,3 @@
 /* Selection: panel parts with nothing to act on, and the outlines on the canvas. */
 .idle{opacity:.45;pointer-events:none}
+.stage.spacing .canvas{cursor:grab}
