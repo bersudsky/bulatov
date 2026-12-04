@@ -31,7 +31,7 @@ function recompute(){
   PREV = {w:bb.w, h:bb.h};
   var warped = subs.map(function(sp){
     return sp.pts.map(function(p){
-      var q = warpUV((p[0]-bb.x)/bb.w, (p[1]-bb.y)/bb.h);
+      var q = warpUV((p[0]-bb.x)/bb.w, (p[1]-bb.y)/bb.h, bb);
       return [bb.x + q[0]*bb.w, bb.y + q[1]*bb.h];
     });
   });
@@ -57,7 +57,11 @@ function showCounts(){
   document.getElementById('hudSub').textContent = geo.warped.length;
 }
 
-function hPos(k){ var e=envelope(), bb=e.box; return [bb.x + e.h[k][0]*bb.w, bb.y + e.h[k][1]*bb.h]; }
+/* где точка видна: сохранённое место, пропущенное через наклон */
+function hPos(k){
+  var e=envelope(), bb=e.box, q=skewUV(e.skew, bb, e.h[k][0], e.h[k][1]);
+  return [bb.x + q[0]*bb.w, bb.y + q[1]*bb.h];
+}
 
 function render(recalc){
   applyPanes();
@@ -136,15 +140,10 @@ function drawPane(flat, pal){
   // точки
   var hg = document.createElementNS(NS,'g');
   KEYS.forEach(function(key){
-    var p=hPos(key), corner = key.charAt(0)==='c';
-    var e=document.createElementNS(NS, corner?'rect':'circle');
-    if(corner){
-      e.setAttribute('x',p[0]-5*k); e.setAttribute('y',p[1]-5*k);
-      e.setAttribute('width',10*k); e.setAttribute('height',10*k);
-    } else {
-      e.setAttribute('cx',p[0]); e.setAttribute('cy',p[1]); e.setAttribute('r',4.5*k);
-    }
-    e.setAttribute('fill', key===drag.key ? '#ff3b15' : (corner?'#2545f5':pal.handleFill));
+    var p=hPos(key), e=document.createElementNS(NS,'rect');
+    e.setAttribute('x',p[0]-5*k); e.setAttribute('y',p[1]-5*k);
+    e.setAttribute('width',10*k); e.setAttribute('height',10*k);
+    e.setAttribute('fill', key===drag.key ? '#ff3b15' : '#2545f5');
     e.setAttribute('stroke', key===drag.key ? '#ff3b15' : '#2545f5');
     e.setAttribute('stroke-width', 1.5*k);
     e.setAttribute('data-key', key);
@@ -153,7 +152,7 @@ function drawPane(flat, pal){
   });
   svg.appendChild(hg);
 
-  if(drag.key && drag.key.charAt(0)==='c'){
+  if(drag.key){
     var A = cornerAngles(drag.key), p0 = hPos(drag.key);
     var right = env.h[drag.key][0] > 0.5, below = env.h[drag.key][1] > 0.5;
     var lab = document.createElementNS(NS,'g');

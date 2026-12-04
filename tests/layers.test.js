@@ -29,7 +29,7 @@ test('a version 10 snapshot becomes one layer, once', () => {
   const old = {v:10, ink:'#123456', mode:'mesh', h:c.defaultHandles(), main:0, track:3,
                lines:[{text:'A', scale:100, gap:100}]};
   const s = c.migrateSettings(JSON.parse(JSON.stringify(old)));
-  assert.equal(s.v, 11);
+  assert.equal(s.v, 12);
   assert.deepEqual(plain([s.layers.length, s.layers[0].ink, s.layers[0].mode, s.layers[0].track,
     s.layers[0].lines[0].text, s.layers[0].x, s.layers[0].y]), [1,'#123456','mesh',3,'A',0,0]);
   assert.equal(s.layers[0].lines[0].track, 3);

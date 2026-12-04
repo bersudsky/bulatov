@@ -1,4 +1,4 @@
-/* The plane: one envelope around the whole flat composition, and whose 12 points are being edited. */
+/* The plane: one envelope around the whole flat composition, and whose shape is being edited. */
 "use strict";
 
 /* ---------- плоскость ---------- */
@@ -26,7 +26,7 @@ function planeRecompute(shapes){
 function planeMapper(){
   var b = PLANE_BOX, h = S.plane.h, M = envelopeMatrix(h, S.plane.mode);
   return function(p){
-    var q = mapEnvelope(h, M, (p[0]-b.x)/b.w, (p[1]-b.y)/b.h);
+    var q = mapShape(h, M, S.plane.skew, b, (p[0]-b.x)/b.w, (p[1]-b.y)/b.h);
     return [b.x+q[0]*b.w, b.y+q[1]*b.h];
   };
 }
@@ -50,7 +50,7 @@ function bendShape(shape, rough){
           d:rough ? polyPath(warped) : curveFrom(shape.subs, warped, Math.max(PLANE_BOX.h*0.0012, 0.005))};
 }
 
-/* ---------- чьи 12 точек правят ---------- */
+/* ---------- чью форму правят ---------- */
 /* 'normal' — обычный холст, 'flat' — плоская половина, 'bent' — изогнутая композиция:
    правая половина или единственный холст при закрытом редакторе */
 function paneRole(){
@@ -90,12 +90,13 @@ function screenFlattener(){
 function flatPoint(p){ return screenFlattener()(p); }
 function flatCanvas(p){ var s = flatPoint(p); return screenToCanvas(s.x, s.y); }
 
-/* огибающая под рукой: плоскости на изогнутой стороне, иначе выбранного слоя. h меняют на месте */
+/* огибающая под рукой: плоскости на изогнутой стороне, иначе выбранного слоя. h меняют на месте.
+   warp даёт видимое место вместе с наклоном */
 function envelope(){
-  if(paneRole() !== 'bent') return {h:S.h, box:geo.bb, mode:S.mode, warp:warpUV};
+  if(paneRole() !== 'bent') return {h:S.h, skew:S.skew, box:geo.bb, mode:S.mode, warp:warpUV};
   var h = S.plane.h, M = envelopeMatrix(h, S.plane.mode);
-  return {h:h, box:PLANE_BOX, mode:S.plane.mode,
-          warp:function(u,v){ return mapEnvelope(h, M, u, v); }};
+  return {h:h, skew:S.plane.skew, box:PLANE_BOX, mode:S.plane.mode,
+          warp:function(u,v){ return mapShape(h, M, S.plane.skew, PLANE_BOX, u, v); }};
 }
 /* рамку плоскости — по нынешним плоским слоям; без включённой плоскости делать нечего */
 function syncPlane(){ return planeOn() ? planeRecompute(visibleShapes()) : null; }
@@ -104,7 +105,7 @@ var BENT_CACHE = {};
 function bentShapes(shapes, rough){
   if(!syncPlane()) return [];
   return shapes.map(function(s){
-    var key = JSON.stringify([S.plane.h, S.plane.mode, PLANE_BOX, s.ink]) + s.d;
+    var key = JSON.stringify([S.plane.h, S.plane.skew, S.plane.mode, PLANE_BOX, s.ink]) + s.d;
     var hit = BENT_CACHE[s.uid];
     if(hit && hit.key === key) return hit.shape;
     var shape = bendShape(s, rough);
@@ -138,7 +139,7 @@ function assignPlane(p){
   if(on !== planeOn() && typeof deselectGuide === 'function') deselectGuide();
   S.plane.on = on;
   if(!p) return;
-  ['h','mode','frame'].forEach(function(k){
+  ['h','skew','curved','mode','frame'].forEach(function(k){
     if(p[k] !== undefined) S.plane[k] = JSON.parse(JSON.stringify(p[k]));
   });
 }

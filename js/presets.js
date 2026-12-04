@@ -10,7 +10,8 @@ function presetSnapshot(){
   var o=packState();
   delete o.remember;
   delete o.rulers; delete o.rulerGuides;   /* общие для холста, а не часть композиции */
-  if(o.plane) o.plane = {on:o.plane.on, h:o.plane.h, mode:o.plane.mode, frame:o.plane.frame};
+  if(o.plane) o.plane = {on:o.plane.on, h:o.plane.h, skew:o.plane.skew, curved:o.plane.curved,
+                         mode:o.plane.mode, frame:o.plane.frame};
   return o;
 }
 /* неискажённые рамки всех слоёв: по ним отражаются места и рисуется значок */
@@ -23,19 +24,19 @@ function layerBoxes(){
   });
   return out;
 }
-/* зеркальные варианты огибающей: точки меняются местами так,
-   чтобы сохранился порядок обхода и роли контрольных точек рёбер */
+/* зеркальные варианты огибающей: углы меняются местами так, чтобы сохранился порядок обхода */
 function mirrorX(h){
   function P(k){ return [1-h[k][0], h[k][1]]; }
-  return {c00:P('c10'), t1:P('t2'), t2:P('t1'), c10:P('c00'),
-          r1:P('l1'), r2:P('l2'), c11:P('c01'), b2:P('b1'), b1:P('b2'),
-          c01:P('c11'), l2:P('r2'), l1:P('r1')};
+  return {c00:P('c10'), c10:P('c00'), c11:P('c01'), c01:P('c11')};
 }
 function mirrorY(h){
   function P(k){ return [h[k][0], 1-h[k][1]]; }
-  return {c00:P('c01'), t1:P('b1'), t2:P('b2'), c10:P('c11'),
-          r1:P('r2'), r2:P('r1'), c11:P('c10'), b2:P('t2'), b1:P('t1'),
-          c01:P('c00'), l2:P('l1'), l1:P('l2')};
+  return {c00:P('c01'), c10:P('c11'), c11:P('c10'), c01:P('c00')};
+}
+/* одно зеркало меняет знак обоих углов наклона, два возвращают его */
+function mirrorSkew(skew, flipX, flipY){
+  var k = flipX !== flipY ? -1 : 1, s = skew || noSkew();
+  return {x:k*s.x || 0, y:k*s.y || 0};
 }
 /* вся композиция в зеркале: каждая огибающая и место слоя относительно середины всех рамок.
    Блок переезжает на зеркальное место целиком: порядок, выключка и прямые участники те же */
@@ -49,6 +50,7 @@ function mirrorLayers(layers, rects, flipX, flipY, block){
   return layers.map(function(r){
     var o = JSON.parse(JSON.stringify(r)), b = rects[r.uid];
     if(o.stack){ o.x += dx; o.y += dy; return o; }
+    o.skew = mirrorSkew(o.skew, flipX, flipY);
     if(flipX){ o.h = mirrorX(o.h); if(b) o.x += 2*(all.x+all.w/2 - (b.x+b.w/2)); }
     if(flipY){ o.h = mirrorY(o.h); if(b) o.y += 2*(all.y+all.h/2 - (b.y+b.h/2)); }
     return o;
@@ -64,6 +66,7 @@ function mirrorItems(){
       if(bentPlane){
         if(v[1]) st.plane.h = mirrorX(st.plane.h);
         if(v[2]) st.plane.h = mirrorY(st.plane.h);
+        st.plane.skew = mirrorSkew(st.plane.skew, v[1], v[2]);
       }
       var layers = mirrorLayers(st.layers, boxes, v[1] && !bentPlane, v[2] && !bentPlane, st.block);
       layers.forEach(function(r, i){
@@ -74,16 +77,16 @@ function mirrorItems(){
       return {label:v[0], state:st, ar:ar, boxes:moved};
     });
 }
-/* точки края огибающей, растянутой на прямоугольник b */
-function silhouette(h, b){
-  var pts=[];
-  [['c00','t1','t2','c10'], ['c10','r1','r2','c11'], ['c11','b2','b1','c01'], ['c01','l2','l1','c00']].forEach(function(e){
-    for(var i=0;i<=12;i++){
-      var q=bez(h[e[0]],h[e[1]],h[e[2]],h[e[3]],i/12);
-      pts.push([b.x+q[0]*b.w, b.y+q[1]*b.h]);
-    }
+/* углы огибающей с наклоном, растянутые на прямоугольник b */
+function silhouette(h, skew, b){
+  return KEYS.map(function(k){
+    var q = skewUV(skew, b, h[k][0], h[k][1]);
+    return [b.x+q[0]*b.w, b.y+q[1]*b.h];
   });
-  return pts;
+}
+/* участник блока в значке прямой */
+function layerSilhouette(r, b){
+  return r.stack ? silhouette(defaultHandles(), null, b) : silhouette(r.h, r.skew, b);
 }
 /* иконка: силуэты слоёв на своих местах (один слой — по пропорции ar), вписанные в превью */
 function presetIcon(st, ar, boxes){
@@ -92,12 +95,12 @@ function presetIcon(st, ar, boxes){
   var shapes = [], plane = st.plane && st.plane.on ? st.plane : null;
   if(plane){
     var f = plane.frame;
-    shapes = [silhouette(plane.h, {x:0, y:0, w:f ? f.w/f.h : ar, h:1})];
+    shapes = [silhouette(plane.h, plane.skew, {x:0, y:0, w:f ? f.w/f.h : ar, h:1})];
   }
   else if(st.layers && st.layers.length>1 && boxes) st.layers.forEach(function(r){
-    if(r.visible !== false && boxes[r.uid]) shapes.push(silhouette(r.stack ? defaultHandles() : r.h, boxes[r.uid]));
+    if(r.visible !== false && boxes[r.uid]) shapes.push(layerSilhouette(r, boxes[r.uid]));
   });
-  if(!shapes.length) shapes = [silhouette(one.stack ? defaultHandles() : one.h, {x:0, y:0, w:ar, h:1})];
+  if(!shapes.length) shapes = [layerSilhouette(one, {x:0, y:0, w:ar, h:1})];
   var nx=1e9,ny=1e9,xx=-1e9,xy=-1e9;
   shapes.forEach(function(pts){ pts.forEach(function(q){
     if(!isFinite(q[0])||!isFinite(q[1])) return;
@@ -240,7 +243,11 @@ function migratePresets(list){
 function loadPresets(){
   if(!STORE){ renderPresets(); return Promise.resolve(false); }
   return STORE.get(K_PRESETS,false).then(function(r){
-    if(r && r.value){ var a=JSON.parse(r.value); if(Array.isArray(a)) PRESETS=migratePresets(a); }
+    if(r && r.value){
+      var a=JSON.parse(r.value), before=STRAIGHTENED;
+      if(Array.isArray(a)) PRESETS=migratePresets(a);
+      if(STRAIGHTENED > before){ persistPresets(); sayStraightened(); }   /* записать сразу: сообщение разовое */
+    }
     return true;
   }).catch(function(){ return false; }).then(function(ok){ renderPresets(); return ok; });
 }

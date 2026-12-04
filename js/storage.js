@@ -74,7 +74,7 @@ function scheduleSave(){
   clearTimeout(saveTimer);
   saveTimer = setTimeout(function(){
     var payload = {remember:false};
-    if(S.remember){ payload = packState(); payload.v = 11; }
+    if(S.remember){ payload = packState(); payload.v = 12; }
     STORE.set(K_STATE, JSON.stringify(payload), false).catch(function(){});
   }, 700);
 }
@@ -97,6 +97,28 @@ document.getElementById('remember').addEventListener('change', function(){
 });
 
 /* ---------- миграции ---------- */
+/* раньше у огибающей было ещё по две точки на ребре. Теперь рёбра прямые: углы остаются,
+   а двенадцать точек изогнутой фигуры ложатся рядом (curved) и больше не читаются */
+var STRAIGHTENED = 0;
+var OLD_EDGES = [['t1','c00','c10',1/3], ['t2','c00','c10',2/3], ['r1','c10','c11',1/3], ['r2','c10','c11',2/3],
+                 ['b1','c01','c11',1/3], ['b2','c01','c11',2/3], ['l1','c00','c01',1/3], ['l2','c00','c01',2/3]];
+function straightenShape(owner){
+  if(!owner) return;
+  if(!owner.skew) owner.skew = {x:0, y:0};
+  var h = owner.h;
+  if(!h || !OLD_EDGES.some(function(e){ return h[e[0]]; })) return;
+  var bent = OLD_EDGES.some(function(e){
+    var p = h[e[0]], a = h[e[1]], b = h[e[2]], t = e[3];
+    return p && Math.hypot(p[0]-a[0]-(b[0]-a[0])*t, p[1]-a[1]-(b[1]-a[1])*t) > 1e-4;
+  });
+  if(bent){
+    if(!owner.curved) owner.curved = JSON.parse(JSON.stringify(h));
+    STRAIGHTENED++;
+  }
+  owner.h = {c00:h.c00, c10:h.c10, c11:h.c11, c01:h.c01};
+}
+function sayStraightened(){ memSay('Curved edges from the old editor were straightened.', true); }
+
 /* Форма одного снимка настроек (текущего или сохранённого состояния).
    Идемпотентна: смотрит на наличие полей, а не на номер версии */
 function migrateStateShape(st){
@@ -117,6 +139,8 @@ function migrateStateShape(st){
   fields(st.lines, st);
   (st.layers||[]).forEach(function(r){ fields(r.lines, r); });
   if(st.lines && !st.layers) wrapLayer(st);   /* раньше композиция была одна */
+  (st.layers||[]).forEach(straightenShape);
+  straightenShape(st.plane);
   return st;
 }
 /* сохранённые настройки: цепочка 8 → 9 → 10 */
@@ -149,7 +173,7 @@ function migrateSettings(saved){
     if(saved.main===undefined) saved.main = 0;
   }
   migrateStateShape(saved);
-  saved.v = 11;
+  saved.v = 12;
   return saved;
 }
 
@@ -162,17 +186,21 @@ function restore(){
     memSay('Persistent storage is unavailable here — the font lasts until you reload.', true);
     return Promise.resolve(false);
   }
+  var bent = false;
   /* результат: удалось ли прочитать настройки (их отсутствие — тоже удача) */
   return STORE.get(K_STATE,false).then(function(r){
     if(!r || !r.value) return;
     var saved = JSON.parse(r.value);
+    var before = STRAIGHTENED;
     migrateSettings(saved);
+    bent = STRAIGHTENED > before;
     Object.keys(saved).forEach(function(k){ if(k in S) S[k]=saved[k]; });
     PREV = null;
     if(saved.layers) adoptLayers();
     syncUI(); render();
   }).then(function(){ return true; }, function(){ return false; }).then(function(ok){
     storeReady = true;
+    if(bent && ok){ scheduleSave(); sayStraightened(); }   /* записать сразу: сообщение разовое */
     return ok;
   });
 }

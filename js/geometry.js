@@ -1,4 +1,4 @@
-/* Envelope math: Bezier edges, Coons patch, homography (Converging mode). */
+/* Envelope math: the four corners (bilinear or homography) and the skew over them. */
 "use strict";
 
 /* ---------- геометрия ---------- */
@@ -6,17 +6,7 @@ function bez(p0,p1,p2,p3,t){
   var m=1-t, a=m*m*m, b=3*m*m*t, c=3*m*t*t, d=t*t*t;
   return [a*p0[0]+b*p1[0]+c*p2[0]+d*p3[0], a*p0[1]+b*p1[1]+c*p2[1]+d*p3[1]];
 }
-/* билинейный патч Кунса по 12 точкам */
-function coons(u,v,h){
-  var T=bez(h.c00,h.t1,h.t2,h.c10,u), B=bez(h.c01,h.b1,h.b2,h.c11,u);
-  var L=bez(h.c00,h.l1,h.l2,h.c01,v), R=bez(h.c10,h.r1,h.r2,h.c11,v);
-  var iu=1-u, iv=1-v;
-  return [
-    iv*T[0]+v*B[0] + iu*L[0]+u*R[0] - (iu*iv*h.c00[0]+u*iv*h.c10[0]+iu*v*h.c01[0]+u*v*h.c11[0]),
-    iv*T[1]+v*B[1] + iu*L[1]+u*R[1] - (iu*iv*h.c00[1]+u*iv*h.c10[1]+iu*v*h.c01[1]+u*v*h.c11[1])
-  ];
-}
-/* билинейная интерполяция только по углам */
+/* билинейная интерполяция по углам */
 function bilin(h,u,v){
   var iu=1-u, iv=1-v;
   return [iu*iv*h.c00[0]+u*iv*h.c10[0]+u*v*h.c11[0]+iu*v*h.c01[0],
@@ -57,12 +47,32 @@ function isConvex(h){
 var HMAT=null;
 function envelopeMatrix(h, mode){ return (mode==='persp' && isConvex(h)) ? computeH(h) : null; }
 function updateMatrix(){ HMAT = envelopeMatrix(S.h, S.mode); }
-/* перспектива по углам + отклонение рёбер от хорды из патча Кунса */
-function mapEnvelope(h, M, u, v){
-  var C = coons(u,v,h);
-  if(!M) return C;
-  var B = bilin(h,u,v), P = applyH(M,u,v);
-  return [P[0]+C[0]-B[0], P[1]+C[1]-B[1]];
+/* четыре угла: с матрицей — перспектива, без неё — равномерно вдоль рёбер */
+function mapEnvelope(h, M, u, v){ return M ? applyH(M,u,v) : bilin(h,u,v); }
+
+/* ---------- наклон ---------- */
+/* ложится поверх углов, вокруг середины рамки box. Точки — в долях рамки, углы заданы на экране,
+   поэтому в доли они переводятся через стороны рамки */
+function skewTerms(skew, box){
+  var x = Math.tan(((skew && skew.x) || 0)*Math.PI/180), y = Math.tan(((skew && skew.y) || 0)*Math.PI/180);
+  return {x:x, y:y, a:x*box.h/box.w, b:y*box.w/box.h};
 }
-/* изгиб слоя; на плоскости и в блоке слои лежат плоско, их точки не трогаются */
-function warpUV(u,v){ return (planeOn() || S.stack) ? [u,v] : mapEnvelope(S.h, HMAT, u, v); }
+function skewUV(skew, box, u, v){
+  var k = skewTerms(skew, box);
+  return [u - (v-0.5)*k.a, v - (u-0.5)*k.b];
+}
+/* обратно: определитель 1 - tg x * tg y не ноль, пока оба угла меньше 45 градусов */
+function unskewUV(skew, box, u, v){
+  var k = skewTerms(skew, box), den = 1 - k.x*k.y, du = u-0.5, dv = v-0.5;
+  return [0.5 + (du + k.a*dv)/den, 0.5 + (dv + k.b*du)/den];
+}
+/* вся огибающая: углы, потом наклон */
+function mapShape(h, M, skew, box, u, v){
+  var q = mapEnvelope(h, M, u, v);
+  return skewUV(skew, box, q[0], q[1]);
+}
+/* изгиб слоя; на плоскости и в блоке слои лежат плоско, их форма не трогается. box — рамка,
+   в долях которой взяты u и v */
+function warpUV(u,v,box){
+  return (planeOn() || S.stack) ? [u,v] : mapShape(S.h, HMAT, S.skew, box || geo.bb, u, v);
+}

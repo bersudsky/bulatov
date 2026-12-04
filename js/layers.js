@@ -4,7 +4,7 @@
 /* ---------- слои ---------- */
 /* выбранный слой «выложен» в S и PREV, поэтому все инструменты работают с ним как прежде;
    его запись в S.layers при этом устаревшая — stowLayer() догоняет её перед сохранением */
-var LAYER_KEYS = ['x','y','ink','lines','main','h','mode','box','capBox','track','softLead','vscaleAll','kern','stack'];
+var LAYER_KEYS = ['x','y','ink','lines','main','h','skew','mode','box','capBox','track','softLead','vscaleAll','kern','stack'];
 var AWAY = 0;      /* глубина withLayer: пока выложен чужой слой, блок не расставляют */
 
 function newUid(){ return Math.random().toString(36).slice(2,10); }
@@ -88,7 +88,7 @@ function addLayer(y){
   r.lines = [{text:'TEXT', scale:first.scale, vscale:first.vscale, align:first.align, gap:100,
               space:src.softLead, track:first.track, font:first.font || null, fontName:first.fontName || '',
               axes:first.axes ? JSON.parse(JSON.stringify(first.axes)) : null}];
-  r.main = 0; r.h = defaultHandles(); r.y = y;
+  r.main = 0; r.h = defaultHandles(); r.skew = noSkew(); r.y = y;
   if(r.stack) r.lines[0].align = S.block.align;
   /* в блоке новый слой встаёт под выбранным: ниже в списке — раньше в массиве */
   S.layers.splice(layerIndex(src.uid) + (r.stack ? 0 : 1), 0, r);
@@ -178,7 +178,7 @@ function undoLayerStep(u){
 function resetLayers(defaults){
   ensureLayers(); stowLayer();
   S.layers.forEach(function(r){
-    ['ink','h','mode','box','capBox','track','softLead','vscaleAll','kern'].forEach(function(k){
+    ['ink','h','skew','mode','box','capBox','track','softLead','vscaleAll','kern'].forEach(function(k){
       r[k] = JSON.parse(JSON.stringify(defaults[k]));
     });
     r.lines.forEach(function(L){ L.space = r.softLead; L.track = r.track; });

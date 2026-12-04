@@ -81,6 +81,7 @@ function restoreSnapshot(snap){
   if(typeof closeGuidePopup === 'function') closeGuidePopup(false);
   if(u.op === 'plane'){ restorePlane(u); return; }
   if(u.op === 'guides'){ restoreGuides(u); return; }
+  if(u.op === 'skew'){ restoreSkew(u); return; }
   if(u.op){                                  /* шаг над слоями: состав, место или всё состояние */
     undoLayerStep(u);
     resetSelection(); syncUI();
@@ -109,6 +110,26 @@ function restoreSnapshot(snap){
   if(respaced) buildLineRows();          /* чипы Leading должны показать возвращённое */
   if(hidden) releasePlane(); else render();
 }
+/* шаг наклона возвращает только наклон: точки, сдвинутые после, остаются */
+function skewSnapshot(){
+  ensureLayers();
+  var plane = planeOn();
+  return JSON.stringify({op:'skew', plane:plane, layer:S.layer, skew:plane ? S.plane.skew : S.skew});
+}
+function restoreSkew(u){
+  if(u.plane){
+    S.plane.skew = u.skew;
+    if(!planeOn()) setPlane(true); else { syncSkewUI(); refit(); }
+    return;
+  }
+  if(u.layer !== S.layer){
+    if(!layerRecord(u.layer)) return;
+    selectLayer(u.layer);
+  }
+  S.skew = u.skew;
+  /* под плоскостью наклон слоя не виден, как и его точки */
+  if(planeOn()) releasePlane(); else { syncSkewUI(); refit(); }
+}
 function sameShape(a, b){
   return KEYS.every(function(k){ return Math.hypot(a[k][0]-b[k][0], a[k][1]-b[k][1]) < 1e-4; });
 }
@@ -118,12 +139,6 @@ function undo(){
 
 /* ---------- перетаскивание точек ---------- */
 var drag = {key:null};
-var LINK = {
-  c00:[['t1',2/3],['t2',1/3],['l1',2/3],['l2',1/3]],
-  c10:[['t2',2/3],['t1',1/3],['r1',2/3],['r2',1/3]],
-  c11:[['b2',2/3],['b1',1/3],['r2',2/3],['r1',1/3]],
-  c01:[['b1',2/3],['b2',1/3],['l2',2/3],['l1',1/3]]
-};
 function toSvg(ev){
   var pt = svg.createSVGPoint(); pt.x=ev.clientX; pt.y=ev.clientY;
   return pt.matrixTransform(svg.getScreenCTM().inverse());
@@ -154,8 +169,9 @@ canvasOn('pointerdown', function(ev){
     return;
   }
   pushPointStep();
-  var h = envelope().h;
-  drag.key=key; drag.start=[h[key][0], h[key][1]]; drag.axis=null;
+  var env0 = envelope(), at = env0.h[key];
+  /* drag.start — видимое место точки: замки осей держат направления экрана */
+  drag.key=key; drag.start=skewUV(env0.skew, env0.box, at[0], at[1]); drag.axis=null;
   svg.setPointerCapture(ev.pointerId);
   document.getElementById('hudDrag').innerHTML = 'POINT <b>'+key.toUpperCase()+'</b>';
   redrawPoints();
@@ -215,11 +231,22 @@ canvasOn('pointermove', function(ev){
   }
   var env = envelope();
   if(!drag.key || !env.box) return;
-  var p = toSvg(ev), bb=env.box;
+  var h = pointTarget(toSvg(ev), ev.shiftKey);
+  document.getElementById('hudDrag').innerHTML =
+    'POINT <b>'+drag.key.toUpperCase()+'</b>' + (drag.axisName ? '&nbsp;&nbsp; AXIS <b>'+drag.axisName+'</b>' : '');
+  env.h[drag.key] = h;
+  document.getElementById('hudDrag').innerHTML +=
+    '&nbsp;&nbsp; H <b>'+cornerAngles(drag.key).h.toFixed(0)+'°</b>&nbsp;&nbsp; V <b>'+cornerAngles(drag.key).v.toFixed(0)+'°</b>';
+  redrawPoints();
+});
+/* куда записать взятую точку, когда указатель в p. Замки и прилипание считают по видимому,
+   ответ — место под наклоном, в долях рамки */
+function pointTarget(p, shift){
+  var env = envelope(), bb = env.box;
   var nu = (p.x-bb.x)/bb.w, nv=(p.y-bb.y)/bb.h, axis='';
   if(S.vlock && drag.start){
     nu = drag.start[0]; axis='VERTICAL';       // vertical lock
-  } else if(ev.shiftKey && drag.start){
+  } else if(shift && drag.start){
     /* ось выбирается один раз за перетаскивание и дальше не переключается */
     var mx = Math.abs(nu-drag.start[0])*bb.w, my = Math.abs(nv-drag.start[1])*bb.h;
     if(!drag.axis && Math.max(mx,my) > 3*unitsPerPx()) drag.axis = mx>=my ? 'h' : 'v';
@@ -229,19 +256,11 @@ canvasOn('pointermove', function(ev){
     drag.axis = null;
   }
   var free = [nu, nv];
-  if(S.snap && drag.key.charAt(0)==='c'){ var q=snapCorner(drag.key, nu, nv); nu=q[0]; nv=q[1]; }
+  if(S.snap){ var q=snapCorner(drag.key, nu, nv); nu=q[0]; nv=q[1]; }
   if(S.snap && S.rulers){ var held = guidedPoint(p, [nu,nv], free, axis); nu=held[0]; nv=held[1]; }
-  document.getElementById('hudDrag').innerHTML =
-    'POINT <b>'+drag.key.toUpperCase()+'</b>' + (axis ? '&nbsp;&nbsp; AXIS <b>'+axis+'</b>' : '') +
-    (drag.key.charAt(0)==='c' ?
-      '&nbsp;&nbsp; H <b>'+cornerAngles(drag.key).h.toFixed(0)+'°</b>&nbsp;&nbsp; V <b>'+cornerAngles(drag.key).v.toFixed(0)+'°</b>' : '');
-  var old = env.h[drag.key], dx=nu-old[0], dy=nv-old[1];
-  env.h[drag.key]=[nu,nv];
-  if(LINK[drag.key]) LINK[drag.key].forEach(function(pair){
-    var t=env.h[pair[0]]; env.h[pair[0]]=[t[0]+dx*pair[1], t[1]+dy*pair[1]];
-  });
-  redrawPoints();
-});
+  drag.axisName = axis;
+  return unskewUV(env.skew, bb, nu, nv);
+}
 function endDrag(ev){
   if(ev.type==='pointercancel') overlayCancel(); else if(overlayPointerUp(ev)) return;
   if(kernDrag){ kernDrag=null; }

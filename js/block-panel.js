@@ -22,6 +22,7 @@ function syncBlockUI(){
   document.getElementById('resetHandles').disabled = flat;
   mode.style.opacity = flat ? '.45' : '';
   mode.style.pointerEvents = flat ? 'none' : '';
+  syncSkewUI();
 }
 function setBlockGap(v, fit){
   v = parseFloat(v); if(isNaN(v)) return;

@@ -1,6 +1,7 @@
 # Type Warp
 
-Browser tool that warps a font's outlines along 12-point envelopes, one per layer, and exports SVG/PNG.
+Browser tool that warps a font's outlines with a 4-point envelope and a skew over it, one per layer,
+and exports SVG/PNG.
 Static site, no build step. Live at https://bersudsky.github.io/bulatov/ (GitHub Pages, `main`, repo root).
 
 ## Where things live
@@ -15,13 +16,13 @@ Open only the file for the mechanic you are changing.
 | `js/layers.js` | Layer records, the selected one checked out into `S`, structure changes, undo steps of layers, reset. |
 | `js/block-math.js` | Block arithmetic: places of members, bounds, where a joining layer goes. Pure. |
 | `js/block.js` | The block: members, measuring, settling, join, leave, alignment, place, undo step. |
-| `js/geometry.js` | Envelope math: Bezier edges, Coons patch, homography (Converging mode). |
+| `js/geometry.js` | Envelope math: four corners (bilinear, or homography in Converging mode), skew over them, `warpUV()`. |
 | `js/font-library.js` | Registry of parsed fonts (`FONTS`), the library index (`LIB`), families and styles, metrics per font, `fontFor(line)`. |
 | `js/plane.js` | Plane mode: one envelope around the flat composition, the pane role, `envelope()`, bent shapes. |
 | `js/metrics.js` | Cap height, x-height, ascender, descender; Vertical trim frame. |
 | `js/layout.js` | Text fields and wrapped rows, Line height, Leading, kerning, glyph outlines (`charCommands`). |
 | `js/curves.js` | Refits warped polylines into Bezier curves for display and export. |
-| `js/render.js` | `recompute()`, `render()`, `refit()`, `fitView()`. Letters, kerning cursor, area outline, envelope points. |
+| `js/render.js` | `recompute()`, `render()`, `refit()`, `fitView()`. Letters, kerning cursor, area outline, envelope points (`hPos()`). |
 | `js/overlay.js` | `#overlay` above the canvas: screen coordinates, layers, pointer tools by priority. |
 | `js/panes.js` | Flat and bent panes while the plane is on: current and active pane, markup, divider. |
 | `js/rulers.js` | Rulers, their zero point, `fitViewBox()`. |
@@ -40,7 +41,7 @@ Open only the file for the mechanic you are changing.
 | `js/viewport.js` | Zoom, pan, keyboard shortcuts, resize. |
 | `js/handles.js` | Point dragging, snapping to whole degrees, manual kerning, undo. |
 | `js/export.js` | SVG and PNG export. |
-| `js/controls.js` | Number scrubbing, sliders, toggles, Reset all, `syncUI()`. |
+| `js/controls.js` | Number scrubbing, sliders, toggles, skew, Reset all, `syncUI()`. |
 | `js/reorder.js` | Drag to reorder rows of the layers and text lists, on pointer events (no native drag and drop). |
 | `js/lines-panel.js` | Text panel blocks (one open at a time): chips, alignment, reorder. |
 | `js/storage.js` | Settings persistence and migrations: artifact `window.storage` or `localStorage`. Keys `typewarp:*`. |
@@ -81,7 +82,7 @@ Checks for pure logic: `node --test tests/` (no dependencies). Not needed to run
   has the text tools (`textHere()`): their geometry stays flat and goes to the screen through
   `shownPoint()`, back through `screenFlattener()`. While on, a layer's own warp is identity and its stored `h` and `frame`
   stay untouched; the plane is a second envelope applied to the flat outlines. Code that edits the
-  12 points takes its target from `envelope()`, never from `S.h` or `geo.bb` directly.
+  shape (4 points, skew) takes its target from `envelope()`, never from `S.h` or `geo.bb` directly.
 - Two canvases: `svg`, `overlayEl` and `view` point at the current pane. Listen with `canvasOn()`,
   never on `svg`; work on a given pane inside `withPane()`. `paneRole()` is `normal`, `flat` or
   `bent`. Nothing `packState()` saves may depend on the current pane. Typing runs in the main pane.
@@ -91,6 +92,12 @@ Checks for pure logic: `node --test tests/` (no dependencies). Not needed to run
 - A file may call functions from any other file inside event handlers. Code that runs at load time
   may only use what is defined in the same or an earlier file. Startup calls belong in `main.js`.
 - After any change that alters geometry call `refit()` (recompute, fit view, draw), or `render()` to redraw.
+- Shape is `h` (4 corners) plus `skew` (`{x,y}` degrees) on a layer or on `S.plane`. `mapShape()`
+  applies corners, then skew around the frame centre. A stored corner is not where it is seen: use
+  `hPos()`, and go back with `unskewUV()` (see `pointTarget()`). Skew undo is its own step
+  (`{op:'skew'}`); point snapshots never carry skew.
+- Shapes saved with the old edge points are straightened by `straightenShape()`; the original 12
+  points stay in `curved` beside the shape. Never read it, never drop it.
 - Envelope handles are stored as fractions of the frame. `recompute()` rescales them when the frame
   size changes so edge angles stay put. Set `PREV = null` when replacing `S` wholesale (apply state, restore).
 - An undo snapshot holds envelope points together with `PREV` (the frame they are fractions of).

@@ -41,7 +41,7 @@ test('reordering fields keeps spacing at the junction', () => {
 test('undo after a spacing change brings distorted points and outline back exactly', () => {
   const c = setup();
   c.PREV = null; c.recompute();
-  c.S.h.c10 = [1.1,-0.3]; c.S.h.t2 = [0.7,-0.2]; c.recompute();
+  c.S.h.c10 = [1.1,-0.3]; c.S.h.c00 = [0.1,-0.2]; c.recompute();
   const h = JSON.stringify(c.S.h), d = c.geo.d, snap = c.undoSnapshot({li:1, prop:'space'});
   c.S.lines[1].space = 260; c.recompute();
   assert.notEqual(c.geo.d, d);

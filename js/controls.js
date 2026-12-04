@@ -157,6 +157,61 @@ function resetDistortion(){
   else { pushUndo(); S.h = defaultHandles(); }
   refit();
 }
+/* ---------- наклон ---------- */
+var SKEW_MAX = 44;          /* при 45 и 45 фигура сложилась бы в линию */
+var SKEW_STEP = null;       /* шаг отмены идущего жеста: пока он верхний, новых не пишут */
+function skewOwner(){ return planeOn() ? S.plane : S; }
+/* done — жест окончен: ползунок отпущен или число принято */
+function setSkew(axis, v, done){
+  if(flatMember()) return;
+  v = parseFloat(v);
+  if(!isNaN(v)){
+    v = Math.round(Math.max(-SKEW_MAX, Math.min(SKEW_MAX, v))*10)/10;
+    var owner = skewOwner(), now = owner.skew || noSkew();
+    if(v !== now[axis]){
+      if(!SKEW_STEP || UNDO[UNDO.length-1] !== SKEW_STEP){ SKEW_STEP = skewSnapshot(); pushUndo(SKEW_STEP); }
+      var next = {x:now.x, y:now.y};
+      next[axis] = v;
+      owner.skew = next;
+    }
+  }
+  if(done){ SKEW_STEP = null; syncSkewUI(); refit(); } else render();
+}
+function resetSkew(){
+  if(flatMember()) return;
+  var owner = skewOwner();
+  if(!owner.skew.x && !owner.skew.y) return;
+  SKEW_STEP = null;
+  pushUndo(skewSnapshot());
+  owner.skew = noSkew();
+  syncSkewUI(); refit();
+}
+function syncSkewUI(){
+  var skew = skewOwner().skew || noSkew(), flat = flatMember();
+  [['skewX','x'], ['skewY','y']].forEach(function(p){
+    var r = document.getElementById(p[0]), n = document.getElementById(p[0]+'N');
+    r.value = skew[p[1]];
+    if(document.activeElement !== n) n.value = skew[p[1]];     /* набираемое не трогаем */
+    r.disabled = n.disabled = flat;
+    fillFor(r);
+  });
+  document.getElementById('resetSkew').disabled = flat;
+}
+[['skewX','x'], ['skewY','y']].forEach(function(p){
+  var r = document.getElementById(p[0]), n = document.getElementById(p[0]+'N');
+  function from(el, done){
+    return function(){
+      setSkew(p[1], el.value, done);
+      if(el === r) n.value = skewOwner().skew[p[1]];
+      else { r.value = skewOwner().skew[p[1]]; fillFor(r); }
+    };
+  }
+  r.addEventListener('input', from(r, false)); r.addEventListener('change', from(r, true));
+  n.addEventListener('input', from(n, false)); n.addEventListener('change', from(n, true));
+  n.addEventListener('blur', function(){ SKEW_STEP = null; syncSkewUI(); });
+});
+document.getElementById('resetSkew').addEventListener('click', resetSkew);
+
 document.getElementById('boxMetrics').addEventListener('change',function(){
   S.box = this.checked ? 'metrics' : 'ink';
   syncBoxUI(); refit();
@@ -199,6 +254,7 @@ function syncUI(){
   buildLineRows();
   buildLayerRows();
   syncModeUI();
+  syncSkewUI();
   document.getElementById('boxMetrics').checked = (S.box==='metrics');
   document.getElementById('capBox').checked = !!S.capBox;
   syncBoxUI();
@@ -225,6 +281,7 @@ function resetAllSettings(){
   Object.keys(keep).forEach(function(k){ S[k] = keep[k]; });
   /* плоскость выпрямляется, а переключатель, её направляющие и разделитель остаются */
   S.plane.on = plane.on; S.plane.open = plane.open; S.plane.guides = plane.guides; S.plane.split = plane.split;
+  if(plane.curved) S.plane.curved = plane.curved;
   adoptLayers();
   resetSelection();
   syncUI(); refit();
