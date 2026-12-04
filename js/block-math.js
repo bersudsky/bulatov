@@ -30,3 +30,33 @@ function joinPlace(memberTops, top){
   while(n < memberTops.length && memberTops[n] <= top) n++;
   return n;
 }
+
+/* ---------- порядок списка ---------- */
+/* list — [{uid, blk}] от заднего к переднему */
+/* участники блока собираются под самого переднего из них, порядок между собой тот же */
+function gathered(list, id){
+  var own = list.filter(function(it){ return it.blk === id; });
+  if(!own.length) return list;
+  var front = list.lastIndexOf(own[own.length-1]);
+  var below = list.slice(0, front).filter(function(it){ return it.blk !== id; });
+  return below.concat(own, list.slice(front+1));
+}
+/* перетаскивание строки списка. from и to — {uid} слоя или {blk} заголовка блока. Слой входит
+   в блок той строки, на которую брошен, или выходит из своего; блок переезжает целиком */
+function dragPlan(list, from, to){
+  function matches(ref){
+    return list.filter(function(it){ return ref.blk ? it.blk === ref.blk : it.uid === ref.uid; });
+  }
+  var moving = matches(from), hit = matches(to);
+  if(!moving.length || !hit.length || hit.every(function(it){ return moving.indexOf(it) >= 0; })) return list;
+  /* вверх по списку (к переднему) — встаёт над целью, вниз — под ней */
+  var up = list.indexOf(moving[0]) < list.indexOf(hit[0]);
+  var target = hit[0].blk;
+  if(from.blk && target) hit = list.filter(function(it){ return it.blk === target; });
+  if(!from.blk && to.blk) up = false;
+  var rest = list.filter(function(it){ return moving.indexOf(it) < 0; });
+  var span = hit.filter(function(it){ return moving.indexOf(it) < 0; });
+  var at = up || (!from.blk && to.blk) ? rest.indexOf(span[span.length-1]) + 1 : rest.indexOf(span[0]);
+  var put = from.blk ? moving : [{uid:moving[0].uid, blk:target}];
+  return rest.slice(0, at).concat(put, rest.slice(at));
+}

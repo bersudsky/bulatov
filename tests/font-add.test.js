@@ -1,8 +1,8 @@
 const test = require('node:test'), assert = require('node:assert/strict');
 const {load, plain} = require('./load');
 const {fakeFont} = require('./fakes');
-const FILES = ['js/state.js','js/layers.js','js/plane.js','js/geometry.js','js/font-library.js','js/metrics.js','js/layout.js','js/reorder.js','js/lines-panel.js',
-  'js/field-fonts.js','js/storage.js','js/font-store.js','js/font.js','js/fonts-panel.js'];
+const FILES = ['js/state.js','js/layers.js','js/bend.js','js/editor.js','js/geometry.js','js/font-library.js','js/metrics.js','js/layout.js','js/reorder.js','js/lines-panel.js',
+  'js/field-fonts.js','js/block-math.js','js/carry-over.js','js/storage.js','js/font-store.js','js/font.js','js/fonts-panel.js'];
 
 function memoryStorage(){
   const m = new Map();
@@ -19,7 +19,7 @@ function setup(){
     return fakeFont(1000, 700, {family, style, weight:+weight, italic:it === 'i'});
   }};
   c.PRESETS = [];
-  ['buildLineRows','refit','render','refreshCapChips','drawOverlay'].forEach(n => c[n] = () => {});
+  ['buildLineRows','refit','settle','render','refreshCapChips','drawOverlay'].forEach(n => c[n] = () => {});
   c.cards = []; c.showFontCard = name => c.cards.push(name);
   c.file = (name, text) => ({name, arrayBuffer: async () => new TextEncoder().encode(text).buffer});
   return {c, ls};

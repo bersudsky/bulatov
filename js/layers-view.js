@@ -20,22 +20,27 @@ function withLayer(uid, fn){
     updateMatrix(); showCounts();
   }
 }
-/* рамки полей выбранного слоя в координатах холста */
-function fieldPolygons(){
+/* рамки полей выбранного слоя в координатах холста, пропущенные через warp(u,v) */
+function fieldPolygons(warp){
+  var bb = geo.bb;
   return textBoxes(lineLayout(), LAYOUT_X, S.lines.length).map(function(b){
-    return boxPoints(b, function(x, y){ return warpedPoint((x-geo.bb.x)/geo.bb.w, y); });
+    return boxPoints(b, function(x, y){
+      var q = warp((x-bb.x)/bb.w, (y-bb.y)/bb.h);
+      return {x:bb.x+q[0]*bb.w, y:bb.y+q[1]*bb.h};
+    });
   });
 }
+function unwarped(u, v){ return [u, v]; }
 function currentShape(){
   if(!geo.bb) return null;
   return {uid:S.layer, ink:S.ink, d:geo.d, bb:geo.bb, subs:geo.subs, warped:geo.warped,
-          frame:frameBounds(), boxes:fieldPolygons()};
+          frame:frameBounds(), boxes:fieldPolygons(ownWarpUV), flatBoxes:fieldPolygons(unwarped)};
 }
 /* всё, от чего зависит вид невыбранного слоя. Участник блока всегда прямой, и перемена одного
    лишь места не меняет его вида — только сдвигает */
 function layerKey(r){
-  return JSON.stringify([LAYER_KEYS.map(function(k){ return r.stack && (k==='x' || k==='y') ? 0 : r[k]; }), r.frame, S.size, S.align,
-                         DEFAULT_FONT_ID, DEFAULT_AXES, Object.keys(FONTS), planeOn()]);
+  return JSON.stringify([LAYER_KEYS.map(function(k){ return r.blk && (k==='x' || k==='y') ? 0 : r[k]; }), r.frame, S.size, S.align,
+                         DEFAULT_FONT_ID, DEFAULT_AXES, Object.keys(FONTS)]);
 }
 /* та же фигура, сдвинутая на dx, dy; в d только пары «x y» после M, L и C */
 function shiftShape(s, dx, dy){
@@ -46,7 +51,8 @@ function shiftShape(s, dx, dy){
     d:s.d.replace(/(-?[\d.]+) (-?[\d.]+)/g, function(m, x, y){ return (+x+dx).toFixed(2)+' '+(+y+dy).toFixed(2); }),
     subs:s.subs.map(function(sp){ return {pts:sp.pts.map(pair), segs:sp.segs}; }),
     warped:s.warped.map(function(sp){ return sp.map(pair); }),
-    boxes:s.boxes.map(function(poly){ return poly.map(function(q){ return {x:q.x+dx, y:q.y+dy}; }); })};
+    boxes:polys(s.boxes), flatBoxes:polys(s.flatBoxes)};
+  function polys(list){ return list && list.map(function(poly){ return poly.map(function(q){ return {x:q.x+dx, y:q.y+dy}; }); }); }
 }
 /* null — в слое нет букв */
 function layerShape(uid){
@@ -75,9 +81,9 @@ function layerShape(uid){
 /* точки сохраняются без рамки, поэтому перед записью каждый слой приводится к нынешней:
    скрытый не рисуется и иначе остался бы в долях старой (шрифт по умолчанию успели сменить) */
 function settleLayers(){
-  if(typeof settleBlock === 'function') settleBlock();
+  if(typeof settleBlocks === 'function') settleBlocks();
   S.layers.forEach(function(r){ if(r.uid !== S.layer) layerShape(r.uid); });
-  if(S.plane && S.plane.frame) planeRecompute(visibleShapes());
+  settleBends(visibleShapes());
 }
 /* от заднего к переднему; выбранный виден всегда */
 function visibleLayers(){
@@ -96,29 +102,19 @@ function unionRect(rects){
           h:Math.max.apply(null, list.map(function(r){ return r.y+r.h; })) - y};
 }
 
-/* ---------- выбор слоя ---------- */
 /* всё, что было выделено, принадлежало прежнему слою */
 function resetSelection(){
   selectedField = null; openField = null; kernSel = null; leadingActive = null;
   drag = {key:null, start:null, axis:null};
 }
-function selectLayer(uid){
-  ensureLayers();
-  if(!layerRecord(uid)) return;
-  finishTyping();
-  openLayer(uid);
-  layerRecord(uid).visible = true;
-  resetSelection(); syncUI(); render();
-}
-
 /* ---------- выбор и перенос на холсте ---------- */
 /* слой под точкой экрана: по рамкам его полей, передний выигрывает */
 function layerAt(p){
   var list = visibleLayers();
   for(var i=list.length-1;i>=0;i--){
-    var shape = layerShape(list[i].uid); if(!shape) continue;
+    var shape = paneShape(list[i].uid); if(!shape) continue;
     var hit = shape.boxes.some(function(poly){
-      return pointInPolygon(p, poly.map(function(q){ var s = shownPoint(q); return canvasToScreen(s.x, s.y); }));
+      return pointInPolygon(p, poly.map(function(q){ return canvasToScreen(q.x, q.y); }));
     });
     if(hit) return list[i].uid;
   }
@@ -139,17 +135,31 @@ function layerSnap(points, targets, tol, allow){
   return {dx:nearest('x'), dy:nearest('y')};
 }
 /* углы огибающей и точка привязки слоя липнут к направляющим и нулю линеек */
-/* углы рамки выбранного слоя, по кругу от левого верхнего; в плоскости слой прямой */
+/* углы рамки выбранного слоя, по кругу от левого верхнего; в блоке и на плоской половине он прямой */
 function layerCorners(){
   var b = geo.bb; if(!b) return [];
-  if(planeOn() || S.stack) return [{x:b.x, y:b.y}, {x:b.x+b.w, y:b.y}, {x:b.x+b.w, y:b.y+b.h}, {x:b.x, y:b.y+b.h}];
+  if(S.blk || paneRole() === 'flat') return [{x:b.x, y:b.y}, {x:b.x+b.w, y:b.y}, {x:b.x+b.w, y:b.y+b.h}, {x:b.x, y:b.y+b.h}];
   return ['c00','c10','c11','c01'].map(function(k){ var p = hPos(k); return {x:p[0], y:p[1]}; });
 }
 function layerSnapPoints(){
-  /* участника двигают вместе с блоком — и липнет он рамкой блока и своей линией выключки */
-  var all = S.stack ? blockBounds() : null;
-  if(all) return [{x:all.x0, y:all.top}, {x:all.x1, y:all.top}, {x:all.x1, y:all.bottom}, {x:all.x0, y:all.bottom},
-                  {x:S.block.x, y:S.block.top}];
+  var parts = movingParts(), uids = selectedUids();
+  /* один блок целиком липнет своей рамкой по буквам, а с раскладкой ещё и линией выключки */
+  if(parts.blocks.length === 1 && !parts.free.length){
+    var b = blockById(parts.blocks[0]), all = blockBounds(b.id), rect = bendBox(b.id);
+    /* изогнутый блок липнет своими четырьмя точками там, где они видны */
+    if(rect && !isUnbent(b) && paneRole() !== 'flat') return KEYS.map(function(k){
+      var q = skewUV(b.skew, rect, b.h[k][0], b.h[k][1]);
+      return {x:rect.x+q[0]*rect.w, y:rect.y+q[1]*rect.h};
+    });
+    if(all){
+      var pts = [{x:all.x0, y:all.top}, {x:all.x1, y:all.top}, {x:all.x1, y:all.bottom}, {x:all.x0, y:all.bottom}];
+      return b.auto ? pts.concat([{x:b.x, y:b.top}]) : pts;
+    }
+  }
+  if(uids.length > 1){
+    var box = unionRect(uids.map(function(uid){ var s = paneShape(uid); return s && s.frame; }));
+    return box ? [{x:box.x, y:box.y}, {x:box.x+box.w, y:box.y}, {x:box.x+box.w, y:box.y+box.h}, {x:box.x, y:box.y+box.h}] : [];
+  }
   return layerCorners().concat([{x:S.x, y:S.y}]);
 }
 function layerSnapTargets(){
@@ -177,24 +187,26 @@ function layerGuideShift(points, tol, allow){
   }
   return layerSnap(points, targets, tol, allow);
 }
-function moveStep(){
-  ensureLayers();
-  return JSON.stringify({op:'move', uid:S.layer, x:S.x, y:S.y, block:S.stack ? blockAt() : null});
-}
-/* куда сдвинуть выбранное: слой, а участника — вместе с блоком */
-function mover(){
-  var inBlock = S.stack, x = S.x, y = S.y, from = blockAt();
-  return {name: inBlock ? 'BLOCK' : 'LAYER',
-    to: function(dx, dy){ if(inBlock) moveBlock(from, dx, dy); else { S.x = x+dx; S.y = y+dy; } },
-    moved: function(){ return inBlock ? (S.block.x !== from.x || S.block.top !== from.top) : (S.x !== x || S.y !== y); },
-    at: function(){ return inBlock ? {x:S.block.x, y:S.block.top} : {x:S.x, y:S.y}; }};
-}
+/* перетащить выделенное. Option — тащат копию: она появляется с первым движением */
 function moveSession(uid, ev){
-  var at = overlayPoint(ev);
-  if(uid !== S.layer) selectLayer(uid);
-  /* на изогнутом холсте направляющие стоят среди изогнутого, а слой двигают плоским: не липнем */
-  var flat = screenFlattener(), p0 = flat(at), snaps = !bentCanvas();
-  var before = moveStep(), target = mover(), points = layerSnapPoints(), moved = false;
+  var at = overlayPoint(ev), copying = !!ev.altKey;
+  /* на плоской половине участников блока берут по одному */
+  if(paneRole() === 'flat' && blockOf(uid) && entered() !== blockOf(uid)) setSelection([uid], blockOf(uid));
+  var wasPicked = layerPicked(uid);
+  if(!wasPicked) setSelection([itemOf(uid)], blockOf(uid) === entered() ? entered() : '');
+  /* участника изогнутого блока двигают плоским, а направляющие стоят среди изогнутого: не липнет.
+     Блок целиком сдвигается на экране на столько же, на сколько плоским */
+  var alone = !!entered() && bentCanvas();
+  var flat = alone ? screenFlattener() : function(p){ return p; }, p0 = flat(at), snaps = !alone;
+  var target = null, before = null, added = null, points = null, moved = false;
+  function begin(){
+    if(copying){
+      added = selectionStep({op:'added'});
+      added.uids = pasteClip(copyItems(selected()), {dx:0, dy:0});
+      setSelection(added.uids.map(itemOf), entered());
+    }
+    target = selectionMover(); before = target.step(); points = layerSnapPoints();
+  }
   function done(){
     document.getElementById('hudDrag').textContent = '';
     render();                                   /* без refit(): вид не меняется */
@@ -203,7 +215,7 @@ function moveSession(uid, ev){
     move: function(e){
       var p = flat(overlayPoint(e));
       if(!moved && Math.hypot(p.x-p0.x, p.y-p0.y) < 3) return;
-      moved = true;
+      if(!moved){ moved = true; begin(); }
       var u = unitsPerPx(), dx = (p.x-p0.x)*u, dy = (p.y-p0.y)*u, allow = {x:true, y:true};
       if(e.shiftKey){
         if(Math.abs(dx) >= Math.abs(dy)){ dy = 0; allow.y = false; }
@@ -220,28 +232,38 @@ function moveSession(uid, ev){
       render();
     },
     end: function(){
-      if(!moved) selectFieldAt(at);
+      if(!moved){
+        /* щелчок по одному из нескольких оставляет его одного */
+        if(selected().length > 1) setSelection([itemOf(uid)], entered());
+        selectFieldAt(at);
+      }
+      else if(added) pushUndo(JSON.stringify(added));
       else if(target.moved()) pushUndo(before);
       done();
     },
     cancel: function(){
-      target.to(0, 0);
+      if(added){ takeLayers(added.uids); setSelection(added.sel, added.inside); }
+      else if(moved) target.to(0, 0);
       done();
     }
   };
 }
 function nudgeLayer(key, shift, repeat){
   var d = {ArrowLeft:[-1,0], ArrowRight:[1,0], ArrowUp:[0,-1], ArrowDown:[0,1]}[key];
-  if(!d || typingActive()) return false;
-  if(!repeat) pushUndo(moveStep());             /* удержание клавиши — один шаг отмены */
+  if(!d || typingActive() || !selected().length) return false;
+  var target = selectionMover();
+  if(!repeat) pushUndo(target.step());          /* удержание клавиши — один шаг отмены */
   var n = shift ? 10 : 1;
-  mover().to(d[0]*n, d[1]*n);
+  target.to(d[0]*n, d[1]*n);
   render();
   return true;
 }
 /* ниже выделения, интерлиньяжа и набора: они принадлежат выбранному слою */
 overlayTool(40, function(p){
   var uid = layerAt(p);
-  if(!uid || (S.kernMode && uid === S.layer)) return null;
-  return {key:'move-'+uid, cursor:'move', start:function(ev){ return moveSession(uid, ev); }};
-}, 'text');
+  if(!uid || (S.kernMode && textHere() && uid === S.layer && layerFocused())) return null;
+  return {key:'move-'+uid, cursor:'move', start:function(ev){
+    if(ev.shiftKey){ toggleSelected(itemOf(uid)); return null; }
+    return moveSession(uid, ev);
+  }};
+});

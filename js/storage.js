@@ -44,7 +44,17 @@ var STORE = (function(){
     }
   };
 })();
-var K_FONT='typewarp:font', K_STATE='typewarp:state';
+var K_FONT='typewarp:font';
+/* сохранения версии с метки before-layers только читаются: новая пишет под своими именами,
+   и после отката старая находит свою работу такой, какой оставила */
+var K_STATE='typewarp:state2', K_OLD_STATE='typewarp:state';
+/* старое читается, пока нового нет. Хранилище артефакта на отсутствующий ключ отвечает отказом;
+   в localStorage отказ — настоящая неудача, и подменять новое старым нельзя */
+function readSaved(key, oldKey){
+  function old(){ return STORE.get(oldKey,false); }
+  return STORE.get(key,false).then(function(r){ return (r && r.value) ? r : old(); },
+    function(e){ if(STORE_KIND === 'artifact') return old(); throw e; });
+}
 /* у localStorage запас куда меньше, чем у хранилища артефакта */
 var MAX_B64 = (STORE_KIND==='local' ? 2.2*1024*1024 : 4.4*1024*1024);
 var memInfo = document.getElementById('memInfo');
@@ -74,7 +84,7 @@ function scheduleSave(){
   clearTimeout(saveTimer);
   saveTimer = setTimeout(function(){
     var payload = {remember:false};
-    if(S.remember){ payload = packState(); payload.v = 12; }
+    if(S.remember){ payload = packState(); payload.v = 13; }
     STORE.set(K_STATE, JSON.stringify(payload), false).catch(function(){});
   }, 700);
 }
@@ -83,6 +93,7 @@ function forgetAll(){
   fontStore.clear();
   LIB = [];                    /* файлов больше нет — в списке им делать нечего */
   STORE['delete'](K_STATE,false).catch(function(){});
+  STORE['delete'](K_OLD_STATE,false).catch(function(){});
   memSay('Storage cleared. Saved states were kept.');
 }
 forgetBtn.addEventListener('click', function(){ forgetAll(); });
@@ -144,9 +155,11 @@ function migrateStateShape(st){
   if(st.lines && !st.layers) wrapLayer(st);   /* раньше композиция была одна */
   (st.layers||[]).forEach(straightenShape);
   straightenShape(st.plane);
+  carryPlane(st);
+  carryBlock(st);
   return st;
 }
-/* сохранённые настройки: цепочка 8 → 9 → 10 */
+/* сохранённые настройки: цепочка 8 → 9 → … → 13 */
 function migrateSettings(saved){
   if(!saved || saved.remember===false) return saved;
   /* в v9 интервалы поменялись ролями: чип строки стал интерлиньяжем внутри поля,
@@ -176,7 +189,7 @@ function migrateSettings(saved){
     if(saved.main===undefined) saved.main = 0;
   }
   migrateStateShape(saved);
-  saved.v = 12;
+  saved.v = 13;
   return saved;
 }
 
@@ -191,7 +204,7 @@ function restore(){
   }
   var bent = false;
   /* результат: удалось ли прочитать настройки (их отсутствие — тоже удача) */
-  return STORE.get(K_STATE,false).then(function(r){
+  return readSaved(K_STATE, K_OLD_STATE).then(function(r){
     if(!r || !r.value) return;
     var saved = JSON.parse(r.value);
     var before = STRAIGHTENED;

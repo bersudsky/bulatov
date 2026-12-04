@@ -1,6 +1,6 @@
 const test = require('node:test'), assert = require('node:assert/strict');
 const {load, plain} = require('./load');
-const FILES = ['js/state.js','js/colors.js','js/geometry.js','js/plane.js','js/render.js','js/overlay.js','js/panes.js',
+const FILES = ['js/state.js','js/colors.js','js/geometry.js','js/layers.js','js/selection.js','js/block.js','js/bend.js','js/editor.js','js/render.js','js/overlay.js','js/panes.js',
   'js/leading.js','js/resize.js','js/boxes.js'];
 
 test('every field with text gets one box, cap height to last baseline, blank fields none', () => {
@@ -23,15 +23,16 @@ test('with both layers on, the canvas itself holds the letters, the area outline
   c.updateZoomLabel = () => {}; c.scheduleSave = () => {}; c.drawOverlay = () => {};
   c.lineLayout = () => []; c.LAYOUT_X = []; c.kernSel = null; c.drag = {key:null};
   c.visibleShapes = () => [{uid:'l1', ink:'#ffffff', d:'M0 0Z'}];
-  c.font = {}; c.S.mesh = true; c.S.guides = true; c.S.kernMode = false;
+  c.font = {}; c.ensureLayers(); c.SEL = [c.S.layer]; c.S.mesh = true; c.S.guides = true; c.S.kernMode = false;
   c.geo = {bb:{x:0,y:0,w:100,h:50}, d:'M0 0Z', warped:[]};
   c.render(false);
   assert.deepEqual(made.sort(), ['g','g','path','path','rect','rect','rect','rect'].sort());
 });
 test('the area outline follows the warp all the way round and closes', () => {
   const c = load(FILES);
-  c.updateMatrix = () => {};
-  c.warpUV = (u, v) => [u, v + u*(1-u)];
+  c.updateMatrix = () => {}; c.ensureLayers(); c.SEL = [c.S.layer];
+  c.geo = {bb:{x:10, y:20, w:100, h:50}};
+  c.ownWarpUV = (u, v) => [u, v + u*(1-u)];
   const d = c.framePath({x:10, y:20, w:100, h:50});
   assert.ok(d.startsWith('M10.00 20.00'));
   assert.ok(d.endsWith('Z'));

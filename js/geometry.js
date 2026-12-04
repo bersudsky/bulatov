@@ -71,8 +71,10 @@ function mapShape(h, M, skew, box, u, v){
   var q = mapEnvelope(h, M, u, v);
   return skewUV(skew, box, q[0], q[1]);
 }
-/* изгиб слоя; на плоскости и в блоке слои лежат плоско, их форма не трогается. box — рамка,
-   в долях которой взяты u и v */
-function warpUV(u,v,box){
-  return (planeOn() || S.stack) ? [u,v] : mapShape(S.h, HMAT, S.skew, box || geo.bb, u, v);
+/* изгиб рабочего слоя; в блоке слои лежат плоско, их форма не трогается. box — рамка,
+   в долях которой взяты u и v. Из этого строятся фигуры слоёв */
+function ownWarpUV(u,v,box){
+  return S.blk ? [u,v] : mapShape(S.h, HMAT, S.skew, box || geo.bb, u, v);
 }
+/* то же там, где его видят инструменты: на плоской половине прямо */
+function warpUV(u,v,box){ return paneRole() === 'flat' ? [u,v] : ownWarpUV(u,v,box); }

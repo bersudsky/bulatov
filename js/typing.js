@@ -21,7 +21,7 @@ function redrawInPlace(){
     var cx = compositionCentre();
     /* в блоке на месте стоит линия выключки: за центром слоя вид не едет */
     if(typing && cx !== null){
-      if(typing.cx !== null && !S.stack) view.x += cx - typing.cx;
+      if(typing.cx !== null && !autoPlaced()) view.x += cx - typing.cx;
       typing.cx = cx;
     }
     render(false);
@@ -60,7 +60,7 @@ function editField(L){
   typeProxy.focus({preventScroll:true});
 }
 function startTyping(L, p){
-  if(!font || !geo.bb || S.kernMode || !L || !textHere()) return;
+  if(!font || !geo.bb || S.kernMode || !L || !textHere() || !layerFocused()) return;
   finishTyping();
   openPanelField(L);
   typing = {field:L, added:[], cx:compositionCentre(), wantX:null, caretAt:null};
@@ -96,6 +96,9 @@ function endTyping(){
 }
 /* двойной щелчок: по набираемому полю — слово, по другому тексту — начать набор там */
 function typingDoubleClick(p){
+  /* по участнику невошедшего блока — шаг внутрь: выделяется он сам */
+  var under = layerAt(p);
+  if(under && itemOf(under) !== under){ selectLayer(under); return true; }
   var L = fieldAt(p);
   if(typing && L === typing.field){
     var range = wordRange(typing.field.text, hitIndex(typingRows(), p));

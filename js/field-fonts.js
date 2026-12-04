@@ -72,7 +72,7 @@ function setLineFont(i, id, axes){
   var L = S.lines[i]; if(!L) return;
   putLineFont(L, id, axes);
   kernSel = null;
-  buildLineRows(); refit();
+  buildLineRows(); settle();
 }
 /* то же поле после ожидания: его могли переставить или удалить, а выбрать — уже другой слой */
 function setFieldFont(L, id, axes){

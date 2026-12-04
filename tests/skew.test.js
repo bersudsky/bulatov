@@ -51,30 +51,35 @@ test('skew leaves the stored points alone', () => {
 });
 test('a block member lies flat whatever its skew', () => {
   const c = one(); const d = c.geo.d;
-  c.S.skew = {x:20, y:13}; c.S.stack = true; c.recompute();
+  c.S.skew = {x:20, y:13}; c.S.blocks = [{id:'k', auto:false, gap:20, align:'center', x:0, top:0}]; c.S.blk = 'k'; c.recompute();
   assert.deepEqual(plain(c.warpUV(0, 0)), [0,0]);
 });
-test('the plane has its own skew and layers lie flat', () => {
-  const c = one(); c.S.skew = {x:30, y:0}; c.setPlane(true); c.setPlaneOpen(false);
+/* блок из обоих слоёв выделен: изгиб — его */
+function grouped(c){
+  const id = c.groupItems(['l1','b']); c.setSelection([id]); c.settleBends(c.visibleShapes());
+  return c.blockById(id);
+}
+test('a block has its own skew and its members lie flat', () => {
+  const c = one(); c.S.skew = {x:30, y:0}; const b = grouped(c); c.selectLayer('l1');
   assert.deepEqual(plain(c.warpUV(0, 0)), [0,0]);
-  c.S.plane.skew = {x:20, y:13}; c.recompute(); c.syncPlane();
-  const b = c.planeCurrentBox(), p = c.planePoint([b.x, b.y]);
-  close(p[0], b.x + b.h/2*Math.tan(20*Math.PI/180));
-  close(p[1], b.y + b.w/2*Math.tan(13*Math.PI/180));
+  b.skew = {x:20, y:13}; c.recompute(); c.settleBends(c.visibleShapes());
+  const r = c.bendBox(b.id), p = c.blockMapper(b, r)([r.x, r.y]);
+  close(p[0], r.x + r.h/2*Math.tan(20*Math.PI/180));
+  close(p[1], r.y + r.w/2*Math.tan(13*Math.PI/180));
   c.screenToCanvas = (x, y) => ({x:x, y:y}); c.canvasToScreen = (x, y) => ({x:x, y:y});
   const back = c.flatCanvas({x:p[0], y:p[1]});
-  close(back.x, b.x, 0.01); close(back.y, b.y, 0.01);
+  close(back.x, r.x, 0.01); close(back.y, r.y, 0.01);
 });
 test('exported SVG carries the skew', () => {
   const c = one(); const a = c.svgString();
   c.S.skew = {x:20, y:0}; c.recompute();
   assert.notEqual(c.svgString(), a);
 });
-test('a plane corner dragged over skew lands under the pointer', () => {
-  const c = one(); c.setPlane(true); c.setPlaneOpen(false); c.S.snap = false;
-  c.S.plane.skew = {x:20, y:13}; c.recompute(); c.syncPlane();
+test('a block corner dragged over skew lands under the pointer', () => {
+  const c = one(); const b = grouped(c); c.S.snap = false;
+  b.skew = {x:20, y:13}; c.recompute(); c.settleBends(c.visibleShapes());
   const at = c.hPos('c10');
-  c.S.plane.h.c10 = c.pointTarget({x:at[0]+30, y:at[1]-45});
+  b.h.c10 = c.pointTarget({x:at[0]+30, y:at[1]-45});
   const now = c.hPos('c10');
   close(now[0], at[0]+30); close(now[1], at[1]-45);
 });

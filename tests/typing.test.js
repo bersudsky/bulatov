@@ -2,9 +2,9 @@ const test = require('node:test'), assert = require('node:assert/strict');
 const fs = require('fs'), vm = require('vm');
 const {load, plain} = require('./load');
 const {fakeFont} = require('./fakes');
-const FILES = ['js/state.js','js/layers.js','js/plane.js','js/colors.js','js/geometry.js','js/font-library.js','js/metrics.js','js/layout.js',
+const FILES = ['js/state.js','js/layers.js','js/selection-math.js','js/selection.js','js/block-math.js','js/block.js','js/bend.js','js/editor.js','js/colors.js','js/geometry.js','js/font-library.js','js/metrics.js','js/layout.js',
   'js/curves.js','js/render.js','js/overlay.js','js/panes.js','js/rulers.js','js/guide-math.js','js/guides.js','js/guide-popup.js','js/guide-sets.js','js/handles.js',
-  'js/reorder.js','js/lines-panel.js','js/field-fonts.js','js/leading.js','js/resize.js','js/caret.js'];
+  'js/reorder.js','js/lines-panel.js','js/field-fonts.js','js/leading.js','js/resize.js','js/boxes.js','js/caret.js','js/layers-view.js'];
 
 function setup(){
   const c = load(FILES);
@@ -31,6 +31,7 @@ function setup(){
   c.S.lines = [{text:'ABCD', scale:100, vscale:100, gap:100, space:120, track:0}];
   c.S.box = 'ink';
   c.recompute();
+  c.ensureLayers(); c.SEL = [c.S.layer];
   const key = (name, extra) => {
     const ev = Object.assign({key:name, prevented:false, preventDefault(){ this.prevented = true; },
       stopPropagation(){}}, extra);

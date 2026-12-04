@@ -15,8 +15,14 @@
 .lyrbtn[disabled]{opacity:.35;pointer-events:none}
 .lyrdel{font-size:16px;line-height:1}
 .lyrname:focus-visible,.lyrbtn:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
-/* Block: members in the list, the gap and alignment of the block under it. */
-.lyrblk.on,.lyrblk.on:hover{background:var(--ink);color:#fff}
+/* Blocks: a block row over its indented members; Group, then the settings of the block. */
+.lyr.grp .lyrname{font-weight:600}
+.lyr.member{margin-left:var(--s4)}
+.layerbtns{display:flex;gap:var(--s2)}
+.layerbtns .btn{flex:1}
+#blockRow{margin-top:var(--s2)}
+#blockRow[hidden]{display:none}
+#blockUngroup{margin-top:var(--s2)}
 .blockrow{display:flex;gap:var(--s2);margin-top:var(--s2)}
 .blockrow[hidden]{display:none}
 .blockrow .lchip,.blockrow .seg{flex:1}

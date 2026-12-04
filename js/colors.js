@@ -48,6 +48,7 @@ Object.keys(COLOR_FIELDS).forEach(function(key){
   hex.addEventListener('change', function(){ setColor(key, hex.value); });
 });
 document.getElementById('swapColors').addEventListener('click', function(){
+  if(!layerFocused()) return;
   var bg = S.bg; S.bg = S.ink; S.ink = bg;
   syncColorsUI(); render(false);
 });

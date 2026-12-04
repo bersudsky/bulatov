@@ -2,11 +2,20 @@
 "use strict";
 
 /* ---------- экспорт ---------- */
-/* все видимые слои, от заднего к переднему, каждый своим контуром и цветом */
-function svgString(scale){
+/* что уходит в файл: выделенные видимые слои, а без выделения все видимые. От заднего к переднему */
+function exportUids(){
+  var picked = selectedUids();
+  return visibleLayers().map(function(r){ return r.uid; }).filter(function(uid){
+    return !picked.length || picked.indexOf(uid) >= 0;
+  });
+}
+/* каждый слой своим контуром и цветом, участник изогнутого блока — уже изогнутым */
+function svgString(scale, uids){
   scale = scale||1;
-  var shapes = visibleShapes(); if(!shapes.length) return '';
-  var plane = planeOn() && !!planeRecompute(shapes);
+  uids = uids || exportUids();
+  var all = visibleShapes();
+  settleBends(all);                          /* рамки блоков — по всем участникам, не только взятым */
+  var shapes = all.filter(function(s){ return uids.indexOf(s.uid) >= 0; }); if(!shapes.length) return '';
   /* контуры для файла плотнее холстовых */
   shapes = shapes.map(function(s){
     return withLayer(s.uid, function(){
@@ -14,12 +23,20 @@ function svgString(scale){
       recompute();
       var o = layerOutline(40);
       var fine = {uid:s.uid, ink:s.ink, frame:s.frame, subs:o.subs, warped:o.warped};
-      if(plane) return bendShape(fine);
+      var over = bendOver(s.uid);
+      if(over) return bendShape(fine, over.block, over.box);
       fine.d = curveFrom(o.subs, o.warped, Math.max(geo.bb.h*0.0012, 0.005));
       return fine;
     });
   });
-  var b = !S.expFrame ? null : plane ? planeBounds() : unionRect(shapes.map(function(s){ return s.frame; }));
+  /* рамка изогнутого блока, взятого целиком, — его огибающая, а не одни буквы */
+  function whole(id){
+    return all.every(function(s){ return blockOf(s.uid) !== id || uids.indexOf(s.uid) >= 0; });
+  }
+  var b = !S.expFrame ? null : unionRect(shapes.map(function(s){
+    var over = bendOver(s.uid);
+    return over && whole(over.block.id) ? bendBounds(over.block, over.box) : s.frame;
+  }));
   if(!b){
     var minX=1e9,minY=1e9,maxX=-1e9,maxY=-1e9;
     shapes.forEach(function(s){ s.warped.forEach(function(sp){ sp.forEach(function(p){
@@ -41,13 +58,19 @@ function download(blob, name){
   setTimeout(function(){URL.revokeObjectURL(url); a.remove();},400);
 }
 function baseName(){
-  var back = visibleLayers()[0];
-  var lines = back.uid === S.layer ? S.lines : back.lines;
+  var uid = exportUids()[0] || S.layer;
+  var lines = uid === S.layer ? S.lines : layerRecord(uid).lines;
   return ((lines&&lines[0]&&lines[0].text)||'text').slice(0,24).replace(/[^\wА-Яа-яЁё-]+/g,'_') || 'warp';
 }
 
+/* кнопки называют, что скачается */
+function syncExportButtons(){
+  var part = selected().length ? 'selection ' : '';
+  document.getElementById('exSvg').textContent = 'Download ' + part + 'SVG';
+  document.getElementById('exPng').textContent = 'Download ' + part + 'PNG ×2';
+}
 document.getElementById('exSvg').addEventListener('click',function(){
-  if(!visibleShapes().length) return;
+  if(!exportUids().length || !svgString()) return;
   download(new Blob([svgString()],{type:'image/svg+xml'}), baseName()+'.svg');
 });
 function showCode(s){
@@ -57,7 +80,7 @@ function showCode(s){
 document.getElementById('dlgClose').addEventListener('click',function(){document.getElementById('dlg').close();});
 
 document.getElementById('exPng').addEventListener('click',function(){
-  if(!visibleShapes().length) return;
+  if(!exportUids().length || !svgString()) return;
   var s=svgString(2), img=new Image();
   img.onload=function(){
     var c=document.createElement('canvas');

@@ -10,7 +10,7 @@ function memoryStorage(init){
 const LEGACY = JSON.stringify({name:'old.ttf', size:3, b64:Buffer.from('abc').toString('base64')});
 function setup(init){
   const ls = memoryStorage(init);
-  const c = load(['js/state.js','js/layers.js','js/plane.js','js/font-library.js','js/metrics.js','js/storage.js','js/font-store.js'],
+  const c = load(['js/state.js','js/layers.js','js/bend.js','js/editor.js','js/font-library.js','js/metrics.js','js/block-math.js','js/carry-over.js','js/storage.js','js/font-store.js'],
                  {localStorage:ls, atob, btoa});
   c.opentype = {parse: buf => {
     const [family, style, weight] = Buffer.from(buf).toString().split('|');
@@ -72,7 +72,7 @@ test('inside a Claude artifact fonts stay in window.storage even if IndexedDB op
   const storage = {get:async k => m.has(k) ? {value:m.get(k)} : null, set:async (k,v) => { m.set(k,v); },
     delete:async k => { m.delete(k); }, list:async p => ({keys:[...m.keys()].filter(k => k.startsWith(p))})};
   let opened = false;
-  const c = load(['js/state.js','js/layers.js','js/plane.js','js/font-library.js','js/storage.js','js/font-store.js'],
+  const c = load(['js/state.js','js/layers.js','js/bend.js','js/editor.js','js/font-library.js','js/block-math.js','js/carry-over.js','js/storage.js','js/font-store.js'],
     {storage, atob, btoa, indexedDB:{open(){ opened = true; return {}; }}});
   const ok = await Promise.race([
     c.fontStore.put({id:'x', name:'n', size:3, buf:new TextEncoder().encode('abc').buffer}),
@@ -87,7 +87,7 @@ function booting(extra){
   const {c, ls} = setup(extra);
   const removed = [];
   c.PRESETS = [];
-  ['refreshCapChips','buildLineRows','showFontCard','refit','render','renderFontsPanel'].forEach(n => c[n] = () => {});
+  ['refreshCapChips','buildLineRows','showFontCard','refit','settle','render','renderFontsPanel'].forEach(n => c[n] = () => {});
   const orig = c.fontStore.remove;
   c.fontStore.remove = async id => { removed.push(id); return orig.call(c.fontStore, id); };
   return {c, ls, removed};

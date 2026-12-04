@@ -1,24 +1,36 @@
-/* Layers list in the panel: select, show or hide, duplicate, delete, add, drag to reorder. */
+/* Layers list in the panel: blocks with their members; select, show or hide, duplicate, delete, add, drag. */
 "use strict";
 
 /* ---------- список слоёв ---------- */
 var layerHost = document.getElementById('layerRows');
 var layerHTML = null;
 
-/* верхняя строка — передний слой */
+function rowButtons(shown, what, noDelete){
+  return '<button type="button" class="lyrbtn" data-act="eye" title="Show or hide '+what+'">'+(shown ? 'Hide' : 'Show')+'</button>'+
+    '<button type="button" class="lyrbtn" data-act="dup" title="Duplicate '+what+'">Copy</button>'+
+    '<button type="button" class="lyrbtn lyrdel" data-act="del" title="Delete '+what+'"'+(noDelete ? ' disabled' : '')+'>×</button>';
+}
+function blockShown(id){
+  return blockMembers(id).some(function(r){ return r.uid === S.layer || r.visible; });
+}
+function blockRowHTML(id){
+  var shown = blockShown(id), n = S.blocks.indexOf(blockById(id)) + 1;
+  return '<div class="lyr grp'+(selected().indexOf(id) >= 0 ? ' on' : '')+(shown ? '' : ' off')+'" data-blk="'+escHtml(id)+'">'+
+    '<button type="button" class="lyrname" data-act="pick">Block '+n+'</button>'+
+    rowButtons(shown, 'block', blockMembers(id).length === S.layers.length)+'</div>';
+}
+/* верхняя строка — передний слой; над участниками стоит строка их блока */
 function layerRowsHTML(){
   ensureLayers();
-  var last = S.layers.length < 2;
+  var last = S.layers.length < 2, block = '';
   return S.layers.slice().reverse().map(function(r){
-    var on = r.uid === S.layer, shown = on || r.visible, uid = escHtml(r.uid);
-    return '<div class="lyr'+(on ? ' on' : '')+(shown ? '' : ' off')+'" data-uid="'+uid+'">'+
-      '<i class="lyrdot" style="background:'+escHtml(on ? S.ink : r.ink)+'"></i>'+
+    var out = r.uid === S.layer, shown = out || r.visible, uid = escHtml(r.uid), blk = blkOf(r);
+    var head = blk && blk !== block ? blockRowHTML(blk) : '';
+    block = blk;
+    return head+'<div class="lyr'+(blk ? ' member' : '')+(selected().indexOf(r.uid) >= 0 ? ' on' : '')+(shown ? '' : ' off')+'" data-uid="'+uid+'">'+
+      '<i class="lyrdot" style="background:'+escHtml(out ? S.ink : r.ink)+'"></i>'+
       '<button type="button" class="lyrname" data-act="pick">'+escHtml(layerName(r))+'</button>'+
-      '<button type="button" class="lyrbtn lyrblk'+(isMember(r) ? ' on' : '')+'" data-act="block" title="Keep this layer in the block">Block</button>'+
-      '<button type="button" class="lyrbtn" data-act="eye" title="Show or hide layer">'+(shown ? 'Hide' : 'Show')+'</button>'+
-      '<button type="button" class="lyrbtn" data-act="dup" title="Duplicate layer">Copy</button>'+
-      '<button type="button" class="lyrbtn lyrdel" data-act="del" title="Delete layer"'+(last ? ' disabled' : '')+'>×</button>'+
-    '</div>';
+      rowButtons(shown, 'layer', last)+'</div>';
   }).join('');
 }
 /* перестраивается, только когда что-то в списке изменилось: вызывается на каждой отрисовке */
@@ -32,24 +44,34 @@ function newLayerY(){
   var f = geo.bb ? frameBounds() : null;
   return (f ? f.y + f.h : S.y) + lineCapExact(S.lines[S.main] || S.lines[0])*1.35;
 }
-function layersChanged(){ resetSelection(); syncUI(); refit(); }
+function layersChanged(){ pruneSelection(); resetSelection(); syncUI(); settle(); }
 function pushLayerStep(step){ pushUndo(JSON.stringify(step)); }
+/* внутри блока новый слой входит в него; без выделения и за краем вида встаёт в середину */
 function addLayerAction(){
   finishTyping(); ensureLayers();
-  var prev = S.layer, r = addLayer(newLayerY());
+  var prev = S.layer, inside = entered(), nothing = !selected().length, r = addLayer(newLayerY());
+  if(!inside && r.blk){
+    var was = r.blk;
+    setMember(r.uid, '');
+    S.layers.splice(layerIndex(r.uid), 1);
+    S.layers.splice(layerIndex(blockMembers(was)[0].uid) + 1, 0, r);
+  }
+  var seen = view, c = viewCenter();
+  if(!S.blk && (nothing || S.x < seen.x || S.x > seen.x+seen.w || S.y < seen.y || S.y > seen.y+seen.h)){ S.x = c.x; S.y = c.y; }
   pushLayerStep({op:'add', uid:r.uid, prev:prev});
-  layersChanged();
+  selectLayer(r.uid); layersChanged();
 }
 function duplicateLayerAction(uid){
   finishTyping(); ensureLayers();
   var prev = S.layer, r = duplicateLayer(uid); if(!r) return;
   pushLayerStep({op:'add', uid:r.uid, prev:prev});
-  layersChanged();
+  selectLayer(r.uid); layersChanged();
 }
 function deleteLayerAction(uid){
   finishTyping(); ensureLayers();
-  var prev = S.layer, gone = deleteLayer(uid); if(!gone) return;
-  pushLayerStep({op:'delete', record:gone.record, index:gone.index, prev:prev});
+  var prev = S.layer, blocks = JSON.parse(JSON.stringify(S.blocks)), gone = deleteLayer(uid); if(!gone) return;
+  pruneBlocks();
+  pushLayerStep({op:'delete', record:gone.record, index:gone.index, prev:prev, blocks:blocks});
   layersChanged();
 }
 function toggleLayerAction(uid){
@@ -58,24 +80,57 @@ function toggleLayerAction(uid){
   var was = S.layer;
   if(!setLayerVisible(uid, !(uid === S.layer || r.visible))) return;
   if(S.layer !== was) resetSelection();
-  syncUI(); render();
+  pruneSelection(); syncUI(); render();
+}
+/* строка блока действует на всех участников разом */
+function toggleBlockAction(id){
+  finishTyping();
+  var on = !blockShown(id), was = S.layer;
+  blockMembers(id).forEach(function(r){ setLayerVisible(r.uid, on); });
+  if(S.layer !== was) resetSelection();
+  pruneSelection(); syncUI(); render();
+}
+/* скрытый блок выделить нечем, но копию с его строки сделать можно */
+function duplicateBlockAction(id){
+  finishTyping(); setSelection([id]); addCopies(copyItems([id]));
+}
+function deleteBlockAction(id){
+  finishTyping(); setSelection([id]); deleteLayers(itemLayers(id));
+}
+/* перетащили строку: from и to — {uid} или {blk} */
+function dragRows(from, to){
+  finishTyping(); ensureLayers();
+  var list = orderList(), plan = dragPlan(list, from, to);
+  if(plan === list) return;
+  var step = blocksStep();
+  var joined = plan.filter(function(it){ return it.blk && it.blk !== blkOf(layerRecord(it.uid)); });
+  applyOrder(plan);
+  joined.forEach(function(it){ var b = blockById(it.blk); if(b.auto) alignFields(it.uid, b.align); });
+  pruneBlocks();
+  pushUndo(step);
+  pruneSelection(); syncUI(); render();
 }
 function orderLayerAction(from, to){
-  finishTyping(); ensureLayers();
-  pushLayerStep({op:'order', order:S.layers.map(function(r){ return r.uid; })});
-  orderLayer(from, to);
-  syncUI(); render();
+  ensureLayers();
+  dragRows({uid:S.layers[from].uid}, {uid:S.layers[to].uid});
 }
 layerHost.addEventListener('click', function(ev){
   var row = ev.target.closest('.lyr'); if(!row) return;
-  var b = ev.target.closest('button'), act = b ? b.dataset.act : 'pick', uid = row.dataset.uid;
-  if(act === 'block') toggleBlockAction(uid);
+  var b = ev.target.closest('button'), act = b ? b.dataset.act : 'pick';
+  var uid = row.dataset.uid, blk = row.dataset.blk, many = ev.shiftKey || ev.metaKey || ev.ctrlKey;
+  if(blk){
+    if(act === 'eye') toggleBlockAction(blk);
+    else if(act === 'dup') duplicateBlockAction(blk);
+    else if(act === 'del') deleteBlockAction(blk);
+    else if(many) toggleSelected(blk);
+    else setSelection([blk]);
+  }
   else if(act === 'eye') toggleLayerAction(uid);
   else if(act === 'dup') duplicateLayerAction(uid);
   else if(act === 'del') deleteLayerAction(uid);
-  else if(uid !== S.layer) selectLayer(uid);
+  else if(many) toggleSelected(itemOf(uid));
+  else if(focusLayer() !== uid) selectLayer(uid);
 });
-reorderable(layerHost, {row:'.lyr', skip:'.lyrbtn', move:function(from, to){
-  orderLayerAction(layerIndex(from.dataset.uid), layerIndex(to.dataset.uid));
-}});
+function rowRef(row){ return row.dataset.blk ? {blk:row.dataset.blk} : {uid:row.dataset.uid}; }
+reorderable(layerHost, {row:'.lyr', skip:'.lyrbtn', move:function(from, to){ dragRows(rowRef(from), rowRef(to)); }});
 document.getElementById('layerAdd').addEventListener('click', function(){ addLayerAction(); });

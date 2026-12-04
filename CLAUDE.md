@@ -1,7 +1,7 @@
 # Type Warp
 
-Browser tool that warps a font's outlines with a 4-point envelope and a skew over it, one per layer,
-and exports SVG/PNG.
+Browser tool that sets text layers on a free canvas, warps their outlines with a 4-point envelope and
+a skew over it (one per free layer or block), and exports SVG/PNG.
 Static site, no build step. Live at https://bersudsky.github.io/bulatov/ (GitHub Pages, `main`, repo root).
 
 ## Where things live
@@ -13,18 +13,21 @@ Open only the file for the mechanic you are changing.
 | `index.html` | Markup only. Load order of scripts matters. |
 | `js/state.js` | Settings object `S`, defaults, canvas `view`. Loaded first. |
 | `js/colors.js` | Background and text colors, palette for canvas chrome (`chrome()`). |
-| `js/layers.js` | Layer records, the selected one checked out into `S`, structure changes, undo steps of layers, reset. |
-| `js/block-math.js` | Block arithmetic: places of members, bounds, where a joining layer goes. Pure. |
-| `js/block.js` | The block: members, measuring, settling, join, leave, alignment, place, undo step. |
+| `js/layers.js` | Layer records, the working one checked out into `S`, structure changes, undo steps of layers, reset. |
+| `js/selection-math.js` | Toggling a selection, rectangle hits. Pure. |
+| `js/selection.js` | What is selected (none, one, several items), the block stepped into, the focused layer. |
+| `js/block-math.js` | Block arithmetic: places of members, bounds, list order of members, drag plan. Pure. |
+| `js/block.js` | Block records: members, measuring, auto layout, group, ungroup, join, place, undo step. |
+| `js/bend.js` | A block's bend: frame, mapping of members, screen mapping for tools, whose points are shown. |
+| `js/editor.js` | The flat editor of one item: pane roles, what each pane draws, open, close, follow the selection. |
 | `js/geometry.js` | Envelope math: four corners (bilinear, or homography in Converging mode), skew over them, `warpUV()`. |
 | `js/font-library.js` | Registry of parsed fonts (`FONTS`), the library index (`LIB`), families and styles, metrics per font, `fontFor(line)`. |
-| `js/plane.js` | Plane mode: one envelope around the flat composition, the pane role, `envelope()`, bent shapes. |
 | `js/metrics.js` | Cap height, x-height, ascender, descender; Vertical trim frame. |
 | `js/layout.js` | Text fields and wrapped rows, Line height, Leading, kerning, glyph outlines (`charCommands`). |
 | `js/curves.js` | Refits warped polylines into Bezier curves for display and export. |
 | `js/render.js` | `recompute()`, `render()`, `refit()`, `fitView()`. Letters, kerning cursor, area outline, envelope points (`hPos()`). |
 | `js/overlay.js` | `#overlay` above the canvas: screen coordinates, layers, pointer tools by priority. |
-| `js/panes.js` | Flat and bent panes while the plane is on: current and active pane, markup, divider. |
+| `js/panes.js` | Flat and bent panes while the editor is open: current and active pane, markup, divider. |
 | `js/rulers.js` | Rulers, their zero point, `fitViewBox()`. |
 | `js/letter-points.js` | Nodes and curve tips of the warped letters that guides stick to. |
 | `js/guide-math.js` | Every guide record as a line; angles, projection, crossings, snapping points and shifts to guides. Pure. |
@@ -36,18 +39,21 @@ Open only the file for the mechanic you are changing.
 | `js/boxes.js` | Boxes layer: one warped outline per text field. |
 | `js/caret.js` | Cursor math for typing on the canvas (pure functions). |
 | `js/typing.js` | Typing on the canvas: hidden textarea, caret and selection along the warp. |
-| `js/layers-view.js` | Shapes of all visible layers (unselected ones cached), selecting and moving layers on the canvas. |
+| `js/layers-view.js` | Shapes of all visible layers (others cached), hit testing and moving the selection on the canvas. |
+| `js/item-ops.js` | Move, copy, paste, duplicate, delete, select all, group keys, and their undo. |
+| `js/marquee.js` | Selection rectangle, Space panning, outlines of selected items. |
 | `js/view-toggles.js` | Canvas buttons for Points (`S.mesh`) and Boxes (`S.guides`), Shift+G. |
 | `js/viewport.js` | Zoom, pan, keyboard shortcuts, resize. |
 | `js/handles.js` | Point dragging, snapping to whole degrees, manual kerning, undo. |
-| `js/export.js` | SVG and PNG export. |
+| `js/export.js` | SVG and PNG export of the selection, or of all visible layers. |
 | `js/controls.js` | Number scrubbing, sliders, toggles, skew, Reset all, `syncUI()`. |
 | `js/reorder.js` | Drag to reorder rows of the layers and text lists, on pointer events (no native drag and drop). |
 | `js/lines-panel.js` | Text panel blocks (one open at a time): chips, alignment, reorder. |
+| `js/carry-over.js` | Saves of the version tagged `before-layers`: its Plane and single block become block records. Pure. |
 | `js/storage.js` | Settings persistence and migrations: artifact `window.storage` or `localStorage`. Keys `typewarp:*`. |
 | `js/font-store.js` | Font bytes in IndexedDB (old storage as fallback), the library index, `ensureFont()`, legacy migration, startup. |
 | `js/layers-panel.js` | Layers list: select, show or hide, duplicate, delete, add, reorder. |
-| `js/block-panel.js` | Block buttons, the gap and alignment row, the Distortion hint. |
+| `js/block-panel.js` | Group button, the Block section (auto layout, gap, alignment, ungroup), greyed-out parts. |
 | `js/field-fonts.js` | Family and style pickers of a text field, shared list builders, file dialog, file drop. |
 | `js/presets.js` | Saved states and sets of four mirrored variations. |
 | `js/font.js` | Adding font files (several at once) to the library, and the font card. |
@@ -55,7 +61,7 @@ Open only the file for the mechanic you are changing.
 | `js/google-catalog.js` | Google Fonts catalog (`data/google-fonts.json`), filtering, file URLs, downloading a family. |
 | `js/google-dialog.js` | Google Fonts dialog: search, filters, list, Add. |
 | `js/main.js` | Startup. Loaded last. |
-| `css/*.css` | Split by area, loaded in cascade order: base, panel, lines, layers, fonts, controls, states, stage, panes, overlay, guides. |
+| `css/*.css` | Split by area, loaded in cascade order: base, panel, lines, layers, selection, fonts, controls, states, stage, panes, overlay, guides. |
 
 `tools/build-google-catalog.py` regenerates `data/google-fonts.json` (run when the list should be refreshed).
 
@@ -63,36 +69,45 @@ Checks for pure logic: `node --test tests/` (no dependencies). Not needed to run
 
 ## How the code is wired
 
-- Layers: `S.layers` holds records back to front. The selected layer is checked out into the
-  `LAYER_KEYS` of `S` and into `PREV`, and its record is stale: read it through `layerLines()`,
-  `stowLayer()` or `packState()`. `packState()` first fits every layer, hidden ones
-  included, to its current frame (`settleLayers()`), because the frame is not saved. A new per-layer setting goes into `LAYER_KEYS`; anything saved
-  goes through `packState()`; loading is followed by `adoptLayers()`. Touch another layer only
-  inside `withLayer()`. Fields of all layers: `allLines()`.
-- The block (`S.block`, per layer `S.stack`): `recompute()` starts with `settleBlock()`, which writes
-  members' `x,y` into the layers (not inside `withLayer()`, counted by `AWAY`). So move a member
-  through `S.block`, never through its `x,y`. List order is block order. Members are flat like
-  layers under the plane; `flatMember()` is a member with no points to edit.
+- Layers: `S.layers` holds records back to front. The working layer `S.layer` is always checked out
+  into the `LAYER_KEYS` of `S` and into `PREV`, and its record is stale: read it through
+  `layerLines()`, `stowLayer()` or `packState()`. `packState()` first fits every layer, hidden ones
+  included, to its current frame (`settleLayers()`), because the frame is not saved. A new per-layer
+  setting goes into `LAYER_KEYS`; anything saved goes through `packState()`; loading is followed by
+  `adoptLayers()`. Touch another layer only inside `withLayer()`. Fields of all layers: `allLines()`.
+- Selection (`selection.js`) is separate from the working layer, is not saved and is not an undo
+  step. An item is a free layer or a block; inside a block (`entered()`) its members are items. Layer
+  tools (points, boxes, size, leading, typing, kerning, Text panel) act only when `layerFocused()`.
+  Change it through `setSelection()` / `selectLayer()`.
+- Blocks: `S.blocks` records, a layer names its block in `blk` (`''` free). Members stand together in
+  the list. With `auto` on, `recompute()` starts with `settleBlocks()`, which writes members' `x,y`
+  (not inside `withLayer()`, counted by `AWAY`): move such a member through its block, never through
+  its `x,y`.
+- Bends: a free layer keeps `h`, `skew`, `mode`; a block keeps its own on its record, and its members
+  are flat (their own are set aside until Ungroup). `settleBends(shapes)` fits each block's `h` to
+  the union of its visible members' flat boxes before anything is drawn or exported. Layer shapes are
+  built flat for members (`ownWarpUV`); what a pane shows is `paneShapes()` / `paneShape()`. Code
+  that edits a shape takes its target from `bendOwner()` / `envelope()`, never from `S.h` directly.
+- Text and layout tools compute in the working layer's own space: points go to the screen through
+  `shownPoint()` (the block's bend) and come back through `screenFlattener()`. `warpUV()` is straight
+  on the flat pane.
 - Layer position is applied inside the layout (`S.x`, `S.y`), so geometry is in canvas coordinates
   and the ruler zero is fixed.
 - Letters and the area outline have `pointer-events: none`: a redraw during a press must not remove
   the pressed node, or the browser drops the double-click.
-- Plane mode (`S.plane`): `on` — the plane exists, `open` — the flat editor is shown (`planeOpen()`);
-  closed, the single canvas has the `bent` role and still
-  has the text tools (`textHere()`): their geometry stays flat and goes to the screen through
-  `shownPoint()`, back through `screenFlattener()`. While on, a layer's own warp is identity and its stored `h` and `frame`
-  stay untouched; the plane is a second envelope applied to the flat outlines. Code that edits the
-  shape (4 points, skew) takes its target from `envelope()`, never from `S.h` or `geo.bb` directly.
+- The flat editor (`editor.js`) holds one item; whether it is open is not saved, `S.editor` keeps its
+  guides and divider. `followSelection()` in `render()` retargets or closes it.
 - Two canvases: `svg`, `overlayEl` and `view` point at the current pane. Listen with `canvasOn()`,
   never on `svg`; work on a given pane inside `withPane()`. `paneRole()` is `normal`, `flat` or
   `bent`. Nothing `packState()` saves may depend on the current pane. Typing runs in the main pane.
 - Guides are read and written through `paneGuides()` / `setPaneGuides()`: the flat pane has its own
-  list (`S.plane.guides`), the normal canvas and the bent pane share `S.rulerGuides`.
+  list (`S.editor.guides`), the normal canvas and the bent pane share `S.rulerGuides`.
 - Classic scripts with `defer`, sharing one global scope. No modules, so the page also opens from disk.
 - A file may call functions from any other file inside event handlers. Code that runs at load time
   may only use what is defined in the same or an earlier file. Startup calls belong in `main.js`.
-- After any change that alters geometry call `refit()` (recompute, fit view, draw), or `render()` to redraw.
-- Shape is `h` (4 corners) plus `skew` (`{x,y}` degrees) on a layer or on `S.plane`. `mapShape()`
+- After an edit call `settle()` or `render()`: the view stays put. `refit()` (recompute, fit, draw) is
+  only for startup, applying a State and opening or closing the editor.
+- Shape is `h` (4 corners) plus `skew` (`{x,y}` degrees) on a layer or on a block. `mapShape()`
   applies corners, then skew around the frame centre. A stored corner is not where it is seen: use
   `hPos()`, and go back with `unskewUV()` (see `pointTarget()`). Skew undo is its own step
   (`{op:'skew'}`); point snapshots never carry skew.
@@ -125,8 +140,10 @@ Checks for pure logic: `node --test tests/` (no dependencies). Not needed to run
   re-read once at startup.
 - Field fonts: state stores only `L.font` (an id). Use `fontFor(L)`, never the global `font`,
   for anything that depends on a field's glyphs or metrics.
-- Saved state format version is in `storage.js` (`payload.v`); migrate old versions there, never drop data.
-  `migrateStateShape()` must stay idempotent: it runs on settings and on every saved state.
+- Saved state format version is in `storage.js` (`payload.v`, now 13); migrate old versions there,
+  never drop data. `migrateStateShape()` must stay idempotent: it runs on settings and on every saved
+  state. The version tagged `before-layers` saves under `typewarp:state` and `typewarp:presets`: those
+  keys are only read (when the new ones are absent), never written, so a rollback finds its work.
 - After editing CSS or JS, bump `?v=` on the links in `index.html` so browsers fetch the new files.
 
 ## Rules

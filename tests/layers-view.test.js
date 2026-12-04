@@ -35,7 +35,7 @@ test('a new default font redraws unselected layers and keeps their edge angles',
   assert.ok(Math.abs(angle() - before) < 1e-9);
 });
 test('export holds each layer in its own color, back to front, with joint bounds', () => {
-  const c = view(['js/export.js']);
+  const c = view(['js/export.js']); c.SEL = [];
   const svg = c.svgString();
   assert.deepEqual([...svg.matchAll(/fill="(#[0-9a-f]{6})"/g)].map(m => m[1]), ['#f4f3ef','#ff0000']);
   const u = c.unionRect(c.visibleShapes().map(s => s.frame));

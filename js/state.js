@@ -17,16 +17,14 @@ var S = {
   lines:[{text:'TYPE WARP', scale:100, vscale:100, align:null, gap:100, space:120, track:0}],
   main:0,
   x:0, y:0,                     /* где стоит выбранный слой */
-  stack:false,                  /* выбранный слой в блоке: место даёт блок, форма прямая */
+  blk:'',                       /* блок выбранного слоя; в блоке форма прямая */
   layers:[], layer:'',          /* записи слоёв от заднего к переднему и выбранный */
   vscaleAll:100,
   h:defaultHandles(), skew:noSkew(), mode:'persp', box:'metrics', capBox:true, snap:true, vlock:false, kernMode:false, expFrame:true,
   mesh:true, guides:false, rulers:true, rulerGuides:[], bg:'#16161a', ink:'#f4f3ef', remember:true,
-  /* блок слоёв: gap — просвет между буквами соседей, x — линия выключки, top — верх */
-  block:{gap:20, align:'center', x:0, top:0},
-  /* плоскость: одна огибающая на всю композицию. on — она есть, open — открыт плоский
-     редактор; guides — направляющие плоской части, split — доля ширины под неё */
-  plane:{on:false, open:true, h:defaultHandles(), skew:noSkew(), mode:'persp', frame:null, guides:[], split:0.5}
+  blocks:[],                    /* записи блоков, см. block.js */
+  /* плоский редактор: свои направляющие и доля ширины под плоскую половину */
+  editor:{split:0.5, guides:[]}
 };
 var QUALITY = 8;   /* плотность выборки контура */
 var DEF = JSON.parse(JSON.stringify(S));

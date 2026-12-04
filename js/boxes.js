@@ -13,7 +13,7 @@ function textBoxes(rows, xs, count){
 }
 /* S.guides — прежнее имя слоя линий шрифта, так сохранения остаются как есть */
 overlayLayer(10, function(g){
-  if(!S.guides || !font || !geo.bb) return;
+  if(!S.guides || !font || !geo.bb || !layerFocused()) return;
   var stroke = chrome().box;
   textBoxes(lineLayout(), LAYOUT_X, S.lines.length).forEach(function(b){
     svgEl('path', {d:pathOf(boxOutline(b))+'Z', fill:'none', stroke:stroke, 'stroke-width':0.75,

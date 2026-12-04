@@ -43,7 +43,7 @@ function addFontFiles(files, opts){
       setFieldFont(opts.field, lead.id);
     } else if(lead && (opts.asDefault || !DEFAULT_FONT_ID)){
       useAsDefault(lead);
-      buildLineRows(); refit();
+      buildLineRows(); settle();
     } else if(lead){ buildLineRows(); }
     renderFontsPanel();
     if(!opts.field) document.getElementById('fontinfo').innerHTML = failed.length ?

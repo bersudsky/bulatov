@@ -105,7 +105,7 @@ const memoryStorage = () => { const m = new Map(); return {m, getItem:k => m.has
 function stored(extra){
   const ls = memoryStorage();
   Object.entries(extra||{}).forEach(([k,v]) => ls.m.set(k,v));
-  const c = load([...FILES, 'js/layers.js','js/plane.js', 'js/storage.js', 'js/font-store.js', 'js/font.js', 'js/fonts-panel.js'], {localStorage:ls, atob, btoa});
+  const c = load([...FILES, 'js/layers.js','js/bend.js','js/editor.js', 'js/block-math.js','js/carry-over.js','js/storage.js', 'js/font-store.js', 'js/font.js', 'js/fonts-panel.js'], {localStorage:ls, atob, btoa});
   c.opentype = {parse: buf => {
     const t = Buffer.from(buf).toString();
     if(t.startsWith('VAR')) return variableFont({family:'Flex', style:'Regular', weight:400}, {axes:AXES, instances:INSTANCES});
@@ -113,7 +113,7 @@ function stored(extra){
     return fakeFont(1000, 700, {family, style, weight:+weight});
   }};
   c.PRESETS = [];
-  ['buildLineRows','refit','render','refreshCapChips','renderFontsPanel','showFontCard'].forEach(n => c[n] = () => {});
+  ['buildLineRows','refit','settle','render','refreshCapChips','renderFontsPanel','showFontCard'].forEach(n => c[n] = () => {});
   c.bytes = t => new TextEncoder().encode(t).buffer;
   return {c, ls};
 }

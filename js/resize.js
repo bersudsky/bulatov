@@ -50,7 +50,7 @@ function boxPoints(b, point){
 function boxOutline(b){ return boxPoints(b, fieldPoint); }
 /* отступ 12px отделяет маркеры от точек искажения */
 function currentBox(li, padPx){
-  if(!font || !geo.bb || S.kernMode || li < 0) return null;
+  if(!font || !geo.bb || S.kernMode || li < 0 || !layerFocused()) return null;
   return fieldBox(lineLayout(), LAYOUT_X, li, padPx*unitsPerPx());
 }
 function sizeCorners(b){

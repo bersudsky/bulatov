@@ -1,6 +1,6 @@
 const test = require('node:test'), assert = require('node:assert/strict');
 const {load, plain} = require('./load');
-const FILES = ['js/state.js','js/colors.js','js/layers.js','js/plane.js','js/geometry.js','js/handles.js','js/overlay.js','js/panes.js','js/rulers.js',
+const FILES = ['js/state.js','js/colors.js','js/layers.js','js/selection-math.js','js/selection.js','js/block-math.js','js/block.js','js/bend.js','js/editor.js','js/geometry.js','js/handles.js','js/overlay.js','js/panes.js','js/rulers.js',
   'js/letter-points.js','js/guide-math.js','js/guides.js','js/guide-popup.js','js/guide-sets.js'];
 
 function app(guides){
@@ -9,6 +9,7 @@ function app(guides){
   c.screenToCanvas = (x,y) => ({x, y}); c.canvasToScreen = (x,y) => ({x, y}); c.unitsPerPx = () => 1;
   c.geo = {bb:{x:0,y:0,w:100,h:100}, subs:[], warped:[]};
   c.S.rulerGuides = guides;
+  c.ensureLayers(); c.SEL = [c.S.layer];
   return c;
 }
 const near = (a, b) => assert.ok(Math.abs(a-b) < 1e-6, a+' ≠ '+b);

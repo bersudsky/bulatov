@@ -45,7 +45,7 @@ function removeFamily(key){
   ids.forEach(function(id){ libraryDrop(id); delete FONTS[id]; delete FONT_BYTES[id]; });
   return Promise.all(ids.map(function(id){ return fontStore.remove(id); }))
     .then(function(){ return saveLibrary(); })
-    .then(function(){ buildLineRows(); refit(); renderFontsPanel(); return true; });
+    .then(function(){ buildLineRows(); settle(); renderFontsPanel(); return true; });
 }
 function chooseDefault(value){
   if(value === '__custom') return;
@@ -53,7 +53,7 @@ function chooseDefault(value){
   ensureFont(v.id).then(function(e){
     if(!e){ renderFontsPanel(); return; }
     useAsDefault(e, v.axes);
-    buildLineRows(); refit(); renderFontsPanel();
+    buildLineRows(); settle(); renderFontsPanel();
   });
 }
 fontPickHost.addEventListener('change', function(ev){
@@ -77,7 +77,7 @@ fontPickHost.addEventListener('input', function(ev){
   if(inp.dataset.pick !== 'axis' || !fe) return;
   setDefaultAxes(withAxis(fe, DEFAULT_AXES, inp.dataset.tag, inp.value));
   if(STORE && S.remember) fontStore.setDefaultAxes(DEFAULT_AXES);
-  refit();
+  settle();
 });
 /* удаление — вторым нажатием: первое только спрашивает */
 libListHost.addEventListener('click', function(ev){

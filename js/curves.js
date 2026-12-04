@@ -111,7 +111,7 @@ function layerOutline(q){
   var bb = geo.bb, subs = flatten(buildPath(), q);
   return {subs:subs, warped:subs.map(function(sp){
     return sp.pts.map(function(pt){
-      var t = warpUV((pt[0]-bb.x)/bb.w, (pt[1]-bb.y)/bb.h);
+      var t = ownWarpUV((pt[0]-bb.x)/bb.w, (pt[1]-bb.y)/bb.h);
       return [bb.x + t[0]*bb.w, bb.y + t[1]*bb.h];
     });
   })};
