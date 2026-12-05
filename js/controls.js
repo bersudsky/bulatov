@@ -277,6 +277,7 @@ resetBtn.addEventListener('click',function(){
 });
 function resetAllSettings(){
   finishTyping();
+  pushUndo(JSON.stringify({op:'state', state:presetSnapshot()}));
   resetLayers(DEF);
   var keep = {layers:S.layers, layer:S.layer, remember:S.remember, rulerGuides:S.rulerGuides, blocks:S.blocks,
               editor:S.editor};

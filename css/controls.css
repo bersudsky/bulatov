@@ -32,6 +32,7 @@
 .btn.danger{background:var(--chip);color:var(--ink-soft)}
 .btn.danger:hover{background:var(--chip-hover);color:var(--ink)}
 .btn.danger.armed{background:var(--accent);color:#fff}
+.linkbtn.armed{color:var(--accent);font-weight:600}
 .btn[disabled]{opacity:.4;pointer-events:none}
 .btn:focus-visible,.linkbtn:focus-visible,.seg button:focus-visible,
 .ldel:focus-visible,.prow .pname:focus-visible,.prow .pdel:focus-visible{

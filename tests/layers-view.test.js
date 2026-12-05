@@ -1,6 +1,6 @@
 const test = require('node:test'), assert = require('node:assert/strict');
 const {setup, two, plain} = require('./layers-setup');
-const view = extra => two(setup(['js/layers-view.js'].concat(extra || [])));
+const view = extra => two(setup());
 
 test('every visible layer has a shape, back to front; hidden ones do not', () => {
   const c = view();

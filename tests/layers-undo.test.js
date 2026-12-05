@@ -1,7 +1,6 @@
 const test = require('node:test'), assert = require('node:assert/strict');
 const {setup, two, plain} = require('./layers-setup');
-const EXTRA = ['js/layers-view.js','js/field-fonts.js','js/layers-panel.js','js/export.js','js/presets.js'];
-const view = over => two(setup(EXTRA), over);
+const view = over => two(setup(), over);
 const order = c => plain(c.S.layers.map(l => l.uid));
 const textOf = (c, uid) => (uid === c.S.layer ? c.S.lines : c.layerRecord(uid).lines)[0].text;
 

@@ -1,6 +1,6 @@
 const test = require('node:test'), assert = require('node:assert/strict');
 const {setup, two, plain} = require('./layers-setup');
-function view(over){ return two(setup(['js/layers-view.js']), over); }
+function view(over){ return two(setup(), over); }
 function middle(c, uid){
   const poly = c.layerShape(uid).boxes[0];
   const m = poly.reduce((s,p) => ({x:s.x+p.x/poly.length, y:s.y+p.y/poly.length}), {x:0,y:0});

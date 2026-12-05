@@ -55,7 +55,7 @@ test('Escape, a lost button and release away from the list leave the order alone
 });
 /* родной перетаскиваемый блок перехватывал протяжку чисел */
 test('neither list uses native drag and drop', () => {
-  const c = two(setup(['js/layers-view.js','js/field-fonts.js','js/layers-panel.js']));
+  const c = two(setup());
   assert.equal(c.layerRowsHTML().includes('draggable'), false);
   const made = [], fs = require('node:fs'), vm = require('node:vm');
   vm.runInContext(fs.readFileSync(__dirname+'/../js/lines-panel.js','utf8'), c);

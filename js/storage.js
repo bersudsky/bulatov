@@ -48,12 +48,42 @@ var K_FONT='typewarp:font';
 /* сохранения версии с метки before-layers только читаются: новая пишет под своими именами,
    и после отката старая находит свою работу такой, какой оставила */
 var K_STATE='typewarp:state2', K_OLD_STATE='typewarp:state';
-/* старое читается, пока нового нет. Хранилище артефакта на отсутствующий ключ отвечает отказом;
-   в localStorage отказ — настоящая неудача, и подменять новое старым нельзя */
+var K_PAUSED='typewarp:paused';     /* стоит, пока Remember выключен */
+/* null — ключа нет. Хранилище артефакта на отсутствующий ключ отвечает отказом, как и на неудачу:
+   различает их список ключей. В localStorage отказ — всегда настоящая неудача */
+function readOptional(key){
+  return STORE.get(key,false).catch(function(e){
+    if(STORE_KIND !== 'artifact') throw e;
+    if(!STORE.list) return null;
+    return STORE.list(key,false).then(function(l){
+      if(((l && l.keys) || []).indexOf(key) >= 0) throw e;
+      return null;
+    });
+  });
+}
+/* старое читается, пока нового нет; неудачное чтение нового старым не подменяется */
 function readSaved(key, oldKey){
-  function old(){ return STORE.get(oldKey,false); }
-  return STORE.get(key,false).then(function(r){ return (r && r.value) ? r : old(); },
-    function(e){ if(STORE_KIND === 'artifact') return old(); throw e; });
+  return readOptional(key).then(function(r){ return (r && r.value) ? r : readOptional(oldKey); });
+}
+/* нечитаемое сохранение откладывается под свободным именем, прежде чем на его место что-то
+   запишут. true — копия точно лежит */
+function keepAside(key, raw, n){
+  n = n || 1;
+  var name = key + '.unreadable' + (n > 1 ? n : '');
+  return readOptional(name).then(function(r){
+    if(r && r.value) return r.value === raw ? true : (n < 9 ? keepAside(key, raw, n+1) : false);
+    return STORE.set(name, raw, false).then(function(){ return true; });
+  }).catch(function(){ return false; });
+}
+/* что сказать после загрузки: сообщения шрифтов иначе затёрли бы это */
+var LOAD_TROUBLE = [];
+function sayLoadTrouble(){ if(LOAD_TROUBLE.length) memSay(LOAD_TROUBLE.join(' '), true); }
+/* браузер может сам стереть данные сайта; просьба сохранить их — один раз, после действия человека */
+var askedToKeep = false;
+function askToKeep(){
+  if(askedToKeep || typeof navigator === 'undefined' || !navigator.storage || !navigator.storage.persist) return;
+  askedToKeep = true;
+  navigator.storage.persist().catch(function(){});
 }
 /* у localStorage запас куда меньше, чем у хранилища артефакта */
 var MAX_B64 = (STORE_KIND==='local' ? 2.2*1024*1024 : 4.4*1024*1024);
@@ -78,34 +108,76 @@ function bufFromB64(s){
 }
 function kb(n){ return n>=1048576 ? (n/1048576).toFixed(1)+' MB' : Math.round(n/1024)+' KB'; }
 
-var saveTimer=null, storeReady=false;
+var saveTimer=null, storeReady=false, saveFailed=false;
+function saveNow(){
+  saveTimer = null;
+  if(!STORE || !storeReady || !S.remember) return;
+  var payload = packState(); payload.v = 13;
+  STORE.set(K_STATE, JSON.stringify(payload), false).then(function(){ saveFailed = false; }, function(){
+    if(!saveFailed) memSay('Browser storage is full — changes are not being saved.', true);
+    saveFailed = true;
+  });
+}
 function scheduleSave(){
-  if(!STORE || !storeReady) return;
+  if(!STORE || !storeReady || !S.remember) return;
   clearTimeout(saveTimer);
-  saveTimer = setTimeout(function(){
-    var payload = {remember:false};
-    if(S.remember){ payload = packState(); payload.v = 13; }
-    STORE.set(K_STATE, JSON.stringify(payload), false).catch(function(){});
-  }, 700);
+  saveTimer = setTimeout(saveNow, 700);
+}
+/* отложенная запись выполняется сразу: страницу закрывают или запись сейчас выключат */
+function flushSave(){
+  if(saveTimer === null) return;
+  clearTimeout(saveTimer);
+  saveNow();
+}
+window.addEventListener('pagehide', flushSave);
+document.addEventListener('visibilitychange', function(){ if(document.visibilityState === 'hidden') flushSave(); });
+
+/* выключенный Remember только перестаёт писать: сохранённое остаётся до Clear */
+function setRemember(on){
+  if(!on) flushSave();
+  S.remember = on;
+  document.getElementById('remember').checked = on;
+  if(!STORE) return;
+  if(!on){
+    clearTimeout(saveTimer); saveTimer = null;
+    STORE.set(K_PAUSED, '1', false).catch(function(){});
+    memSay('Not saving changes. What is stored stays until Clear.');
+    return;
+  }
+  STORE['delete'](K_PAUSED, false).catch(function(){});
+  memSay('');
+  persistAllFonts();
+  scheduleSave();
 }
 function forgetAll(){
   if(!STORE) return;
+  clearTimeout(saveTimer); saveTimer = null;
   fontStore.clear();
   LIB = [];                    /* файлов больше нет — в списке им делать нечего */
-  STORE['delete'](K_STATE,false).catch(function(){});
-  STORE['delete'](K_OLD_STATE,false).catch(function(){});
+  /* не удаление, а отметка: иначе вернулось бы сохранение прежней версии, а оно не трогается */
+  STORE.set(K_STATE, JSON.stringify({cleared:true}), false).catch(function(){});
+  renderFontsPanel();
   memSay('Storage cleared. Saved states were kept.');
 }
-forgetBtn.addEventListener('click', function(){ forgetAll(); });
-document.getElementById('remember').addEventListener('change', function(){
-  S.remember = this.checked;
-  if(!S.remember){ forgetAll(); memSay('Not storing anything.'); }
-  else {
-    memSay('');
-    persistAllFonts();
-    scheduleSave();
+var clearArmed = null;
+function disarmClear(){
+  clearTimeout(clearArmed); clearArmed = null;
+  forgetBtn.textContent = 'Clear'; forgetBtn.classList.remove('armed');
+}
+/* Clear удаляет файлы шрифтов, поэтому просит второго нажатия */
+function pressClear(){
+  if(!clearArmed){
+    clearArmed = setTimeout(function(){ disarmClear(); memSay(''); }, 3000);
+    forgetBtn.textContent = 'Tap again'; forgetBtn.classList.add('armed');
+    memSay('Clear deletes the stored fonts and canvas.', true);
+    return 'armed';
   }
-});
+  disarmClear();
+  forgetAll();
+  return 'cleared';
+}
+forgetBtn.addEventListener('click', function(){ pressClear(); });
+document.getElementById('remember').addEventListener('change', function(){ setRemember(this.checked); });
 
 /* ---------- миграции ---------- */
 /* раньше у огибающей было ещё по две точки на ребре. Теперь рёбра прямые: углы остаются,
@@ -193,6 +265,32 @@ function migrateSettings(saved){
   return saved;
 }
 
+/* запись слоя или блока, которую нечем показать, пропускается; число пропущенных */
+function soundLayer(r){
+  return !!r && typeof r === 'object' && Array.isArray(r.lines) &&
+         r.lines.every(function(L){ return !!L && typeof L === 'object'; });
+}
+function dropBadRecords(st){
+  var dropped = 0;
+  function sift(key, good){
+    if(!st || !Array.isArray(st[key])) return;
+    var left = st[key].filter(good);
+    dropped += st[key].length - left.length;
+    st[key] = left;
+  }
+  var had = st && Array.isArray(st.layers) && st.layers.length;
+  sift('layers', soundLayer);
+  sift('blocks', function(b){ return !!b && typeof b === 'object'; });
+  if(had && !st.layers.length) throw new Error('no layer can be read');
+  return dropped;
+}
+function applySaved(saved){
+  migrateSettings(saved);
+  Object.keys(saved).forEach(function(k){ if(k in S) S[k]=saved[k]; });
+  PREV = null;
+  if(saved.layers) adoptLayers();
+  syncUI(); render();
+}
 function restore(){
   if(!STORE){
     S.remember = false;
@@ -202,21 +300,51 @@ function restore(){
     memSay('Persistent storage is unavailable here — the font lasts until you reload.', true);
     return Promise.resolve(false);
   }
-  var bent = false;
+  ensureLayers(); stowLayer();
+  var home = JSON.stringify(S), homePrev = PREV;
+  var bent = false, raw = null, paused = false;
+  /* не вышло: на холсте снова то, что было, а прочитанное, если оно есть, откладывается */
+  function failed(){
+    S = JSON.parse(home); PREV = homePrev;
+    try{ resetBends(); syncUI(); render(); }catch(e){}
+    if(raw === null){
+      LOAD_TROUBLE.push('Saved work could not be read. Changes are not being saved, so it stays as it is.');
+      return {ok:false, write:false};
+    }
+    return keepAside(K_STATE, raw).then(function(kept){
+      LOAD_TROUBLE.push(kept ? 'Saved work could not be opened. A copy was set aside in browser storage.'
+                             : 'Saved work could not be opened. Changes are not being saved, so it stays as it is.');
+      return {ok:false, write:kept};
+    });
+  }
   /* результат: удалось ли прочитать настройки (их отсутствие — тоже удача) */
-  return readSaved(K_STATE, K_OLD_STATE).then(function(r){
-    if(!r || !r.value) return;
-    var saved = JSON.parse(r.value);
+  return readOptional(K_PAUSED).then(function(r){ paused = !!(r && r.value); }, function(){})
+  .then(function(){ return readSaved(K_STATE, K_OLD_STATE); })
+  .then(function(r){
+    if(!r || !r.value) return {ok:true, write:true};
+    raw = r.value;
+    var saved = JSON.parse(raw);
+    if(saved.cleared) return {ok:true, write:true};
+    var dropped = dropBadRecords(saved);
     var before = STRAIGHTENED;
-    migrateSettings(saved);
+    applySaved(saved);
     bent = STRAIGHTENED > before;
-    Object.keys(saved).forEach(function(k){ if(k in S) S[k]=saved[k]; });
-    PREV = null;
-    if(saved.layers) adoptLayers();
-    syncUI(); render();
-  }).then(function(){ return true; }, function(){ return false; }).then(function(ok){
-    storeReady = true;
-    if(bent && ok) scheduleSave();   /* записать сразу: сообщение разовое */
-    return ok;
+    if(!dropped) return {ok:true, write:true};
+    return keepAside(K_STATE, raw).then(function(kept){
+      LOAD_TROUBLE.push(kept ? 'Part of the saved work could not be read. A copy of all of it was set aside in browser storage.'
+                             : 'Part of the saved work could not be read. Changes are not being saved, so it stays as it is.');
+      return {ok:true, write:kept};
+    });
+  })
+  .catch(failed)
+  .then(function(res){
+    if(paused){
+      S.remember = false;
+      document.getElementById('remember').checked = false;
+    }
+    storeReady = res.write;
+    sayLoadTrouble();
+    if(bent && res.ok) scheduleSave();   /* записать сразу: сообщение разовое */
+    return res.ok;
   });
 }

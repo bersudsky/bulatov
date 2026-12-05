@@ -6,12 +6,6 @@ var K_PRESETS='typewarp:presets2', K_OLD_PRESETS='typewarp:presets', PRESETS=[];
 var presetList=document.getElementById('presetList');
 var presetName=document.getElementById('presetName');
 
-function presetSnapshot(){
-  var o=packState();
-  delete o.remember;
-  delete o.rulers; delete o.rulerGuides; delete o.editor;   /* общие для холста, а не часть композиции */
-  return o;
-}
 /* неискажённые рамки всех слоёв: по ним отражаются места и рисуется значок */
 function layerBoxes(){
   ensureLayers();
@@ -211,9 +205,16 @@ function uniqueName(base){
   while(used[base+' '+n]) n++;
   return base+' '+n;
 }
+/* состояния, которые нечем показать, лежат как были и пишутся обратно; locked — список
+   прочитать не удалось и копии нет: поверх него не пишут */
+var KEPT_PRESETS = [], PRESETS_LOCKED = false;
 function persistPresets(){
   if(!STORE) return;
-  STORE.set(K_PRESETS, JSON.stringify(PRESETS), false).catch(function(){
+  if(PRESETS_LOCKED){
+    memSay('The saved states could not be read, so this change is not stored.', true);
+    return;
+  }
+  STORE.set(K_PRESETS, JSON.stringify(PRESETS.concat(KEPT_PRESETS)), false).then(askToKeep, function(){
     memSay('Browser storage is full — the last state could not be saved.');
   });
 }
@@ -241,21 +242,49 @@ document.getElementById('presetMirror').addEventListener('click',function(){
 presetName.addEventListener('keydown',function(ev){
   if(ev.key==='Enter'){ ev.preventDefault(); document.getElementById('presetSave').click(); }
 });
-function migratePresets(list){
-  list.forEach(function(pr){
-    if(pr.items) pr.items.forEach(function(it){ migrateStateShape(it.state); });
-    else migrateStateShape(pr.state);
+function soundState(st){
+  return !!st && typeof st === 'object' &&
+         (!st.layers || (Array.isArray(st.layers) && st.layers.length > 0 && st.layers.every(soundLayer)));
+}
+function migratePreset(pr){
+  (pr.items ? pr.items.map(function(it){ return it.state; }) : [pr.state]).forEach(function(st){
+    migrateStateShape(st);
+    if(!soundState(st)) throw new Error('bad state');
   });
-  return list;
+}
+/* по одной: нечитаемая запись не уносит с собой остальные */
+function migratePresets(list){
+  KEPT_PRESETS = [];
+  return list.filter(function(pr){
+    var asWas = JSON.stringify(pr);
+    try{ migratePreset(pr); return true; }
+    catch(e){ KEPT_PRESETS.push(JSON.parse(asWas)); return false; }
+  });
 }
 function loadPresets(){
   if(!STORE){ renderPresets(); return Promise.resolve(false); }
+  var raw = null;
+  PRESETS_LOCKED = false;
   return readSaved(K_PRESETS, K_OLD_PRESETS).then(function(r){
     if(r && r.value){
-      var a=JSON.parse(r.value), before=STRAIGHTENED;
-      if(Array.isArray(a)) PRESETS=migratePresets(a);
+      raw = r.value;
+      var a=JSON.parse(raw), before=STRAIGHTENED;
+      if(!Array.isArray(a)) throw new Error('bad states');
+      PRESETS=migratePresets(a);
+      if(KEPT_PRESETS.length) LOAD_TROUBLE.push('Some saved states could not be opened. They are kept as they were.');
       if(STRAIGHTENED > before) persistPresets();   /* записать сразу: сообщение разовое */
     }
     return true;
-  }).catch(function(){ return false; }).then(function(ok){ renderPresets(); return ok; });
+  }).catch(function(){
+    if(raw === null){
+      PRESETS_LOCKED = true;
+      LOAD_TROUBLE.push('The saved states could not be read.');
+      return false;
+    }
+    return keepAside(K_PRESETS, raw).then(function(kept){
+      PRESETS_LOCKED = !kept;
+      LOAD_TROUBLE.push('The saved states could not be opened.' + (kept ? ' A copy was set aside in browser storage.' : ''));
+      return false;
+    });
+  }).then(function(ok){ renderPresets(); sayLoadTrouble(); return ok; });
 }

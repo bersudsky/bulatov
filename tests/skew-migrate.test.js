@@ -1,6 +1,5 @@
 const test = require('node:test'), assert = require('node:assert/strict');
 const {setup, two, plain} = require('./layers-setup');
-const EXTRA = ['js/layers-view.js','js/field-fonts.js','js/layers-panel.js','js/export.js','js/presets.js'];
 const straight = () => ({c00:[0,0], t1:[1/3,0], t2:[2/3,0], c10:[1,0], r1:[1,1/3], r2:[1,2/3], c11:[1,1],
   b2:[2/3,1], b1:[1/3,1], c01:[0,1], l2:[0,2/3], l1:[0,1/3]});
 const curved = () => Object.assign(straight(), {t1:[0.3,-0.4]});
@@ -36,7 +35,7 @@ test('settings of version 11 become version 13', () => {
   assert.equal(c.STRAIGHTENED > 0, true);
 });
 test('kept originals survive saving, duplication and states', () => {
-  const c = two(setup(EXTRA));
+  const c = two(setup());
   const id = c.groupItems(['l1','b']);
   c.layerRecord('l1').curved = curved(); c.blockById(id).curved = curved();
   assert.deepEqual(plain(c.packState().layers[0].curved), curved());
@@ -49,7 +48,7 @@ test('kept originals survive saving, duplication and states', () => {
   assert.deepEqual(plain([c.blockById(id).curved, c.layerRecord('l1').curved]), [curved(), curved()]);
 });
 test('sets are migrated too', () => {
-  const c = two(setup(EXTRA));
+  const c = two(setup());
   const list = c.migratePresets([{name:'s', items:[{state:{lines:[{text:'a'}], h:curved()}}]}]);
   assert.equal(Object.keys(list[0].items[0].state.layers[0].h).length, 4);
 });

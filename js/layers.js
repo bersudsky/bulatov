@@ -75,6 +75,13 @@ function wrapLayer(st){
   LAYER_KEYS.forEach(function(k){ delete st[k]; });
   return st;
 }
+/* вся композиция без общего для холста: то, что кладут в States и возвращают отменой */
+function presetSnapshot(){
+  var o=packState();
+  delete o.remember;
+  delete o.rulers; delete o.rulerGuides; delete o.editor;   /* общие для холста, а не часть композиции */
+  return o;
+}
 /* слой снимка, который был выбран при сохранении */
 function stateLayer(st){
   if(!st || !st.layers) return st;

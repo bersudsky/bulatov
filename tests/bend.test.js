@@ -1,11 +1,10 @@
 const test = require('node:test'), assert = require('node:assert/strict');
 const vm = require('node:vm'), fs = require('node:fs');
 const {setup, two, plain} = require('./layers-setup');
-const EXTRA = ['js/layers-view.js','js/field-fonts.js','js/layers-panel.js','js/export.js','js/presets.js'];
 
 /* l1 «A» и b «BBBBBB» в одном свободном блоке, он выделен */
 function grouped(mode){
-  const c = two(setup(EXTRA)); c.SEL = [];
+  const c = two(setup()); c.SEL = [];
   c.id = c.groupItems(['l1','b']); c.blockById(c.id).mode = mode || 'mesh';
   c.setSelection([c.id]);
   return c;

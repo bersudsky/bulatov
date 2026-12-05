@@ -15,12 +15,13 @@ test('a new save wins over the old one', async () => {
   await c.restore();
   assert.equal(c.S.layers.length, 3);
 });
-test('Clear removes both state copies and keeps states', async () => {
+test('Clear marks the canvas as cleared and leaves the old save and the states', async () => {
   const c = await open(SAVES.plain());
   c.store['typewarp:state2'] = '{}'; c.store['typewarp:presets'] = '[]';
-  c.fontStore = {clear(){}}; c.LIB = [];
+  c.fontStore = {clear(){}}; c.renderFontsPanel = () => {};
   c.forgetAll();
-  assert.deepEqual(Object.keys(c.store), ['typewarp:presets']);
+  assert.deepEqual(Object.keys(c.store).sort(), ['typewarp:presets', 'typewarp:state', 'typewarp:state2']);
+  assert.equal(JSON.parse(c.store['typewarp:state2']).cleared, true);
 });
 test('states are read from the old list and written only to the new one', async () => {
   const c = await open(SAVES.plain());
