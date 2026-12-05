@@ -189,7 +189,7 @@ function pointTarget(p, shift){
 }
 function endDrag(ev){
   if(ev.type==='pointercancel') overlayCancel(); else if(overlayPointerUp(ev)) return;
-  if(kernDrag){ kernDrag=null; }
+  if(kernDrag){ kernDrag=null; render(); }      /* пока тянули, кривых не подбирали */
   if(pan.on){
     pan.on=false; document.querySelector('.stage').classList.remove('panning');
   }

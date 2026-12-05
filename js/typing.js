@@ -81,6 +81,7 @@ function finishTyping(){
 function endTyping(){
   var t = typing;
   typing = null;
+  clearTimeout(refineTimer); roughTyping = false;
   typeProxy.blur();
   /* пустое поле, заведённое по Enter, убирается — кроме того, в блок которого перешли */
   var focus = document.activeElement;
@@ -143,7 +144,18 @@ function typingInput(){
   L.text = typeProxy.value;
   var box = lineHost.children[i] && lineHost.children[i].querySelector('.ltext');
   if(box){ box.value = L.text; autoGrow(box); }
+  roughTyping = true;
+  clearTimeout(refineTimer);
   redrawInPlace();
+  refineTimer = setTimeout(refineTyping, 150);
+}
+/* набор приостановился: кривые */
+var refineTimer = null;
+function refineTyping(){
+  clearTimeout(refineTimer); refineTimer = null;
+  if(!roughTyping) return;
+  roughTyping = false;
+  if(typing) redrawInPlace();
 }
 typeProxy.addEventListener('input', typingInput);
 typeProxy.addEventListener('keyup', function(){ if(typing) drawOverlay(); });

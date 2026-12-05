@@ -253,3 +253,11 @@ test('after Clear emptied the library, picking the same face lists it again', as
   await c.useLocalFace('Ab-Regular');
   assert.equal(c.LIB.length, 1);
 });
+test('picking an installed face hashes the file once, however large the library', async () => {
+  const c = setup([face('Ab','Regular')]);
+  await c.loadLocalFonts();
+  for(let i = 0; i < 20; i++) c.LIB.push({id:'x'+i, family:'X'+i, style:'Regular', weight:400, italic:false, size:1});
+  let hashed = 0; const hash = c.fontId; c.fontId = b => { hashed++; return hash(b); };
+  await c.useLocalFace(Object.keys(c.LOCAL_FACES)[0]);
+  assert.ok(hashed <= 2, 'hashed '+hashed+' times');
+});

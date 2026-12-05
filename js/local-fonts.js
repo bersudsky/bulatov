@@ -123,7 +123,7 @@ function useLocalFace(ps){
   return face.blob().then(function(blob){
     if(blob.size > LOCAL_MAX) return refuse(name+' is too large to use.');
     return blob.arrayBuffer().then(function(buf){
-      var fresh = !LIB.some(function(m){ return m.id === fontId(buf); }), blank = false, entry;
+      var id = fontId(buf), fresh = !LIB.some(function(m){ return m.id === id; }), blank = false, entry;
       try{
         entry = registerFont(buf, name, function(f){ blank = !hasOutlines(f); return !blank; });
       }catch(e){

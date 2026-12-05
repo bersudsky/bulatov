@@ -36,10 +36,10 @@ function currentShape(){
   return {uid:S.layer, ink:S.ink, d:geo.d, bb:geo.bb, subs:geo.subs, warped:geo.warped,
           frame:frameBounds(), boxes:fieldPolygons(ownWarpUV), flatBoxes:fieldPolygons(unwarped)};
 }
-/* всё, от чего зависит вид невыбранного слоя. Участник блока всегда прямой, и перемена одного
-   лишь места не меняет его вида — только сдвигает */
+/* всё, от чего зависит вид невыбранного слоя. Перемена одного лишь места не меняет его вида —
+   только сдвигает: изгиб записан в долях рамки */
 function layerKey(r){
-  return JSON.stringify([LAYER_KEYS.map(function(k){ return r.blk && (k==='x' || k==='y') ? 0 : r[k]; }), r.frame, S.size, S.align,
+  return JSON.stringify([LAYER_KEYS.map(function(k){ return k==='x' || k==='y' ? 0 : r[k]; }), r.frame, S.size, S.align,
                          DEFAULT_FONT_ID, DEFAULT_AXES, Object.keys(FONTS)]);
 }
 /* та же фигура, сдвинутая на dx, dy; в d только пары «x y» после M, L и C */
@@ -60,7 +60,7 @@ function layerShape(uid){
   if(uid === S.layer) return currentShape();
   var r = layerRecord(uid); if(!r) return null;
   var hit = LAYER_CACHE[uid];
-  if(hit && hit.key === layerKey(r)){
+  if(hit && hit.key === layerKey(r) && (!hit.rough || gesturing())){
     /* сдвигают всегда построенную: округления не копятся */
     if(r.x !== hit.x || r.y !== hit.y){
       hit.shape = shiftShape(hit.built, r.x - hit.bx, r.y - hit.by);
@@ -68,14 +68,10 @@ function layerShape(uid){
     }
     return hit.shape;
   }
-  var shape = withLayer(uid, function(){
-    recompute();
-    var s = currentShape();
-    if(s) s.d = curvePathData(QUALITY*2) || s.d;
-    return s;
-  });
+  var rough = gesturing();                 /* построенный на ходу потом строится заново, начисто */
+  var shape = withLayer(uid, function(){ recompute(); return currentShape(); });
   /* ключ — после расчёта: он мог пересчитать точки под новую рамку */
-  LAYER_CACHE[uid] = {key:layerKey(r), shape:shape, built:shape, bx:r.x, by:r.y, x:r.x, y:r.y};
+  LAYER_CACHE[uid] = {key:layerKey(r), rough:rough, shape:shape, built:shape, bx:r.x, by:r.y, x:r.x, y:r.y};
   return shape;
 }
 /* точки сохраняются без рамки, поэтому перед записью каждый слой приводится к нынешней:
@@ -90,7 +86,18 @@ function visibleLayers(){
   ensureLayers();
   return S.layers.filter(function(r){ return r.uid === S.layer || r.visible; });
 }
+/* удалённые слои и блоки не держат построенного */
+function pruneCaches(){
+  var layers = {}, blocks = {};
+  S.layers.forEach(function(r){ layers[r.uid] = true; });
+  (S.blocks || []).forEach(function(b){ blocks[b.id] = true; });
+  [LAYER_CACHE, BLOCK_CACHE, BEND_CACHE, FLAT_CACHE].forEach(function(cache){
+    Object.keys(cache).forEach(function(uid){ if(!layers[uid]) delete cache[uid]; });
+  });
+  Object.keys(BEND_BOX).forEach(function(id){ if(!blocks[id]) delete BEND_BOX[id]; });
+}
 function visibleShapes(){
+  pruneCaches();
   return visibleLayers().map(function(r){ return layerShape(r.uid); }).filter(Boolean);
 }
 function unionRect(rects){

@@ -4,6 +4,13 @@
 /* ---------- рендер ---------- */
 var geo = {subs:[], bb:null, warped:[], d:'', pts:0};
 var PREV = null;
+var roughTyping = false;                 /* набирают без пауз: кривые подождут */
+
+/* что-то тянут или набирают: контуры рисуются ломаной, кривые подбираются после */
+function gesturing(){
+  return !!(drag && drag.key) || (typeof pan !== 'undefined' && pan.on) ||
+         (typeof kernDrag !== 'undefined' && !!kernDrag) || roughTyping || isInteracting();
+}
 
 function recompute(){
   /* участники блока встают на места до раскладки */
@@ -37,7 +44,7 @@ function recompute(){
   });
   var d = polyPath(warped);
   geo = {subs:subs, bb:bb, warped:warped, d:d, pts:pts};
-  if(!(drag&&drag.key) && !(typeof pan!=='undefined' && pan.on) && !isInteracting()){ var cd = curvePathData(QUALITY*2); if(cd) geo.d = cd; }
+  if(!gesturing()){ var cd = curvePathData(QUALITY*2); if(cd) geo.d = cd; }
   showCounts();
 }
 /* те же углы рёбер в рамке to: точки записаны в долях рамки from. Без перемены размеров —
@@ -103,7 +110,7 @@ function render(recalc){
 }
 /* один холст: flat — плоские фигуры видимых слоёв, половина берёт из них своё и гнёт */
 function drawPane(flat, pal){
-  var shapes = paneShapes(flat, !!(drag && drag.key) || isInteracting());
+  var shapes = paneShapes(flat, gesturing());
   svg.innerHTML = '';
   updateZoomLabel();
   svg.setAttribute('viewBox', view.x+' '+view.y+' '+view.w+' '+view.h);
