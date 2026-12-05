@@ -33,7 +33,7 @@ function pushUndo(snap){
 function restoreSnapshot(snap){
   var u = JSON.parse(snap), respaced = false;
   /* окно угла относится к тому, что сейчас заменят */
-  if(typeof closeGuidePopup === 'function') closeGuidePopup(false);
+  closeGuidePopup(false);
   if(u.op === 'bend'){ restoreBend(u); return; }
   if(u.op === 'guides'){ restoreGuides(u); return; }
   if(u.op === 'skew'){ restoreSkew(u); return; }
@@ -82,9 +82,6 @@ function restoreSkew(u){
   }
   syncSkewUI(); settle();
 }
-function sameShape(a, b){
-  return KEYS.every(function(k){ return Math.hypot(a[k][0]-b[k][0], a[k][1]-b[k][1]) < 1e-4; });
-}
 function undo(){
   if(UNDO.length && !isInteracting()) restoreSnapshot(UNDO.pop());
 }
@@ -100,9 +97,6 @@ function undoLayerStep(u){
     stowLayer(); putBlocks(u.blocks);
     if(!layerRecord(u.record.uid)) S.layers.splice(Math.min(u.index, S.layers.length), 0, u.record);
     if(layerRecord(u.prev)) openLayer(u.prev);
-  } else if(u.op === 'order'){
-    function at(r){ var i = u.order.indexOf(r.uid); return i < 0 ? u.order.length : i; }
-    S.layers.sort(function(a,b){ return at(a) - at(b); });
   } else if(u.op === 'blocks'){
     restoreBlocks(u);
   } else if(u.op === 'move'){

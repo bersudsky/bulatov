@@ -50,7 +50,7 @@ function gfAdd(font){
     return r;
   });
 }
-function gfRender(){ if(typeof gfRenderList === 'function') gfRenderList(); }
+function gfRender(){ gfRenderList(); }
 /* большое семейство просит второго нажатия; результат — что произошло */
 function gfPress(font){
   clearTimeout(gfArmTimer);
@@ -89,7 +89,6 @@ function gfPreview(f){
 }
 
 /* ---------- строки списка ---------- */
-function gfEsc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;'); }
 function gfRowsHTML(list, ctx){
   var have = {};
   LIB.forEach(function(m){ have[familyKey(m.family)] = 1; });
@@ -100,13 +99,13 @@ function gfRowsHTML(list, ctx){
     var action;
     if(have[familyKey(f.n)]) action = '<span class="gfdone">In library</span>';
     else if(st && st.status === 'adding')
-      action = '<button type="button" class="lrm gfadd" data-name="'+gfEsc(f.n)+'" disabled>Adding</button>';
-    else action = '<button type="button" class="lrm gfadd'+(armed ? ' armed' : '')+'" data-name="'+gfEsc(f.n)+'">'+
+      action = '<button type="button" class="lrm gfadd" data-name="'+escHtml(f.n)+'" disabled>Adding</button>';
+    else action = '<button type="button" class="lrm gfadd'+(armed ? ' armed' : '')+'" data-name="'+escHtml(f.n)+'">'+
       (armed ? 'Add '+kb(f.z)+'?' : (st ? 'Retry' : 'Add'))+'</button>';
-    var face = 'style="font-family:&quot;'+gfEsc(f.n)+'&quot;,var(--ui)"';
-    return '<div class="lrow gfrow" data-fname="'+gfEsc(f.n)+'"><span class="lname"><span class="gfn" '+face+'>'+gfEsc(f.n)+'</span>'+
+    var face = 'style="font-family:&quot;'+escHtml(f.n)+'&quot;,var(--ui)"';
+    return '<div class="lrow gfrow" data-fname="'+escHtml(f.n)+'"><span class="lname"><span class="gfn" '+face+'>'+escHtml(f.n)+'</span>'+
       (f.s.indexOf('cyrillic') >= 0 ? ' <span class="gfs" '+face+'>Привет</span>' : '')+
       '</span><span class="lnote hint">'+meta+'</span>'+action+
-      (st && st.status === 'error' ? '<div class="hint lfont-err gferr">'+gfEsc(st.text)+'</div>' : '')+'</div>';
+      (st && st.status === 'error' ? '<div class="hint lfont-err gferr">'+escHtml(st.text)+'</div>' : '')+'</div>';
   }).join('');
 }

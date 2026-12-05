@@ -43,7 +43,7 @@ function gfOpen(){
   gfSay('Loading the list…');
   gfLoad().then(function(d){
     gfCat.innerHTML = '<option value="-1">All categories</option>' +
-      d.cats.map(function(c, i){ return '<option value="'+i+'">'+gfEsc(c)+'</option>'; }).join('');
+      d.cats.map(function(c, i){ return '<option value="'+i+'">'+escHtml(c)+'</option>'; }).join('');
     gfSay('');
     gfRenderList();
   }, function(){

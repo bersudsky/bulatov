@@ -13,7 +13,6 @@ var CURRENT = 'main';      /* на ком сейчас работают инст
 var ACTIVE = 'main';       /* где нажимали или крутили последним: клавиши идут туда */
 
 function currentPane(){ return CURRENT; }
-function activePane(){ return ACTIVE; }
 function paneIds(){ return editorOpen() ? ['main','bent'] : ['main']; }
 function setPane(id){
   if(id === CURRENT) return;

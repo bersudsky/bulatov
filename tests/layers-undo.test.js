@@ -22,7 +22,7 @@ test('undoing delete brings the layer back where it was, selected as before', ()
 });
 test('undoing reorder and move restores only those', () => {
   const c = view();
-  c.orderLayerAction(0, 1); c.S.lines[0].text = 'typed later'; c.undo();
+  c.dragRows({uid:'l1'}, {uid:'b'}); c.S.lines[0].text = 'typed later'; c.undo();
   assert.deepEqual(order(c), ['l1','b']);
   c.nudgeLayer('ArrowRight', true, false); c.openLayer('b'); c.recompute(); c.undo();
   assert.deepEqual(plain([c.layerRecord('l1').x, textOf(c,'l1')]), [0,'typed later']);

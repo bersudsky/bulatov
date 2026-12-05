@@ -1,6 +1,6 @@
 const test = require('node:test'), assert = require('node:assert/strict');
 const {load, plain} = require('./load');
-const c = load(['js/selection-math.js']);
+const c = load(['js/util.js','js/selection-math.js']);
 const square = (x, y, s) => [{x,y}, {x:x+s,y}, {x:x+s,y:y+s}, {x,y:y+s}];
 
 test('toggling twice gives the list back', () => {

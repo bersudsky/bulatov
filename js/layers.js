@@ -51,13 +51,13 @@ function adoptLayers(){
   if(!S.layers || !S.layers.length){ S.layers = []; ensureLayers(); return; }
   S.layers.forEach(function(r){ r.blk = r.blk || ''; });
   S.blocks = S.blocks || [];
-  if(typeof bendFields === 'function'){ S.blocks.forEach(bendFields); resetBends(); }
+  S.blocks.forEach(bendFields); resetBends();
   checkOut(layerRecord(S.layer) || S.layers[0]);
 }
 /* то, что сохраняется: настройки холста и слои, без выложенной копии */
 function packState(){
   ensureLayers();
-  if(typeof settleLayers === 'function') settleLayers();
+  settleLayers();
   stowLayer();
   var o = JSON.parse(JSON.stringify(S));
   LAYER_KEYS.forEach(function(k){ delete o[k]; });
@@ -125,9 +125,6 @@ function deleteLayer(uid){
     checkOut(next);
   }
   return {record:S.layers.splice(i,1)[0], index:i};
-}
-function orderLayer(from, to){
-  S.layers.splice(to, 0, S.layers.splice(from,1)[0]);
 }
 /* выбранный слой виден всегда: пряча его, выбираем ближайший видимый, а единственный не прячется */
 function setLayerVisible(uid, on){

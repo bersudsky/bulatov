@@ -32,7 +32,7 @@ function defaultPickHTML(){
 function renderFontsPanel(){
   var fe = FONTS[DEFAULT_FONT_ID];
   fontPickHost.innerHTML = defaultPickHTML();
-  if(typeof scrubAll === 'function') scrubAll();
+  scrubAll();
   libSummary.textContent = LIB.length ? 'Library ('+plural(groupFamilies(LIB).length, 'family', 'families')+')' : 'Library';
   libListHost.innerHTML = LIB.length ?
     libraryRowsHTML(groupFamilies(LIB), referencedFontIds(allLines(), PRESETS), fe ? familyKey(fe.family) : null, libArmed) :

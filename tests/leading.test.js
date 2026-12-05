@@ -1,6 +1,6 @@
 const test = require('node:test'), assert = require('node:assert/strict');
 const {load, plain} = require('./load');
-const c = load(['js/state.js','js/font-library.js','js/layout.js','js/overlay.js','js/panes.js','js/leading.js']);
+const c = load(['js/state.js','js/util.js','js/font-library.js','js/layout.js','js/overlay.js','js/panes.js','js/leading.js']);
 
 test('dragging away from the anchor opens the gap on either side', () => {
   assert.equal(c.leadingValue(120, 25, 100, 1, 1, false), 145);

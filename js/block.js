@@ -9,7 +9,6 @@ function blockById(id){ return (S.blocks || []).filter(function(b){ return b.id 
 function newBlock(){ return bendFields({id:'b'+newUid(), auto:false, gap:20, align:'center', x:0, top:0}); }
 /* запись выбранного слоя устаревшая: его участие читается из S */
 function blkOf(r){ return (r.uid === S.layer ? S.blk : r.blk) || ''; }
-function isMember(r){ return !!blkOf(r); }
 /* сверху вниз, как в списке слоёв; скрытые тоже */
 function blockMembers(id){
   return (S.layers || []).slice().reverse().filter(function(r){ return blkOf(r) === id; });

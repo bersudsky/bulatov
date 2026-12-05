@@ -42,17 +42,8 @@ function blockMapper(b, rect){
 }
 /* края рамки блока там, где они видны */
 function bendBounds(b, rect){
-  var map = blockMapper(b, rect), pts = [];
-  for(var i=0;i<=32;i++){
-    var x = rect.x + rect.w*i/32, y = rect.y + rect.h*i/32;
-    pts.push(map([x, rect.y]), map([x, rect.y+rect.h]), map([rect.x, y]), map([rect.x+rect.w, y]));
-  }
-  return pointsRect(pts);
-}
-function pointsRect(pts){
-  var xs = pts.map(function(p){ return p[0]; }), ys = pts.map(function(p){ return p[1]; });
-  var x = Math.min.apply(null, xs), y = Math.min.apply(null, ys);
-  return {x:x, y:y, w:Math.max(Math.max.apply(null, xs)-x, 1), h:Math.max(Math.max.apply(null, ys)-y, 1)};
+  var map = blockMapper(b, rect);
+  return pointsRect(edgePoints(function(u, v){ return map([rect.x + u*rect.w, rect.y + v*rect.h]); }));
 }
 /* изгиб, под которым лежит слой; null — слой свободен или блок прямой */
 function bendOver(uid){
@@ -84,8 +75,6 @@ function composeShape(shape, rough){
 function composeShapes(shapes, rough){ return shapes.map(function(s){ return composeShape(s, rough); }); }
 
 /* ---------- где видна точка ---------- */
-/* блок рабочего слоя */
-function hostBlock(){ return (S.blk && blockById(S.blk)) || null; }
 /* изгиб, сквозь который сейчас видят рабочий слой: на плоской половине его нет. Инструменты
    набора и раскладки считают плоскими и переводят точки туда и обратно */
 function hostBend(){ return paneRole() === 'flat' ? null : bendOver(S.layer); }

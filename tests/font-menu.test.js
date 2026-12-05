@@ -1,6 +1,6 @@
 const test = require('node:test'), assert = require('node:assert/strict');
 const {load} = require('./load');
-const FILES = ['js/state.js','js/font-library.js','js/reorder.js','js/lines-panel.js','js/field-fonts.js','js/font-menu.js'];
+const FILES = ['js/state.js','js/util.js','js/font-library.js','js/reorder.js','js/lines-panel.js','js/field-fonts.js','js/font-menu.js'];
 
 const families = [{key:'ab sans', family:'Ab Sans'}, {key:'гротеск', family:'Гротеск'}, {key:'zed', family:'Zed "Q" <i>'}];
 function html(extra){

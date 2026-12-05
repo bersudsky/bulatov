@@ -6,7 +6,7 @@ const block = () => { const c = none(); c.id = c.groupItems(['l1','b']); c.setSe
 
 test('the page starts with nothing selected', () => {
   const c = setup(); c.SEL = [];
-  const fresh = require('./load').load(['js/state.js','js/layers.js','js/undo.js','js/selection.js']);
+  const fresh = require('./load').load(['js/state.js','js/util.js','js/layers.js','js/undo.js','js/selection.js']);
   assert.deepEqual(plain(fresh.selected()), []);
 });
 test('without a focused layer there are no points, size markers or leading', () => {

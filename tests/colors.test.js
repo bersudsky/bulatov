@@ -1,6 +1,6 @@
 const test = require('node:test'), assert = require('node:assert/strict');
 const {load} = require('./load');
-const c = load(['js/state.js','js/colors.js']);
+const c = load(['js/state.js','js/util.js','js/colors.js']);
 
 test('normalizeHex accepts 3 and 6 digits, with or without #', () => {
   assert.equal(c.normalizeHex('F4F3EF'), '#f4f3ef');

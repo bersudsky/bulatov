@@ -77,7 +77,7 @@ function layerShape(uid){
 /* точки сохраняются без рамки, поэтому перед записью каждый слой приводится к нынешней:
    скрытый не рисуется и иначе остался бы в долях старой (шрифт по умолчанию успели сменить) */
 function settleLayers(){
-  if(typeof settleBlocks === 'function') settleBlocks();
+  settleBlocks();
   S.layers.forEach(function(r){ if(r.uid !== S.layer) layerShape(r.uid); });
   settleBends(visibleShapes());
 }
@@ -99,14 +99,6 @@ function pruneCaches(){
 function visibleShapes(){
   pruneCaches();
   return visibleLayers().map(function(r){ return layerShape(r.uid); }).filter(Boolean);
-}
-function unionRect(rects){
-  var list = rects.filter(Boolean); if(!list.length) return null;
-  var x = Math.min.apply(null, list.map(function(r){ return r.x; }));
-  var y = Math.min.apply(null, list.map(function(r){ return r.y; }));
-  return {x:x, y:y,
-          w:Math.max.apply(null, list.map(function(r){ return r.x+r.w; })) - x,
-          h:Math.max.apply(null, list.map(function(r){ return r.y+r.h; })) - y};
 }
 
 /* всё, что было выделено, принадлежало прежнему слою */

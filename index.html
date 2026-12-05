@@ -23,6 +23,7 @@
 <link rel="stylesheet" href="css/guides.css?v=33">
 <script defer src="https://cdn.jsdelivr.net/npm/opentype.js@2.0.0/dist/opentype.min.js"></script>
 <script defer src="js/state.js?v=33"></script>
+<script defer src="js/util.js?v=33"></script>
 <script defer src="js/colors.js?v=33"></script>
 <script defer src="js/geometry.js?v=33"></script>
 <script defer src="js/font-library.js?v=33"></script>
@@ -103,7 +104,7 @@
       <button class="btn ghost accent full" id="localOpen" hidden>Use installed fonts</button>
       <div class="hint" id="localInfo" hidden></div>
       <div class="fpick" id="fontPick"></div>
-      <details class="adv" id="libDetails">
+      <details class="adv">
         <summary id="libSummary">Library</summary>
         <div class="liblist" id="libList"></div>
       </details>
@@ -286,7 +287,7 @@
     <input class="gfsearch" id="gfSearch" type="search" placeholder="Search" spellcheck="false" autocomplete="off" aria-label="Search Google Fonts">
     <div class="gfrow2">
       <select class="fsel" id="gfCat" aria-label="Category"><option value="-1">All categories</option></select>
-      <label class="toggle gfcyr"><span>Cyrillic</span><input type="checkbox" id="gfCyr"></label>
+      <label class="toggle"><span>Cyrillic</span><input type="checkbox" id="gfCyr"></label>
     </div>
     <div class="hint" id="gfCount"></div>
     <div class="hint lfont-err" id="gfMsg" hidden></div>

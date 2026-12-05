@@ -2,9 +2,8 @@
 "use strict";
 
 /* ---------- геометрия ---------- */
-function bez(p0,p1,p2,p3,t){
-  var m=1-t, a=m*m*m, b=3*m*m*t, c=3*m*t*t, d=t*t*t;
-  return [a*p0[0]+b*p1[0]+c*p2[0]+d*p3[0], a*p0[1]+b*p1[1]+c*p2[1]+d*p3[1]];
+function sameShape(a, b){
+  return KEYS.every(function(k){ return Math.hypot(a[k][0]-b[k][0], a[k][1]-b[k][1]) < 1e-4; });
 }
 /* билинейная интерполяция по углам */
 function bilin(h,u,v){

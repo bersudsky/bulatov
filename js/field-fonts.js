@@ -5,9 +5,6 @@
 var fieldFileInput = document.getElementById('fieldFile');
 var fieldFileTarget = null;     /* само поле, а не номер: пока читается файл, порядок может измениться */
 
-function escHtml(s){
-  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
-}
 function opt(value, label, selected){
   return '<option value="'+escHtml(value)+'"'+(selected ? ' selected' : '')+'>'+escHtml(label)+'</option>';
 }

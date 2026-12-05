@@ -1,7 +1,7 @@
 const test = require('node:test'), assert = require('node:assert/strict');
 const {load, plain} = require('./load');
 const {fakeFont} = require('./fakes');
-const FILES = ['js/state.js','js/geometry.js','js/font-library.js','js/metrics.js','js/layout.js',
+const FILES = ['js/state.js','js/util.js','js/geometry.js','js/font-library.js','js/metrics.js','js/layout.js',
   'js/overlay.js','js/panes.js','js/leading.js','js/reorder.js','js/lines-panel.js','js/field-fonts.js','js/resize.js'];
 function setup(){
   const c = load(FILES);
@@ -60,7 +60,7 @@ test('a new field is added at the end, inherits the last one and opens', () => {
   assert.deepEqual(open(c), [false,false,false,true]);
 });
 test('scrubbing a number keeps the decimals it already had', () => {
-  const c = load(['js/state.js']);
+  const c = load(['js/state.js','js/util.js']);
   const vm = require('vm'), fs = require('fs');
   const src = fs.readFileSync(__dirname + '/../js/controls.js','utf8');
   vm.runInContext(src.slice(0, src.indexOf('function scrubAll')), c);

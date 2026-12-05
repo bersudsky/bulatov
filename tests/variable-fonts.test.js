@@ -1,7 +1,7 @@
 const test = require('node:test'), assert = require('node:assert/strict');
 const {load, plain} = require('./load');
 const {fakeFont, variableFont} = require('./fakes');
-const FILES = ['js/state.js','js/geometry.js','js/font-library.js','js/metrics.js','js/layout.js','js/reorder.js','js/lines-panel.js','js/field-fonts.js'];
+const FILES = ['js/state.js','js/util.js','js/geometry.js','js/font-library.js','js/metrics.js','js/layout.js','js/reorder.js','js/lines-panel.js','js/field-fonts.js'];
 
 const AXES = [{tag:'wght', name:'Weight', min:100, def:400, max:900}, {tag:'wdth', name:'Width', min:75, def:100, max:125}];
 const INSTANCES = [{name:'Light', coords:{wght:300, wdth:100}}, {name:'Regular', coords:{wght:400, wdth:100}},
