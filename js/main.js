@@ -15,3 +15,4 @@ renderFontsPanel();
 initFills();
 render();
 bootFonts(restore(), loadPresets()).then(sayStraightened);
+initLocalFonts();

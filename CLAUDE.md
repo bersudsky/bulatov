@@ -55,13 +55,15 @@ Open only the file for the mechanic you are changing.
 | `js/layers-panel.js` | Layers list: select, show or hide, duplicate, delete, add, reorder. |
 | `js/block-panel.js` | Group button, the Block section (auto layout, gap, alignment, ungroup), greyed-out parts. |
 | `js/field-fonts.js` | Family and style pickers of a text field, shared list builders, file dialog, file drop. |
+| `js/font-menu.js` | The searchable family dropdown of both font pickers. |
 | `js/presets.js` | Saved states and sets of four mirrored variations. |
 | `js/font.js` | Adding font files (several at once) to the library, and the font card. |
 | `js/fonts-panel.js` | Font group: default font pickers and the library list with removal. |
 | `js/google-catalog.js` | Google Fonts catalog (`data/google-fonts.json`), filtering, file URLs, downloading a family. |
 | `js/google-dialog.js` | Google Fonts dialog: search, filters, list, Add. |
+| `js/local-fonts.js` | Installed fonts (Local Font Access API): permission, the list, reading a picked face. |
 | `js/main.js` | Startup. Loaded last. |
-| `css/*.css` | Split by area, loaded in cascade order: base, panel, lines, layers, selection, fonts, controls, states, stage, panes, overlay, guides. |
+| `css/*.css` | Split by area, loaded in cascade order: base, panel, lines, layers, selection, fonts, fontmenu, controls, states, stage, panes, overlay, guides. |
 
 `tools/build-google-catalog.py` regenerates `data/google-fonts.json` (run when the list should be refreshed).
 
@@ -131,6 +133,11 @@ Checks for pure logic: `node --test tests/` (no dependencies). Not needed to run
 - While typing on the canvas, redraw with `redrawInPlace()`, never `refit()`: the zoom must not
   change under the cursor. A pointer tool that keeps typing going calls `ev.preventDefault()`.
 - The open panel field and the canvas selection go together: use `selectField()` / `openPanelField()`.
+- Pickers list `allFamilies()`: the library plus `INSTALLED`. A style value `local:<postscript name>`
+  is an installed face not yet in the library; go through `resolveStyle()`, which copies its bytes there,
+  so saved state never refers to anything but a library id. `queryLocalFonts()` needs a click until access
+  is granted: call it with nothing awaited before it. Parse files with `parseFont()` (via `registerFont()`):
+  it repairs cmap tables that opentype.js rejects.
 - opentype.js is 2.0.0 (jsDelivr; cdnjs only has 1.3.4). Names come keyed by platform (`flatNames()`),
   and drawing a whole string can throw on contextual substitutions: draw letter by letter with
   `charCommands()`. A variable font's glyph keeps the advance of the last call, so always pass full

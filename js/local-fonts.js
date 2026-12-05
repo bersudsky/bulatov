@@ -113,6 +113,7 @@ function showLocalNote(){
   info.textContent = note.text;
   info.hidden = !note.text;
 }
+document.getElementById('localOpen').addEventListener('click', function(){ loadLocalFonts(); });
 /* выбранное начертание: прочитать, разобрать, положить в библиотеку; null — не вышло, и сказано почему */
 function useLocalFace(ps){
   var face = LOCAL_FACES[ps];
@@ -128,6 +129,7 @@ function useLocalFace(ps){
       }catch(e){
         return refuse(blank ? name+' has no letter outlines to warp.' : 'Can’t read '+name+'.');
       }
+      if(fresh) libraryPut(entry);       /* после Clear разобранный шрифт есть, а записи о нём нет */
       libraryAdopt(entry, fresh ? face.family : null, ps);
       storeFont(entry, buf, false, true).then(function(stored){
         saveLibrary();

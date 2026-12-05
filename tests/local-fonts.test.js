@@ -215,3 +215,41 @@ test('a name from the computer is escaped in messages', async () => {
   await c.useLocalFace('<b>x-Regular');
   assert.ok(!c.said[c.said.length-1].includes('<b>'));
 });
+
+/* ---------- выбор из панели ---------- */
+test('choosing an installed family reads the closest face and gives it to the field', async () => {
+  const c = setup([face('Ab','Bold'), face('Ab','Regular')]);
+  c.setDefaultFont(c.add('Base|Regular').id);
+  await c.loadLocalFonts();
+  const given = [];
+  c.setFieldFont = (L, id, axes) => given.push([c.FONTS[id].style, axes]);
+  await c.chooseFieldFamily({font:null}, 'ab');
+  assert.deepEqual(plain(given), [['Regular', null]]);
+});
+test('before any font is added, an installed one can be chosen as the default', async () => {
+  const c = load(FILES.concat('js/local-fonts.js', 'js/fonts-panel.js'));
+  assert.equal(c.defaultPickHTML(), '');
+  c.INSTALLED = c.localFamilies([face('Ab','Regular')]);
+  assert.match(c.defaultPickHTML(), /data-pick="family"[^>]*><span>Choose a font<\/span>/);
+});
+test('the first font picked from a field also becomes the default, so something is drawn', async () => {
+  const c = setup([face('Ab','Regular'), face('Cd','Regular')]);
+  c.STORE = null; c.showFontCard = () => {};
+  vmUseAsDefault(c);
+  await c.loadLocalFonts();
+  c.setFieldFont = () => {};
+  await c.chooseFieldFamily({font:null}, 'ab');
+  assert.equal(c.FONTS[c.DEFAULT_FONT_ID].family, 'Ab');
+  await c.chooseFieldFamily({font:null}, 'cd');
+  assert.equal(c.FONTS[c.DEFAULT_FONT_ID].family, 'Ab');
+});
+/* useAsDefault живёт в font.js, а тот при загрузке вешается на окно — берём только саму запись */
+function vmUseAsDefault(c){ c.useAsDefault = (e, axes) => { c.setDefaultFont(e.id); c.setDefaultAxes(axes); }; }
+test('after Clear emptied the library, picking the same face lists it again', async () => {
+  const c = setup([face('Ab','Regular')]);
+  await c.loadLocalFonts();
+  await c.useLocalFace('Ab-Regular');
+  c.LIB = [];
+  await c.useLocalFace('Ab-Regular');
+  assert.equal(c.LIB.length, 1);
+});
