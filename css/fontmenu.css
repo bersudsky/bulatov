@@ -1,0 +1,26 @@
+/* The family button of the font pickers and its searchable dropdown. */
+.fbtn{flex:1;min-width:0;height:40px;display:flex;align-items:center;justify-content:space-between;gap:var(--s2);
+  border:0;border-radius:var(--r);background:var(--chip);color:var(--ink);font-family:var(--ui);font-size:14px;
+  padding:0 var(--s3);cursor:pointer;text-align:left}
+.fbtn span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fbtn::after{content:"";flex:0 0 auto;width:6px;height:6px;border:solid var(--ink-soft);border-width:0 2px 2px 0;
+  transform:translateY(-2px) rotate(45deg)}
+.fbtn:hover{background:var(--chip-hover)}
+.fbtn:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.fpick .fbtn{flex:1 1 40%}
+.lfont.missing .fbtn{color:var(--accent);font-weight:600}
+.fmenu-pop{position:fixed;z-index:30;display:flex;flex-direction:column;gap:var(--s2);padding:var(--s2);
+  background:var(--panel);border:1px solid var(--line);border-radius:calc(var(--r) + var(--s2));
+  box-shadow:0 12px 32px rgba(31,51,68,.18)}
+.fm-search{flex:0 0 auto}
+.fm-list{flex:1;min-height:0;overflow-y:auto}
+.fm-head{padding:var(--s2) var(--s2) var(--s1);font-size:11px;font-weight:600;text-transform:uppercase;color:var(--ink-soft)}
+.fm-row{display:block;width:100%;min-height:32px;border:0;border-radius:var(--s2);background:none;color:var(--ink);
+  font-family:var(--ui);font-size:14px;text-align:left;padding:0 var(--s2);cursor:pointer;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fm-row:hover,.fm-row.active{background:var(--chip)}
+.fm-row.on{font-weight:600;color:var(--accent)}
+.fm-empty{padding:0 var(--s2) var(--s2)}
+.fm-foot{flex:0 0 auto;display:grid;gap:var(--s2)}
+.fm-foot[hidden]{display:none}
+.fm-foot .hint{margin:0;padding:0 var(--s2)}
