@@ -31,7 +31,7 @@ function withPane(id, fn){
 function eachPane(fn){ paneIds().forEach(function(id){ withPane(id, fn); }); }
 /* событие холста идёт в своей половине, после него текущей снова становится активная */
 function paneEvent(id, ev, fn){
-  if(ev.type === 'pointerdown' || ev.type === 'wheel') usePane(id);
+  if(ev.type === 'pointerdown' || ev.type === 'wheel' || ev.type === 'gesturestart') usePane(id);
   try{ withPane(id, function(){ fn(ev); }); } finally{ setPane(ACTIVE); }
 }
 

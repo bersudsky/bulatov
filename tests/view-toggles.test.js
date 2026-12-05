@@ -1,7 +1,7 @@
 const test = require('node:test'), assert = require('node:assert/strict');
 const {load} = require('./load');
 function setup(mesh, guides){
-  const c = load(['js/state.js','js/layers.js','js/selection-math.js','js/selection.js','js/block-math.js','js/block.js','js/bend.js','js/editor.js','js/view-toggles.js']);
+  const c = load(['js/state.js','js/layers.js','js/undo.js','js/selection-math.js','js/selection.js','js/block-math.js','js/block.js','js/bend.js','js/editor.js','js/view-toggles.js']);
   c.render = () => {}; c.S.mesh = mesh; c.S.guides = guides;
   return c;
 }

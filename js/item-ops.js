@@ -111,6 +111,7 @@ function takeLayers(uids){
     checkOut(next);
   }
   S.layers = S.layers.filter(function(r){ return uids.indexOf(r.uid) < 0; });
+  pruneBlocks();                          /* блок без участников не остаётся */
   return entries;
 }
 function putBlocks(blocks){
@@ -166,7 +167,6 @@ function deleteLayers(uids){
   var step = selectionStep({op:'removed', blocks:JSON.parse(JSON.stringify(S.blocks))});
   step.entries = takeLayers(uids);
   if(!step.entries.length) return false;
-  pruneBlocks();
   pushUndo(JSON.stringify(step));
   setSelection([]);
   return true;

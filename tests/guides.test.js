@@ -1,6 +1,6 @@
 const test = require('node:test'), assert = require('node:assert/strict');
-const {load, plain} = require('./load');
-const FILES = ['js/state.js','js/layers.js','js/selection-math.js','js/selection.js','js/block-math.js','js/block.js','js/bend.js','js/editor.js','js/geometry.js','js/handles.js','js/overlay.js','js/panes.js','js/rulers.js','js/guide-math.js','js/guides.js','js/guide-popup.js','js/guide-sets.js'];
+const {load, plain, appFiles} = require('./load');
+const FILES = appFiles();
 const c = load(FILES);
 
 const guides = [{id:1, axis:'x', pos:10}, {id:2, axis:'y', pos:50}];
@@ -23,12 +23,11 @@ test('undo restores points together with the frame size they were measured in', 
   assert.equal(JSON.stringify(c.S.h), h0);
   assert.deepEqual(plain(c.PREV), {w:100, h:50});
 });
-test('undo restores guides even when the number of fields has changed', () => {
+test('undo of a point step keeps guides and survives a changed number of fields', () => {
   const c = load(FILES);
   c.render = () => {}; c.buildLineRows = () => {}; c.PREV = null;
-  c.S.rulerGuides = [{id:1, axis:'x', pos:5}];
   const before = c.undoSnapshot();
-  c.S.rulerGuides = []; c.S.lines.push({text:'z', gap:77});
+  c.S.rulerGuides = [{id:1, axis:'x', pos:5}]; c.S.lines.push({text:'z', gap:77});
   c.restoreSnapshot(before);
   assert.equal(c.S.rulerGuides.length, 1);
   assert.equal(c.S.lines[1].gap, 77);

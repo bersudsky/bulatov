@@ -14,7 +14,7 @@ test('undoing add and duplicate removes only that layer and keeps later typing',
   assert.deepEqual(order(c), ['l1','b']);
 });
 test('undoing delete brings the layer back where it was, selected as before', () => {
-  const c = view(); c.openLayer('b'); c.recompute();
+  const c = view(); c.selectLayer('b'); c.recompute();
   const d = c.geo.d;
   c.deleteLayerAction('b'); c.S.lines[0].text = 'typed later'; c.undo();
   assert.deepEqual(order(c), ['l1','b']);

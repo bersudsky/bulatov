@@ -1,6 +1,6 @@
 const test = require('node:test'), assert = require('node:assert/strict');
 const {load, plain} = require('./load');
-const c = load(['js/state.js','js/layers.js','js/bend.js','js/editor.js','js/block-math.js','js/carry-over.js','js/storage.js']);
+const c = load(['js/state.js','js/layers.js','js/undo.js','js/bend.js','js/editor.js','js/block-math.js','js/carry-over.js','js/storage.js']);
 
 test('inv flag becomes explicit colors', () => {
   const a = c.migrateStateShape({inv:true});

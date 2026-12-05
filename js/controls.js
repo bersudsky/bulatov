@@ -26,6 +26,7 @@ function scrubbable(inp){
       return v;
     }
     function mv(e){
+      if(e.buttons === 0) return release();      /* отпустили, а события об этом не было */
       var d=e.clientX-sx;
       if(!moved && Math.abs(d)<3) return;
       moved = true;
@@ -33,15 +34,20 @@ function scrubbable(inp){
       inp.value = magnet(clamp(parseFloat(stepped(v0, n, step)))).toFixed(decimalsOf(v0, step));
       inp.dispatchEvent(new Event('input',{bubbles:true}));
     }
-    function up(){
-      inp.releasePointerCapture(ev.pointerId);
+    function release(){
       inp.removeEventListener('pointermove',mv);
       inp.removeEventListener('pointerup',up);
+      inp.removeEventListener('pointercancel',release);
       if(moved) inp.dispatchEvent(new Event('change',{bubbles:true}));
-      else inp.focus({preventScroll:true});
+    }
+    function up(){
+      inp.releasePointerCapture(ev.pointerId);
+      release();
+      if(!moved) inp.focus({preventScroll:true});
     }
     inp.addEventListener('pointermove',mv);
     inp.addEventListener('pointerup',up);
+    inp.addEventListener('pointercancel',release);
   });
   inp.addEventListener('keydown', function(ev){
     if(ev.key!=='ArrowUp' && ev.key!=='ArrowDown') return;

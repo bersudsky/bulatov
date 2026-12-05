@@ -6,7 +6,7 @@ var fieldFileInput = document.getElementById('fieldFile');
 var fieldFileTarget = null;     /* само поле, а не номер: пока читается файл, порядок может измениться */
 
 function escHtml(s){
-  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
 }
 function opt(value, label, selected){
   return '<option value="'+escHtml(value)+'"'+(selected ? ' selected' : '')+'>'+escHtml(label)+'</option>';
@@ -36,8 +36,8 @@ function axisChipsHTML(entry, axes, attrs){
   var cur = effectiveCoords(entry, axes);
   return '<div class="lax">'+axesInOrder(entry).slice(0, 6).map(function(a){
     var label = a.name || AXIS_NAMES[a.tag] || a.tag;
-    return '<label class="lchip" title="'+escHtml(label)+' ('+a.tag+')"><span>'+escHtml(label)+'</span>'+
-      '<input class="num" '+attrs+' data-tag="'+a.tag+'" type="number" step="1" min="'+a.min+'" max="'+a.max+
+    return '<label class="lchip" title="'+escHtml(label)+' ('+escHtml(a.tag)+')"><span>'+escHtml(label)+'</span>'+
+      '<input class="num" '+attrs+' data-tag="'+escHtml(a.tag)+'" type="number" step="1" min="'+a.min+'" max="'+a.max+
       '" value="'+(Math.round(cur[a.tag]*100)/100)+'"></label>';
   }).join('')+'</div>';
 }

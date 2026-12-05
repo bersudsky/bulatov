@@ -157,40 +157,7 @@ function fieldLayer(L){
   return r ? r.uid : null;
 }
 
-/* ---------- отмена и сброс ---------- */
-/* каждый шаг возвращает только то, что менял: набранное после в других слоях остаётся */
-function undoLayerStep(u){
-  ensureLayers();
-  if(u.op === 'add'){
-    if(layerRecord(u.uid)){ deleteLayer(u.uid); pruneBlocks(); }
-    if(layerRecord(u.prev)) openLayer(u.prev);
-  } else if(u.op === 'delete'){
-    stowLayer(); putBlocks(u.blocks);
-    if(!layerRecord(u.record.uid)) S.layers.splice(Math.min(u.index, S.layers.length), 0, u.record);
-    if(layerRecord(u.prev)) openLayer(u.prev);
-  } else if(u.op === 'order'){
-    function at(r){ var i = u.order.indexOf(r.uid); return i < 0 ? u.order.length : i; }
-    S.layers.sort(function(a,b){ return at(a) - at(b); });
-  } else if(u.op === 'blocks'){
-    restoreBlocks(u);
-  } else if(u.op === 'move'){
-    (u.places||[]).forEach(function(w){
-      var r = w.uid === S.layer ? S : layerRecord(w.uid);
-      if(r){ r.x = w.x; r.y = w.y; }
-    });
-    (u.blocks||[]).forEach(restoreAnchor);
-  } else if(u.op === 'added'){
-    takeLayers(u.uids); pruneBlocks();
-    SEL = u.sel; INSIDE = u.inside; checkOutSelection();
-  } else if(u.op === 'removed'){
-    putBlocks(u.blocks); putLayers(u.entries);
-    SEL = u.sel; INSIDE = u.inside; checkOutSelection();
-  } else if(u.op === 'state'){
-    Object.keys(u.state).forEach(function(k){ if(k in S && k !== 'editor') S[k] = u.state[k]; });
-    adoptLayers();
-    PREV = null;
-  }
-}
+/* ---------- сброс ---------- */
 /* состав, тексты, шрифты и места слоёв остаются; формы, цвета и ползунки — как в начале */
 function resetLayers(defaults){
   ensureLayers(); stowLayer();
