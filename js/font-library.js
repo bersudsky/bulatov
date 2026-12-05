@@ -7,6 +7,7 @@ var DEFAULT_FONT_ID = null;
 var DEFAULT_AXES = null;     /* координаты осей общего шрифта; null — по умолчанию */
 var META_V = 2;              /* версия описания в индексе: 2 — оси и имена 2.x */
 var LIB = [];                /* библиотека: {id, name, family, style, weight, italic, size} */
+var INSTALLED = [];          /* семейства, установленные на компьютере (local-fonts.js); не сохраняются */
 
 /* идентификатор по содержимому: FNV-1a плюс длина. crypto.subtle не годится —
    страница должна открываться и с диска */
@@ -46,11 +47,49 @@ function fontMeta(f, fallback){
     italic: !!((os2.fsSelection & 1) || /italic|oblique/i.test(style))
   };
 }
-/* бросает исключение на неразборчивом файле, реестр при этом не меняется */
-function registerFont(buf, name){
+/* opentype.js отказывается от всего шрифта, если натыкается на таблицу cmap незнакомого формата,
+   хотя рядом лежит пригодная (Helvetica, Menlo в macOS). Копия файла без таких записей;
+   null — убирать нечего, не останется ничего пригодного или это не sfnt */
+function readableCmap(buf){
+  try{
+    var head = new DataView(buf).getUint32(0);
+    if(head !== 0x00010000 && head !== 0x74727565 && head !== 0x4f54544f) return null;
+    var out = buf.slice(0), v = new DataView(out), table = 0;
+    for(var t=0;t<v.getUint16(4);t++) if(v.getUint32(12+t*16) === 0x636d6170) table = v.getUint32(12+t*16+8);
+    if(!table) return null;
+    var n = v.getUint16(table+2), keep = [], unicode = false;
+    for(var i=0;i<n;i++){
+      var at = table+4+i*8, platform = v.getUint16(at), encoding = v.getUint16(at+2), offset = v.getUint32(at+4);
+      var format = v.getUint16(table+offset);
+      if(format === 4 || format === 12 || format === 14 || (format === 0 && platform === 1 && encoding === 0)){
+        keep.push([platform, encoding, offset]);
+        if((platform === 0 || platform === 3) && (format === 4 || format === 12)) unicode = true;
+      }
+    }
+    if(keep.length === n || !unicode) return null;
+    keep.forEach(function(r, i){
+      var at = table+4+i*8;
+      v.setUint16(at, r[0]); v.setUint16(at+2, r[1]); v.setUint32(at+4, r[2]);
+    });
+    v.setUint16(table+2, keep.length);
+    return out;
+  }catch(e){ return null; }
+}
+function parseFont(buf){
+  try{ return opentype.parse(buf); }
+  catch(e){
+    var repaired = readableCmap(buf);
+    if(!repaired) throw e;
+    return opentype.parse(repaired);
+  }
+}
+/* бросает исключение на неразборчивом файле и на отвергнутом accept, реестр при этом не меняется */
+function registerFont(buf, name, accept){
   var id = fontId(buf);
   if(FONTS[id]) return FONTS[id];
-  var f = opentype.parse(buf), m = fontMeta(f, name), v = fontAxes(f);
+  var f = parseFont(buf);
+  if(accept && !accept(f)) throw new Error('rejected');
+  var m = fontMeta(f, name), v = fontAxes(f);
   var entry = (FONTS[id] = {id:id, name:familyName(f, name), family:m.family, style:m.style, weight:m.weight,
                             italic:m.italic, axes:v.axes, instances:v.instances,
                             font:f, metrics:computeMetrics(f), size:buf.byteLength});
@@ -102,8 +141,22 @@ function fontLabel(e){ return e.family + (e.style && e.style !== 'Regular' ? ' '
 function libraryPut(e){
   var meta = {id:e.id, name:e.name, family:e.family, style:e.style, weight:e.weight, italic:e.italic, size:e.size,
               axes:e.axes, instances:e.instances, v:META_V};
-  for(var i=0;i<LIB.length;i++) if(LIB[i].id === e.id){ LIB[i] = meta; return; }
+  for(var i=0;i<LIB.length;i++) if(LIB[i].id === e.id){
+    var old = LIB[i];
+    if(old.sys){ meta.sys = old.sys; meta.family = e.family = old.sys; }
+    if(old.ps) meta.ps = old.ps;
+    LIB[i] = meta; return;
+  }
   LIB.push(meta);
+}
+/* шрифт взят из установленных: ps — какие начертания уже в библиотеке; family — имя семейства,
+   под которым его знает компьютер (null — оставить своё). Оно переживает повторный разбор файла */
+function libraryAdopt(entry, family, ps){
+  var m = LIB.filter(function(x){ return x.id === entry.id; })[0];
+  if(!m) return;
+  if(family) m.sys = m.family = entry.family = family;
+  if(!m.ps) m.ps = [];
+  if(m.ps.indexOf(ps) < 0) m.ps.push(ps);
 }
 function libraryDrop(id){ LIB = LIB.filter(function(m){ return m.id !== id; }); }
 function familyKey(name){ return String(name||'').trim().toLowerCase(); }
@@ -122,10 +175,17 @@ function groupFamilies(lib){
     });
     else by[k].styles.push({id:m.id, axes:null, label:m.style, weight:m.weight, italic:m.italic});
   });
-  var out = order.map(function(k){ return by[k]; });
+  return sortFamilies(order.map(function(k){ return by[k]; }));
+}
+function sortStyles(styles){
+  return styles.sort(function(a,b){
+    return (a.weight-b.weight) || ((a.italic?1:0)-(b.italic?1:0)) || ((a.wide?1:0)-(b.wide?1:0));
+  });
+}
+function sortFamilies(out){
   out.sort(function(a,b){ return a.family.localeCompare(b.family); });
   out.forEach(function(f){
-    f.styles.sort(function(a,b){ return (a.weight-b.weight) || ((a.italic?1:0)-(b.italic?1:0)); });
+    sortStyles(f.styles);
     var seen = {};
     f.styles.forEach(function(s){
       seen[s.label] = (seen[s.label]||0) + 1;
@@ -134,11 +194,31 @@ function groupFamilies(lib){
   });
   return out;
 }
+function styleKey(label){ return String(label||'').toLowerCase().replace(/[\s_-]+/g, ''); }
+/* всё, что можно выбрать: библиотека и установленное. Семейство, что есть и там и там, одно:
+   к начертаниям библиотеки добавляются те установленные, которых в ней нет */
+function allFamilies(){
+  var out = groupFamilies(LIB);
+  if(!INSTALLED.length) return out;
+  var taken = {}, by = {};
+  LIB.forEach(function(m){ (m.ps||[]).forEach(function(p){ taken[p] = 1; }); });
+  out.forEach(function(f){ by[f.key] = f; });
+  INSTALLED.forEach(function(f){
+    var own = by[f.key];
+    if(!own){ out.push(f); return; }
+    var have = {};
+    own.styles.forEach(function(s){ have[styleKey(s.label)] = 1; });
+    own.styles = sortStyles(own.styles.concat(f.styles.filter(function(s){
+      return !taken[s.local] && !have[styleKey(s.label)];
+    })));
+  });
+  return out.sort(function(a,b){ return a.family.localeCompare(b.family); });
+}
 /* значение пункта списка начертаний: файл, а у вариативного ещё и координаты */
 function axesKey(a){
   return Object.keys(a).sort().map(function(t){ return t+'='+a[t]; }).join(',');
 }
-function styleValue(s){ return s.axes ? s.id+'|'+axesKey(s.axes) : s.id; }
+function styleValue(s){ return s.local ? 'local:'+s.local : (s.axes ? s.id+'|'+axesKey(s.axes) : s.id); }
 function parseStyleValue(v){
   var at = String(v).indexOf('|');
   if(at < 0) return {id:v, axes:null};
@@ -150,7 +230,7 @@ function parseStyleValue(v){
 function pickStyle(styles, want){
   var best = null, bestScore = Infinity;
   styles.forEach(function(s){
-    var score = Math.abs(s.weight - want.weight) + (s.italic === !!want.italic ? 0 : 1000);
+    var score = Math.abs(s.weight - want.weight) + (s.italic === !!want.italic ? 0 : 1000) + (s.wide ? 1 : 0);
     if(score < bestScore){ best = s; bestScore = score; }
   });
   return best && styleValue(best);

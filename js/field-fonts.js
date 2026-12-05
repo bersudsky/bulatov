@@ -16,7 +16,7 @@ function opt(value, label, selected){
 function styleSelectHTML(id, axes, attrs){
   var m = LIB.filter(function(x){ return x.id === id; })[0];
   if(!m) return '';
-  var fam = groupFamilies(LIB).filter(function(f){ return f.key === familyKey(m.family); })[0];
+  var fam = allFamilies().filter(function(f){ return f.key === familyKey(m.family); })[0];
   if(!fam || fam.styles.length < 2) return '';
   var cur = effectiveCoords(FONTS[id], axes), found = false;
   var options = fam.styles.map(function(s){
