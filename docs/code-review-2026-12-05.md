@@ -4,6 +4,33 @@ Reviewed commit: `b7e68ae` (published `main`). Baseline: `node --test tests/`, 4
 Three reviewers on Opus 5.5 split the work: rendering and performance, saved data and fonts,
 structure and hygiene. No code has been changed.
 
+## Update, 2026-12-06: batches 1 to 4 done
+
+On branch `claude/competent-ishizaka-4cdca6`, not pushed. `node --test tests/`: 474 of 474 pass.
+The sections below describe the code as it was at `b7e68ae`.
+
+| Findings | State |
+|---|---|
+| 1-3, 5, 6, 8, `persist()` from 7 | Fixed |
+| 9-12, 14-16, 18, module move B | Fixed |
+| 17 | Handled in code; still needs a try in a real Safari |
+| 19-25, the `push` fix from 26 | Fixed |
+| Section 4, module moves A and C, `CLAUDE.md` corrections, tests for the core mechanics | Done |
+| 4 (two tabs), move D with 13, backup export from 7, layout caching from 26, 27 | Open, need a decision |
+
+Found while checking in the browser, also present at `b7e68ae`, and fixed: bending a block that held a
+very long text layer (over about 120,000 outline points) failed with "Maximum call stack size
+exceeded" and the canvas stopped drawing.
+
+Behaviour that changed on purpose:
+
+- Unticking Remember only stops saving. What is stored stays, and after a reload the last saved work
+  opens and is not written over.
+- Clear asks for a second press, and keeps the save of the version before layers.
+- The browser is asked to keep the site's storage. Firefox may show a permission prompt for this.
+- A press on a point or a kerning gap without dragging adds no undo step.
+- Outlines stay as polylines during kerning drags and until typing pauses for 150 ms.
+
 ## How findings were checked
 
 - **Reproduced**: a node script shows the fault. The scripts were run a second time by the

@@ -10,10 +10,15 @@ function unionRect(rects){
           w:Math.max.apply(null, list.map(function(r){ return r.x+r.w; })) - x,
           h:Math.max.apply(null, list.map(function(r){ return r.y+r.h; })) - y};
 }
+/* циклом: точек длинного слоя больше, чем Math.min принимает аргументов */
 function pointsRect(pts){
-  var xs = pts.map(function(p){ return p[0]; }), ys = pts.map(function(p){ return p[1]; });
-  var x = Math.min.apply(null, xs), y = Math.min.apply(null, ys);
-  return {x:x, y:y, w:Math.max(Math.max.apply(null, xs)-x, 1), h:Math.max(Math.max.apply(null, ys)-y, 1)};
+  var x = Infinity, y = Infinity, r = -Infinity, b = -Infinity;
+  for(var i=0;i<pts.length;i++){
+    var p = pts[i];
+    if(p[0] < x) x = p[0]; if(p[0] > r) r = p[0];
+    if(p[1] < y) y = p[1]; if(p[1] > b) b = p[1];
+  }
+  return {x:x, y:y, w:Math.max(r-x, 1), h:Math.max(b-y, 1)};
 }
 /* точки по краям единичного квадрата, пропущенные через point(u,v): по ним берут габарит изгиба */
 function edgePoints(point){

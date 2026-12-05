@@ -69,3 +69,7 @@ test('a guide pulled onto the canvas stays, and undo takes it away', () => {
   c.undo();
   assert.deepEqual(plain(c.S.rulerGuides), []);
 });
+test('the bounds of a very long outline do not overflow the stack', () => {
+  const c = load(['js/util.js']), pts = Array.from({length:400000}, (_, i) => [i % 1000, i % 777]);
+  assert.deepEqual(plain(c.pointsRect(pts)), {x:0, y:0, w:999, h:776});
+});

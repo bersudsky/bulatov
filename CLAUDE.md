@@ -12,8 +12,10 @@ Open only the file for the mechanic you are changing.
 |---|---|
 | `index.html` | Markup only. Load order of scripts matters. |
 | `js/state.js` | Settings object `S`, defaults, canvas `view`. Loaded first. |
+| `js/util.js` | Pure helpers used everywhere: rectangles, polygons, Bezier point, path strings, `escHtml()`. |
 | `js/colors.js` | Background and text colors, palette for canvas chrome (`chrome()`). |
-| `js/layers.js` | Layer records, the working one checked out into `S`, structure changes, undo steps of layers, reset. |
+| `js/layers.js` | Layer records, the working one checked out into `S`, structure changes, reset. |
+| `js/undo.js` | The undo stack, every kind of snapshot, restoring a step. |
 | `js/selection-math.js` | Toggling a selection, rectangle hits. Pure. |
 | `js/selection.js` | What is selected (none, one, several items), the block stepped into, the focused layer. |
 | `js/block-math.js` | Block arithmetic: places of members, bounds, list order of members, drag plan. Pure. |
@@ -30,7 +32,7 @@ Open only the file for the mechanic you are changing.
 | `js/panes.js` | Flat and bent panes while the editor is open: current and active pane, markup, divider. |
 | `js/rulers.js` | Rulers, their zero point, `fitViewBox()`. |
 | `js/letter-points.js` | Nodes and curve tips of the warped letters that guides stick to. |
-| `js/guide-math.js` | Every guide record as a line; angles, projection, crossings, snapping points and shifts to guides. Pure. |
+| `js/guide-math.js` | Every guide record as a line; angles, projection, crossings, snapping of points and shifts to any guide. Pure. |
 | `js/guides.js` | Ordinary and angled guides: pulled from the rulers, drawn, selected, moved, turned by angle, deleted; sticking to letter points. |
 | `js/guide-popup.js` | The window of a guide: its angle, adding and deleting lines. |
 | `js/guide-sets.js` | Converging sets: guides through one point, markers, the Converge button. |
@@ -44,16 +46,16 @@ Open only the file for the mechanic you are changing.
 | `js/marquee.js` | Selection rectangle, Space panning, outlines of selected items. |
 | `js/view-toggles.js` | Canvas buttons for Points (`S.mesh`) and Boxes (`S.guides`), Shift+G. |
 | `js/viewport.js` | Zoom, pan, keyboard shortcuts, resize. |
-| `js/handles.js` | Point dragging, snapping to whole degrees, manual kerning, undo. |
+| `js/handles.js` | Point dragging, snapping to whole degrees, manual kerning. |
 | `js/export.js` | SVG and PNG export of the selection, or of all visible layers. |
 | `js/controls.js` | Number scrubbing, sliders, toggles, skew, Reset all, `syncUI()`. |
 | `js/reorder.js` | Drag to reorder rows of the layers and text lists, on pointer events (no native drag and drop). |
 | `js/lines-panel.js` | Text panel blocks (one open at a time): chips, alignment, reorder. |
 | `js/carry-over.js` | Saves of the version tagged `before-layers`: its Plane and single block become block records. Pure. |
-| `js/storage.js` | Settings persistence and migrations: artifact `window.storage` or `localStorage`. Keys `typewarp:*`. |
+| `js/storage.js` | Settings persistence and migrations: artifact `window.storage` or `localStorage`. Remember, Clear, failed loads. Keys `typewarp:*`. |
 | `js/font-store.js` | Font bytes in IndexedDB (old storage as fallback), the library index, `ensureFont()`, legacy migration, startup. |
 | `js/layers-panel.js` | Layers list: select, show or hide, duplicate, delete, add, reorder. |
-| `js/block-panel.js` | Group button, the Block section (auto layout, gap, alignment, ungroup), greyed-out parts. |
+| `js/block-panel.js` | Group button, the Block section (auto layout, gap, alignment, ungroup), greyed-out parts, keeping the panel in step with the selection. |
 | `js/field-fonts.js` | Family and style pickers of a text field, shared list builders, file dialog, file drop. |
 | `js/font-menu.js` | The searchable family dropdown of both font pickers. |
 | `js/presets.js` | Saved states and sets of four mirrored variations. |
@@ -67,7 +69,10 @@ Open only the file for the mechanic you are changing.
 
 `tools/build-google-catalog.py` regenerates `data/google-fonts.json` (run when the list should be refreshed).
 
-Checks for pure logic: `node --test tests/` (no dependencies). Not needed to run the site.
+Checks: `node --test tests/` (no dependencies). Not needed to run the site. Tests that need the whole app
+load `appFiles()` from `tests/load.js`, which reads the script list from `index.html`.
+
+`docs/` holds dated design notes and reviews: history, not a description of the current code.
 
 ## How the code is wired
 
@@ -151,6 +156,14 @@ Checks for pure logic: `node --test tests/` (no dependencies). Not needed to run
   never drop data. `migrateStateShape()` must stay idempotent: it runs on settings and on every saved
   state. The version tagged `before-layers` saves under `typewarp:state` and `typewarp:presets`: those
   keys are only read (when the new ones are absent), never written, so a rollback finds its work.
+- Saved work is never thrown away. A save that cannot be read is copied to `<key>.unreadable` before
+  anything is written over it, and if it cannot be copied, nothing is written. Unticking Remember only
+  stops writing (`typewarp:paused`); only Clear (two presses) removes data.
+- Undo: push a step only once something really changed (`commitStep()` for drags). A step that
+  restores structure ends with the selection checked out (`restoreSnapshot()`).
+- While `gesturing()` is true (drags, kerning, typing without a pause) outlines are polylines and are
+  not cached as final; whatever ends a gesture must `render()`. Built shapes are cached per layer and
+  keyed by everything that changes their look except position; caches are pruned in `pruneCaches()`.
 - After editing CSS or JS, bump `?v=` on the links in `index.html` so browsers fetch the new files.
 
 ## Rules
