@@ -13,27 +13,31 @@ function syncLines(){
    Опорная строка стоит на нуле, остальные отсчитываются цепочкой от неё */
 function lineLayout(){
   syncLines();
+  return layoutRows(S.lines, S.main, {size:S.size, y:S.y, softLead:S.softLead, track:S.track, align:S.align});
+}
+/* the same layout for any list of fields: ctx = {size, y (baseline of the anchor field), softLead, track, align} */
+function layoutRows(lines, main, ctx){
   /* два независимых интервала, оба в % от кегля своего ряда:
        L.gap   — интерлиньяж внутри поля, между рядами Shift+Enter
        L.space — зазор перед полем; S.softLead задаёт все такие зазоры разом */
   var out = [], mainRow = 0;
-  var between = (S.softLead===undefined ? 120 : S.softLead);
-  S.lines.forEach(function(L, li){
+  var between = (ctx.softLead===undefined ? 120 : ctx.softLead);
+  lines.forEach(function(L, li){
     var vs = Math.max(80, Math.min(120, L.vscale===undefined?100:L.vscale))/100;
     var scaleRel = L.scale/100;
     var parts = String(L.text).split('\n'), off = 0, fe = fontFor(L);
-    if(li === S.main) mainRow = out.length;
+    if(li === main) mainRow = out.length;
     var coords = effectiveCoords(fe, (L.font && FONTS[L.font]) ? L.axes : DEFAULT_AXES);
     parts.forEach(function(t, k){
-      out.push({text:t, size:S.size*scaleRel, track:(L.track===undefined ? S.track : L.track),
-                align:(L.align||S.align), y:0, vs:vs,
+      out.push({text:t, size:ctx.size*scaleRel, track:(L.track===undefined ? ctx.track : L.track),
+                align:(L.align||ctx.align), y:0, vs:vs,
                 gap:(k===0 ? (L.space===undefined ? between : L.space) : L.gap), li:li, off:off, fe:fe, capK:capKOf(fe),
                 axes:coords});
       off += Array.from(t).length + 1;   /* +1 — сам перенос */
     });
   });
   var m = mainRow;
-  out[m].y = S.y || 0;
+  out[m].y = ctx.y || 0;
   /* интерлиньяж от кегля (как в Фигме), но с поправкой на сжатие букв:
      базовая едет вместе с высотой прописных, поэтому визуальный просвет
      между краями строк не зависит от «Высота всех строк» */
@@ -75,37 +79,45 @@ function squashY(cmds, base, vs){
     return o;
   });
 }
+/* advances and width of one row: font kerning (fontKern), manual kerning and tracking included */
+function rowAdvances(ln, manualKern, fontKern){
+  var f = ln.fe.font, sc = ln.size/f.unitsPerEm, trk = ln.track/100*ln.size;
+  var chars = Array.from(ln.text);
+  var glyphs = chars.map(function(c){return f.charToGlyph(c);});
+  var adv=[], w=0;
+  for(var i=0;i<glyphs.length;i++){
+    /* вариативный шрифт: ширина зависит от координат, и общая буква хранит последнюю */
+    var a = ((ln.axes ? f.variation.getTransform(glyphs[i], ln.axes).advanceWidth : glyphs[i].advanceWidth)||0)*sc;
+    if(fontKern && i<glyphs.length-1){
+      try{ a += f.getKerningValue(glyphs[i],glyphs[i+1])*sc; }catch(e){}
+    }
+    a += trk;
+    if(manualKern[ln.off+i]) a += manualKern[ln.off+i]/100*ln.size;    // ручной кернинг после буквы i
+    adv.push(a); w += a;
+  }
+  if(adv.length) w -= trk;
+  return {chars:chars, adv:adv, w:w, ln:ln, trk:trk};
+}
+function columnWidth(data){
+  return Math.max.apply(null, data.map(function(d){return d.w;}).concat([1]));
+}
+/* left edge of a row in a column of width maxW whose middle stands at x */
+function rowLeft(d, maxW, x){
+  var al = d.ln.align;
+  return x - maxW/2 + (al==='center' ? (maxW-d.w)/2 : (al==='right' ? maxW-d.w : 0));
+}
 function buildPath(){
   var LL = lineLayout();
   GLYPH_HIT = [];
   var data = LL.map(function(ln){
-    var f = ln.fe.font, sc = ln.size/f.unitsPerEm, trk = ln.track/100*ln.size;
-    var chars = Array.from(ln.text);
-    var glyphs = chars.map(function(c){return f.charToGlyph(c);});
-    var kern = (S.lines[ln.li] && S.lines[ln.li].kern) || {};
-    var adv=[], w=0;
-    for(var i=0;i<glyphs.length;i++){
-      /* вариативный шрифт: ширина зависит от координат, и общая буква хранит последнюю */
-      var a = ((ln.axes ? f.variation.getTransform(glyphs[i], ln.axes).advanceWidth : glyphs[i].advanceWidth)||0)*sc;
-      if(S.kern && i<glyphs.length-1){
-        try{ a += f.getKerningValue(glyphs[i],glyphs[i+1])*sc; }catch(e){}
-      }
-      a += trk;
-      if(kern[ln.off+i]) a += kern[ln.off+i]/100*ln.size;    // ручной кернинг после буквы i
-      adv.push(a); w += a;
-    }
-    if(adv.length) w -= trk;
-    return {chars:chars, adv:adv, w:w, ln:ln, trk:trk};
+    return rowAdvances(ln, (S.lines[ln.li] && S.lines[ln.li].kern) || {}, S.kern);
   });
-  function offset(align, total, w){
-    return align==='center' ? (total-w)/2 : (align==='right' ? total-w : 0);
-  }
-  var maxW = Math.max.apply(null, data.map(function(d){return d.w;}).concat([1]));
+  var maxW = columnWidth(data);
   var cmds = [];
   LAYOUT_X = [];
   data.forEach(function(d, li){
     /* середина колонки стоит в S.x: дальше все координаты уже холстовые */
-    var x = (S.x || 0) - maxW/2 + offset(d.ln.align, maxW, d.w), x0 = x;
+    var x = rowLeft(d, maxW, S.x || 0), x0 = x;
     d.chars.forEach(function(ch,j){
       if(ch !== ' '){
         var cs = charCommands(d.ln.fe, ch, x, d.ln.y, d.ln.size, d.ln.axes);

@@ -48,6 +48,6 @@ test('the global tracking, spacing and stretch controls are gone; four field inp
 });
 test('old saves give every field the shared tracking; own values are kept', () => {
   const c = setup();
-  assert.deepEqual(plain(c.migrateStateShape({track:3, lines:[{},{track:40}]}).layers[0].lines.map(l => l.track)), [3,40]);
+  assert.deepEqual(plain(c.migrateStateShape({track:3, lines:[{},{track:40}]}).layers.slice().reverse().map(r => r.lines[0].track)), [3,40]);
   assert.equal(c.migrateStateShape({lines:[{}]}).layers[0].lines[0].track, 0);
 });

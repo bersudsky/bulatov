@@ -3,7 +3,7 @@ const {load, plain} = require('./load');
 const {fakeFont} = require('./fakes');
 const FILES = ['js/state.js','js/layers.js','js/bend.js','js/editor.js','js/geometry.js','js/font-library.js','js/metrics.js','js/layout.js',
   'js/curves.js','js/render.js','js/overlay.js','js/panes.js','js/rulers.js','js/guide-math.js','js/guides.js','js/guide-popup.js','js/guide-sets.js','js/handles.js',
-  'js/controls.js','js/reorder.js','js/lines-panel.js','js/block-math.js','js/carry-over.js','js/storage.js'];
+  'js/controls.js','js/reorder.js','js/lines-panel.js','js/block.js','js/block-math.js','js/carry-over.js','js/storage.js'];
 
 function setup(){
   const c = load(FILES);
@@ -21,7 +21,7 @@ function setup(){
 }
 test('old saves give every field the shared spacing; existing values are kept', () => {
   const c = setup();
-  assert.deepEqual(plain(c.migrateStateShape({softLead:140, lines:[{gap:90},{gap:100}]}).layers[0].lines.map(l => l.space)), [140,140]);
+  assert.deepEqual(plain(c.migrateStateShape({softLead:140, lines:[{gap:90},{gap:100}]}).layers.map(r => r.lines[0].space)), [140,140]);
   assert.equal(c.migrateStateShape({softLead:140, lines:[{space:70}]}).layers[0].lines[0].space, 70);
   assert.equal(c.migrateStateShape({lines:[{gap:90}]}).layers[0].lines[0].space, 120);
 });

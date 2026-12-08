@@ -140,7 +140,7 @@ Checks for pure logic: `node --test tests/` (no dependencies). Not needed to run
   re-read once at startup.
 - Field fonts: state stores only `L.font` (an id). Use `fontFor(L)`, never the global `font`,
   for anything that depends on a field's glyphs or metrics.
-- Saved state format version is in `storage.js` (`payload.v`, now 13); migrate old versions there,
+- Saved state format version is in `storage.js` (`payload.v`, now 14); migrate old versions there,
   never drop data. `migrateStateShape()` must stay idempotent: it runs on settings and on every saved
   state. The version tagged `before-layers` saves under `typewarp:state` and `typewarp:presets`: those
   keys are only read (when the new ones are absent), never written, so a rollback finds its work.

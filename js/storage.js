@@ -84,7 +84,7 @@ function scheduleSave(){
   clearTimeout(saveTimer);
   saveTimer = setTimeout(function(){
     var payload = {remember:false};
-    if(S.remember){ payload = packState(); payload.v = 13; }
+    if(S.remember){ payload = packState(); payload.v = 14; }
     STORE.set(K_STATE, JSON.stringify(payload), false).catch(function(){});
   }, 700);
 }
@@ -157,9 +157,12 @@ function migrateStateShape(st){
   straightenShape(st.plane);
   carryPlane(st);
   carryBlock(st);
+  /* после carryBlock: только теперь известно, кто стоит в блоке. Новые блоки выпрямляются здесь */
+  splitFields(st);
+  (st.blocks||[]).forEach(straightenShape);
   return st;
 }
-/* сохранённые настройки: цепочка 8 → 9 → … → 13 */
+/* сохранённые настройки: цепочка 8 → 9 → … → 14 */
 function migrateSettings(saved){
   if(!saved || saved.remember===false) return saved;
   /* в v9 интервалы поменялись ролями: чип строки стал интерлиньяжем внутри поля,
@@ -189,7 +192,7 @@ function migrateSettings(saved){
     if(saved.main===undefined) saved.main = 0;
   }
   migrateStateShape(saved);
-  saved.v = 13;
+  saved.v = 14;
   return saved;
 }
 
