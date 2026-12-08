@@ -14,7 +14,8 @@ function scrubbable(inp){
   var step = parseFloat(inp.step)||1;
   var snap = inp.dataset.snap!==undefined ? parseFloat(inp.dataset.snap) : null;
   function magnet(v){ return (snap!==null && Math.abs(v-snap)<=2) ? snap : v; }
-  inp.addEventListener('pointerdown', function(ev){
+  /* протяжка начинается и на самом поле, и на значке перед ним (как в Figma) */
+  function begin(ev, fromIcon){
     if(ev.button) return;
     ev.preventDefault();
     var sx=ev.clientX, v0=parseFloat(inp.value)||0, moved=false;
@@ -38,11 +39,14 @@ function scrubbable(inp){
       inp.removeEventListener('pointermove',mv);
       inp.removeEventListener('pointerup',up);
       if(moved) inp.dispatchEvent(new Event('change',{bubbles:true}));
-      else inp.focus({preventScroll:true});
+      else if(!fromIcon) inp.focus({preventScroll:true});
     }
     inp.addEventListener('pointermove',mv);
     inp.addEventListener('pointerup',up);
-  });
+  }
+  inp.addEventListener('pointerdown', function(ev){ begin(ev, false); });
+  var ico = inp.parentNode && inp.parentNode.querySelector ? inp.parentNode.querySelector('.cico') : null;
+  if(ico) ico.addEventListener('pointerdown', function(ev){ begin(ev, true); });
   inp.addEventListener('keydown', function(ev){
     if(ev.key!=='ArrowUp' && ev.key!=='ArrowDown') return;
     ev.preventDefault();
@@ -59,30 +63,19 @@ function scrubbable(inp){
 function scrubAll(){ document.querySelectorAll('.num').forEach(scrubbable); }
 
 /* ---------- ввод ---------- */
-/* прогресс-заливка плашки под слайдером */
-function fillFor(r){
-  var row=r.closest('.row'); if(!row) return;
-  var f=row.querySelector('.fill');
-  if(!f){ f=document.createElement('div'); f.className='fill'; row.insertBefore(f, row.firstChild); }
-  var min=parseFloat(r.min), max=parseFloat(r.max), v=parseFloat(r.value);
-  var pct=(max>min)?(v-min)/(max-min)*100:0;
-  f.style.width=Math.max(0,Math.min(100,pct))+'%';
-}
-function initFills(){
-  document.querySelectorAll('.row input[type=range]').forEach(function(r){
-    fillFor(r);
-    r.addEventListener('input',function(){ fillFor(r); });
-  });
-}
+/* rangeId может быть null: у поля нет ползунка. Число — единственный ввод */
 function pairNum(rangeId,numId,key,apply){
-  var r=document.getElementById(rangeId), n=document.getElementById(numId);
+  var r=rangeId ? document.getElementById(rangeId) : null, n=document.getElementById(numId);
   function set(v,fit){
     v=parseFloat(v); if(isNaN(v)) return;
     if(apply) apply(v); else S[key]=v;
-    r.value=v; n.value=v; fillFor(r); if(fit) settle(); else render();
+    if(r) r.value=v;
+    n.value=v; if(fit) settle(); else render();
   }
-  r.addEventListener('input',function(){set(r.value,false);});
-  r.addEventListener('change',function(){set(r.value,true);});
+  if(r){
+    r.addEventListener('input',function(){set(r.value,false);});
+    r.addEventListener('change',function(){set(r.value,true);});
+  }
   n.addEventListener('input',function(){set(n.value,false);});
   n.addEventListener('change',function(){set(n.value,true);});
 }
@@ -92,12 +85,12 @@ function setAllTracking(v){
   S.lines.forEach(function(L){ L.track = v; });
   refreshTrackChips();
 }
-pairNum('track','trackN','track',setAllTracking);
+pairNum(null,'trackN','track',setAllTracking);
 function setAllSpacing(v){
   S.softLead = v;
   S.lines.forEach(function(L){ L.space = v; });
 }
-pairNum('softLead','softLeadN','softLead',setAllSpacing);
+pairNum(null,'softLeadN','softLead',setAllSpacing);
 
 function setAllVscale(v, fit){
   S.vscaleAll = v;
@@ -115,7 +108,7 @@ function flatEdge(){
   return { y:(top ? (t0.y+t1.y) : (b0.y+b1.y))/2, top:top };
 }
 (function(){
-  var r=document.getElementById('vsAll'), n=document.getElementById('vsAllN');
+  var n=document.getElementById('vsAllN');
   function set(v, fit){
     v=parseFloat(v); if(isNaN(v)) return;
     if(Math.abs(v-100)<=2) v=100;
@@ -123,13 +116,11 @@ function flatEdge(){
     /* это правка слоя: ровный край держится на месте там, где слои правят */
     withPane('main', function(){
       var e0=flatEdge();
-      r.value=v; n.value=v; fillFor(r); setAllVscale(v, fit);
+      n.value=v; setAllVscale(v, fit);
       var e1=flatEdge();
       if(e0 && e1){ view.y += (e1.y-e0.y); render(false); }
     });
   }
-  r.addEventListener('input',function(){set(r.value,false);});
-  r.addEventListener('change',function(){set(r.value,false);});
   n.addEventListener('input',function(){set(n.value,false);});
   n.addEventListener('change',function(){set(n.value,false);});
 })();
@@ -189,28 +180,21 @@ function resetSkew(){
 function syncSkewUI(){
   var skew = distortionOwner().skew || noSkew(), flat = !bendOwner();
   [['skewX','x'], ['skewY','y']].forEach(function(p){
-    var r = document.getElementById(p[0]), n = document.getElementById(p[0]+'N');
-    r.value = skew[p[1]];
+    var n = document.getElementById(p[0]+'N');
     if(document.activeElement !== n) n.value = skew[p[1]];     /* набираемое не трогаем */
-    r.disabled = n.disabled = flat;
-    fillFor(r);
+    n.disabled = flat;
   });
   document.getElementById('resetSkew').disabled = flat;
 }
 [['skewX','x'], ['skewY','y']].forEach(function(p){
-  var r = document.getElementById(p[0]), n = document.getElementById(p[0]+'N');
-  function from(el, done){
+  var n = document.getElementById(p[0]+'N');
+  function from(done){
     return function(){
-      setSkew(p[1], el.value, done);
-      if(el === r) n.value = distortionOwner().skew[p[1]];
-      else {
-        r.value = distortionOwner().skew[p[1]]; fillFor(r);
-        if(done) n.value = distortionOwner().skew[p[1]];   /* принятое число могли обрезать по краю */
-      }
+      setSkew(p[1], n.value, done);
+      if(done) n.value = distortionOwner().skew[p[1]];   /* принятое число могли обрезать по краю */
     };
   }
-  r.addEventListener('input', from(r, false)); r.addEventListener('change', from(r, true));
-  n.addEventListener('input', from(n, false)); n.addEventListener('change', from(n, true));
+  n.addEventListener('input', from(false)); n.addEventListener('change', from(true));
   n.addEventListener('blur', function(){ SKEW_STEP = null; syncSkewUI(); });
 });
 document.getElementById('resetSkew').addEventListener('click', resetSkew);
@@ -246,13 +230,9 @@ document.getElementById('kernReset').addEventListener('click',function(){
 
 /* ---------- сброс ---------- */
 function syncUI(){
-  document.getElementById('track').value=S.track;
   document.getElementById('trackN').value=S.track;
-  document.getElementById('softLead').value=S.softLead;
   document.getElementById('softLeadN').value=S.softLead;
-  document.getElementById('vsAll').value=S.vscaleAll;
   document.getElementById('vsAllN').value=S.vscaleAll;
-  document.querySelectorAll('.row input[type=range]').forEach(fillFor);
   ['kern','kernMode','snap','vlock','expFrame','rulers','remember'].forEach(function(id){ document.getElementById(id).checked=S[id]; });
   buildLineRows();
   buildLayerRows();

@@ -16,25 +16,27 @@
   pointer-events:none;justify-content:space-between;
 }
 .hud b{color:#b9bac2;font-weight:600}
-.nav{position:absolute;top:12px;right:12px;display:flex;gap:5px}
+/* плавающая панель на холсте: светлая, по центру под линейкой */
+.nav{
+  position:absolute;top:32px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:var(--s1);
+  padding:var(--s1);background:var(--bg-raised);border:1px solid var(--border);border-radius:var(--r3);
+  box-shadow:var(--shadow-float);
+}
 .navbtn{
-  min-width:36px;height:36px;padding:0 12px;border-radius:10px;
-  border:0;background:rgba(255,255,255,.1);color:#cfcfd4;
-  font-family:var(--ui);font-size:14px;font-weight:400;cursor:pointer;
+  min-width:var(--control);height:var(--control);padding:0 var(--s2);border-radius:var(--r1);
+  border:0;background:none;color:var(--icon);
+  font-family:var(--ui);font-size:12px;font-weight:400;cursor:pointer;
   display:flex;align-items:center;justify-content:center;transition:background .12s,color .12s;
 }
-.navbtn:hover{background:rgba(255,255,255,.2);color:#fff}
-.navbtn:active{background:rgba(255,255,255,.28)}
-.navbtn.wide{min-width:64px}
-.navbtn:disabled{opacity:.45;pointer-events:none}
-.navgap{width:var(--s2)}
-.navbtn.on,.navbtn.on:hover{background:var(--accent);color:#fff}
-.stage.light .navbtn.on,.stage.light .navbtn.on:hover{background:var(--accent);color:#fff}
-.stage.light .navbtn{background:rgba(0,0,0,.06);color:#4a4b50}
-.stage.light .navbtn:hover{background:rgba(0,0,0,.12)}
+.navbtn:hover{background:var(--bg-hover);color:var(--icon-strong)}
+.navbtn:active{background:var(--border)}
+.navbtn.wide{min-width:var(--row)}
+.navbtn:disabled{opacity:.4;pointer-events:none}
+.navgap{width:var(--s1)}
+.navbtn.on,.navbtn.on:hover{background:var(--bg-selected);color:var(--icon-accent)}
 
-.stage.light .hud b{color:#4a4b50}
-.stage.light .empty b{color:#2a2b30}
+.stage.light .hud b{color:var(--text-2)}
+.stage.light .empty b{color:var(--text)}
 
 dialog{border:0;border-radius:var(--r);background:var(--panel);padding:0;max-width:min(680px,92vw);width:100%}
 dialog::backdrop{background:rgba(20,20,24,.5)}

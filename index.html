@@ -173,9 +173,9 @@
       <svg id="svgBent" class="canvas" xmlns="http://www.w3.org/2000/svg"></svg>
       <svg id="overlayBent" class="over" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"></svg>
       <div class="zoomgrp">
-        <button class="navbtn" id="zoomOutBent" title="Zoom out">–</button>
+        <button class="navbtn" id="zoomOutBent" title="Zoom out" aria-label="Zoom out"><svg class="ico" aria-hidden="true"><use href="#i-minus"/></svg></button>
         <button class="navbtn wide" id="zoomValBent" title="Reset to 100%">100%</button>
-        <button class="navbtn" id="zoomInBent" title="Zoom in">+</button>
+        <button class="navbtn" id="zoomInBent" title="Zoom in" aria-label="Zoom in"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg></button>
         <button class="navbtn wide" id="fitBent" title="Fit to screen">Fit</button>
       </div>
     </div>
@@ -193,15 +193,15 @@
       <p>The tool parses the file into glyph outlines and bends them along the envelope. Formats: ttf, otf or woff — woff2 is not supported.</p>
     </div>
     <div class="nav" id="nav">
-      <button class="navbtn" id="btnMesh" title="Distortion points. Shift+G hides or shows both layers">Points</button>
-      <button class="navbtn" id="btnGuides" title="Text field boxes. Shift+G hides or shows both layers">Boxes</button>
-      <button class="navbtn" id="btnConverge" title="Add guides that meet at one point">Converge</button>
-      <button class="navbtn" id="btnPlane" title="Edit the selected layer or block flat, beside the result">Plane</button>
+      <button class="navbtn" id="btnMesh" title="Distortion points. Shift+G hides or shows both layers" aria-label="Points"><svg class="ico" aria-hidden="true"><use href="#i-points"/></svg></button>
+      <button class="navbtn" id="btnGuides" title="Text field boxes. Shift+G hides or shows both layers" aria-label="Boxes"><svg class="ico" aria-hidden="true"><use href="#i-boxes"/></svg></button>
+      <button class="navbtn" id="btnConverge" title="Add guides that meet at one point" aria-label="Converge"><svg class="ico" aria-hidden="true"><use href="#i-converge"/></svg></button>
+      <button class="navbtn" id="btnPlane" title="Edit the selected layer or block flat, beside the result" aria-label="Plane"><svg class="ico" aria-hidden="true"><use href="#i-plane"/></svg></button>
       <span class="navgap"></span>
       <div class="zoomgrp" id="zoomGrp">
-        <button class="navbtn" id="zoomOut" title="Zoom out">–</button>
+        <button class="navbtn" id="zoomOut" title="Zoom out" aria-label="Zoom out"><svg class="ico" aria-hidden="true"><use href="#i-minus"/></svg></button>
         <button class="navbtn wide" id="zoomVal" title="Reset to 100%">100%</button>
-        <button class="navbtn" id="zoomIn" title="Zoom in">+</button>
+        <button class="navbtn" id="zoomIn" title="Zoom in" aria-label="Zoom in"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg></button>
         <button class="navbtn wide" id="fit" title="Fit to screen">Fit</button>
       </div>
     </div>
@@ -250,18 +250,9 @@
       <button class="btn ghost accent full" id="lineAdd">+ line</button>
       <input type="file" id="fieldFile" accept=".ttf,.otf,.woff,font/ttf,font/otf,font/woff" multiple hidden>
       <div class="sep"></div>
-      <div class="row">
-        <label><span>Tracking</span><input class="num" id="trackN" type="number" step="0.1" value="0"></label>
-        <input type="range" id="track" min="-10" max="10" step="0.1" value="0">
-      </div>
-      <div class="row">
-        <label title="Spacing between separate text fields, % of size"><span>Line height</span><input class="num" id="softLeadN" type="number" min="0" max="300" step="1" value="120"></label>
-        <input type="range" id="softLead" min="0" max="300" step="1" value="120">
-      </div>
-      <div class="row">
-        <label><span>Vertical stretch</span><input class="num" id="vsAllN" type="number" min="80" max="120" step="1" data-snap="100" value="100"></label>
-        <input type="range" id="vsAll" min="80" max="120" step="1" value="100">
-      </div>
+      <label class="ctl" title="Tracking"><span class="cico"><svg class="ico" aria-hidden="true"><use href="#i-track"/></svg></span><input class="num" aria-label="Tracking" id="trackN" type="number" step="0.1" value="0"></label>
+      <label class="ctl" title="Spacing between separate text fields, % of size"><span class="cico"><svg class="ico" aria-hidden="true"><use href="#i-lead"/></svg></span><input class="num" aria-label="Line height" id="softLeadN" type="number" min="0" max="300" step="1" value="120"></label>
+      <label class="ctl" title="Vertical stretch"><span class="cico"><svg class="ico" aria-hidden="true"><use href="#i-stretch"/></svg></span><input class="num" aria-label="Vertical stretch" id="vsAllN" type="number" min="80" max="120" step="1" data-snap="100" value="100"></label>
 
       <details class="adv">
         <summary>Advanced</summary>
@@ -279,14 +270,8 @@
         <button data-m="persp" class="on">Converging</button>
         <button data-m="mesh">Uniform</button>
       </div>
-      <div class="row">
-        <label title="Lean of upright stems, degrees. Positive leans right"><span>Skew horizontal</span><input class="num" id="skewXN" type="number" min="-44" max="44" step="1" value="0"></label>
-        <input type="range" id="skewX" min="-44" max="44" step="1" value="0">
-      </div>
-      <div class="row">
-        <label title="Rise of the baseline, degrees. Positive rises to the right"><span>Skew vertical</span><input class="num" id="skewYN" type="number" min="-44" max="44" step="1" value="0"></label>
-        <input type="range" id="skewY" min="-44" max="44" step="1" value="0">
-      </div>
+      <label class="ctl" title="Lean of upright stems, degrees. Positive leans right"><span class="cico"><svg class="ico" aria-hidden="true"><use href="#i-skew-h"/></svg></span><input class="num" aria-label="Skew horizontal" id="skewXN" type="number" min="-44" max="44" step="1" value="0"></label>
+      <label class="ctl" title="Rise of the baseline, degrees. Positive rises to the right"><span class="cico"><svg class="ico" aria-hidden="true"><use href="#i-skew-v"/></svg></span><input class="num" aria-label="Skew vertical" id="skewYN" type="number" min="-44" max="44" step="1" value="0"></label>
       <label class="toggle"><input type="checkbox" id="snap" checked>Snapping</label>
       <label class="toggle"><input type="checkbox" id="vlock">Move points vertically only</label>
       <label class="toggle"><input type="checkbox" id="boxMetrics" checked>Vertical trim</label>

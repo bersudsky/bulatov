@@ -13,6 +13,5 @@ syncViewButtons();
 scrubAll();
 renderPresets();
 renderFontsPanel();
-initFills();
 render();
 bootFonts(restore(), loadPresets()).then(sayStraightened);

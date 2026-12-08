@@ -1,68 +1,71 @@
-/* Toggles, buttons, hints, inline rows, links. */
-/* тумблер */
-.toggle{display:flex;align-items:center;justify-content:space-between;
-  background:var(--chip);border-radius:var(--r);padding:0 12px;height:40px;
-  cursor:pointer;font-size:var(--fsz);margin-bottom:var(--s2);gap:var(--s3)}
+/* Checkboxes, buttons, hints, inline rows, links. Flat: no tinted islands. */
+/* галочка */
+.toggle{display:flex;align-items:center;gap:var(--s2);min-height:var(--control);margin:0 0 var(--s2);
+  cursor:pointer;font-size:12px}
+.toggle:last-child{margin-bottom:0}
 .toggle span{flex:1}
 .toggle input{
-  -webkit-appearance:none;appearance:none;margin:0;position:relative;flex:0 0 auto;order:2;
-  width:44px;height:26px;border-radius:26px;background:#d4d4d1;cursor:pointer;transition:background .15s;
+  -webkit-appearance:none;appearance:none;margin:0;position:relative;flex:0 0 auto;order:0;
+  width:var(--icon-size);height:var(--icon-size);border-radius:var(--r1);cursor:pointer;
+  background:var(--bg-panel);box-shadow:inset 0 0 0 1px var(--border-strong);
+  transition:background .12s,box-shadow .12s;
 }
-.toggle input::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;
-  border-radius:50%;background:#fff;transition:transform .15s;box-shadow:0 1px 2px rgba(0,0,0,.2)}
-.toggle input:checked{background:var(--accent)}
-.toggle input:checked::after{transform:translateX(18px)}
+.toggle input:checked{background:var(--accent);box-shadow:none}
+.toggle input:checked::after{content:"";position:absolute;left:5px;top:2px;width:4px;height:8px;
+  border:solid var(--on-accent);border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
+.toggle input:disabled{opacity:.4;cursor:default}
+.toggle.gfcyr input{order:2}
 
-.actions{padding:var(--s2) 0 0;display:grid;gap:var(--s2)}
-/* Кнопки: одна высота 40px, один радиус, один кегль. Три уровня —
-   основная (заливка), вторичная (плашка), вторичная-опасная (плашка, красный текст) */
+.actions{padding:var(--s2) 0 0;display:grid;gap:var(--s2);grid-template-columns:1fr 1fr}
+/* Кнопки: высота 28, радиус 6, кегль 12. Четыре вида — основная (заливка), вторичная (плашка),
+   текстовая (акцентный текст) и опасная (красный текст) */
 .btn{
-  height:40px;padding:0 16px;border:0;border-radius:var(--r);
-  background:var(--accent);color:#fff;
-  font-family:var(--ui);font-size:14px;font-weight:600;letter-spacing:0;
-  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  height:var(--row);padding:0 var(--s3);border:0;border-radius:var(--r2);
+  background:var(--accent);color:var(--on-accent);
+  font-family:var(--ui);font-size:12px;font-weight:600;letter-spacing:0;
+  display:inline-flex;align-items:center;justify-content:center;gap:var(--s1);
   cursor:pointer;transition:background .12s,color .12s;
 }
 .btn:hover{background:var(--accent-hover)}
 .btn:active{transform:translateY(1px)}
-.btn.ghost{background:var(--chip);color:var(--ink)}
-.btn.ghost:hover{background:var(--chip-hover)}
-.btn.ghost.accent{color:var(--accent)}
-.btn.ghost.accent:hover{color:var(--accent-hover)}
-.btn.danger{background:var(--chip);color:var(--ink-soft)}
-.btn.danger:hover{background:var(--chip-hover);color:var(--ink)}
-.btn.danger.armed{background:var(--accent);color:#fff}
+.btn.ghost{background:var(--bg-field);color:var(--text)}
+.btn.ghost:hover{background:var(--bg-hover)}
+.btn.ghost.accent{background:none;color:var(--accent)}
+.btn.ghost.accent:hover{background:var(--bg-selected);color:var(--accent-hover)}
+.btn.danger{background:none;color:var(--danger)}
+.btn.danger:hover{background:var(--bg-hover);color:var(--danger)}
+.btn.danger.armed{background:var(--danger);color:var(--on-accent)}
 .btn[disabled]{opacity:.4;pointer-events:none}
-.btn:focus-visible,.linkbtn:focus-visible,.seg button:focus-visible,
+.btn:focus-visible,.linkbtn:focus-visible,.seg button:focus-visible,.tab:focus-visible,
 .ldel:focus-visible,.prow .pname:focus-visible,.prow .pdel:focus-visible{
-  outline:2px solid var(--ink);outline-offset:2px;
+  outline:2px solid var(--accent);outline-offset:2px;
 }
-.navbtn:focus-visible{outline:2px solid #fff;outline-offset:2px}
-.hint{margin:var(--s2) 0 0;font-size:12px;line-height:1.5;color:var(--ink-soft)}
+.navbtn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.hint{margin:var(--s2) 0 0;font-size:12px;line-height:1.5;color:var(--text-2)}
 .memrow{display:flex;align-items:center;justify-content:space-between;gap:var(--s2);margin-bottom:var(--s2);
-  background:var(--chip);border-radius:var(--r);padding:0 12px;min-height:40px}
-.memrow .toggle{flex:1;padding:0;background:none;height:auto;margin:0;min-height:0}
+  background:var(--bg-field);border-radius:var(--r1);padding:0 var(--s2);min-height:var(--control)}
+.memrow .toggle{flex:1;padding:0;background:none;margin:0;min-height:0}
 .linkbtn{
-  height:28px;padding:0 8px;margin:0 -8px;border:0;border-radius:8px;background:none;
-  font-family:var(--ui);font-size:14px;font-weight:600;color:var(--accent);
+  height:var(--control);padding:0 var(--s2);margin:0 calc(var(--s2) * -1);border:0;border-radius:var(--r1);background:none;
+  font-family:var(--ui);font-size:12px;font-weight:600;color:var(--accent);
   cursor:pointer;white-space:nowrap;transition:background .12s,color .12s;
 }
-.linkbtn:hover{background:rgba(234,65,25,.10);color:var(--accent-hover)}
-.linkbtn:active{background:rgba(234,65,25,.18)}
-.linkbtn[disabled]{color:var(--ink-soft);background:none;pointer-events:none}
-.tinput{flex:1;min-width:0;height:28px;font-family:var(--ui);font-size:14px;padding:0;
-  border:0;background:none;color:var(--ink)}
-.tinput::placeholder{color:var(--ink-soft)}
+.linkbtn:hover{background:var(--bg-selected);color:var(--accent-hover)}
+.linkbtn:active{background:var(--bg-hover)}
+.linkbtn[disabled]{color:var(--text-3);background:none;pointer-events:none}
+.tinput{flex:1;min-width:0;height:var(--control);font-family:var(--ui);font-size:12px;padding:0;
+  border:0;background:none;color:var(--text)}
+.tinput::placeholder{color:var(--text-3)}
 /* цвета фона и текста */
-.colorrow{display:flex;align-items:center;gap:var(--s2);background:var(--chip);border-radius:var(--r);
-  padding:0 var(--s2) 0 var(--s3);height:40px;margin-bottom:var(--s2);font-size:var(--fsz)}
+.colorrow{display:flex;align-items:center;gap:var(--s2);background:var(--bg-field);border-radius:var(--r1);
+  padding:0 var(--s2);height:var(--control);margin-bottom:var(--s2);font-size:12px}
 .colorrow span{flex:1}
-.colorrow .hex{width:76px;border:0;background:none;color:var(--ink);font-family:var(--mono);
-  font-size:var(--fsz);font-weight:600;text-align:right;padding:0}
-.colorrow:has(.hex:focus){box-shadow:inset 0 0 0 2px var(--ink)}
-.swatch{-webkit-appearance:none;appearance:none;width:28px;height:28px;flex:0 0 auto;padding:0;border:0;background:none;cursor:pointer}
+.colorrow .hex{width:76px;border:0;background:none;color:var(--text);font-family:var(--mono);
+  font-size:12px;font-weight:400;text-align:right;padding:0}
+.colorrow:has(.hex:focus){box-shadow:inset 0 0 0 1px var(--accent)}
+.swatch{-webkit-appearance:none;appearance:none;width:var(--icon-size);height:var(--icon-size);flex:0 0 auto;padding:0;border:0;background:none;cursor:pointer}
 .swatch::-webkit-color-swatch-wrapper{padding:0}
-.swatch::-webkit-color-swatch{border:1px solid var(--line);border-radius:8px}
-.swatch::-moz-color-swatch{border:1px solid var(--line);border-radius:8px}
+.swatch::-webkit-color-swatch{border:1px solid var(--border);border-radius:var(--r1)}
+.swatch::-moz-color-swatch{border:1px solid var(--border);border-radius:var(--r1)}
 /* display у .btn перебил бы атрибут hidden */
 .btn[hidden]{display:none}
