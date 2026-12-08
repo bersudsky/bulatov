@@ -6,9 +6,9 @@ var layerHost = document.getElementById('layerRows');
 var layerHTML = null;
 
 function rowButtons(shown, what, noDelete){
-  return '<button type="button" class="lyrbtn" data-act="eye" title="Show or hide '+what+'">'+(shown ? 'Hide' : 'Show')+'</button>'+
-    '<button type="button" class="lyrbtn" data-act="dup" title="Duplicate '+what+'">Copy</button>'+
-    '<button type="button" class="lyrbtn lyrdel" data-act="del" title="Delete '+what+'"'+(noDelete ? ' disabled' : '')+'>×</button>';
+  return '<button type="button" class="lyrbtn" data-act="eye" title="Show or hide '+what+'" aria-label="Show or hide '+what+'">'+icon(shown ? 'eye' : 'eye-off')+'</button>'+
+    '<button type="button" class="lyrbtn" data-act="dup" title="Duplicate '+what+'" aria-label="Duplicate '+what+'">'+icon('plane')+'</button>'+
+    '<button type="button" class="lyrbtn lyrdel" data-act="del" title="Delete '+what+'" aria-label="Delete '+what+'"'+(noDelete ? ' disabled' : '')+'>'+icon('trash')+'</button>';
 }
 function blockShown(id){
   return blockMembers(id).some(function(r){ return r.uid === S.layer || r.visible; });
@@ -16,6 +16,7 @@ function blockShown(id){
 function blockRowHTML(id){
   var shown = blockShown(id), n = S.blocks.indexOf(blockById(id)) + 1;
   return '<div class="lyr grp'+(selected().indexOf(id) >= 0 ? ' on' : '')+(shown ? '' : ' off')+'" data-blk="'+escHtml(id)+'">'+
+    '<span class="lyrtype">'+icon('block')+'</span>'+
     '<button type="button" class="lyrname" data-act="pick">Block '+n+'</button>'+
     rowButtons(shown, 'block', blockMembers(id).length === S.layers.length)+'</div>';
 }
@@ -28,7 +29,7 @@ function layerRowsHTML(){
     var head = blk && blk !== block ? blockRowHTML(blk) : '';
     block = blk;
     return head+'<div class="lyr'+(blk ? ' member' : '')+(selected().indexOf(r.uid) >= 0 ? ' on' : '')+(shown ? '' : ' off')+'" data-uid="'+uid+'">'+
-      '<i class="lyrdot" style="background:'+escHtml(out ? S.ink : r.ink)+'"></i>'+
+      '<span class="lyrtype">'+icon('type')+'</span>'+
       '<button type="button" class="lyrname" data-act="pick">'+escHtml(layerName(r))+'</button>'+
       rowButtons(shown, 'layer', last)+'</div>';
   }).join('');

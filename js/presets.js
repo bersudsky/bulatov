@@ -157,7 +157,7 @@ function singleRow(pr,i){
   r.className='prow';
   r.innerHTML='<button class="papply" title="Apply state">'+presetIcon(pr.state, pr.ar, pr.boxes)+'</button>'+
     '<input class="pname" spellcheck="false" title="Rename state">'+
-    '<button class="pdel" title="Delete state">×</button>';
+    '<button class="pdel" title="Delete state" aria-label="Delete state">'+icon('trash')+'</button>';
   wireRename(r.querySelector('.pname'), pr);
   r.querySelector('.papply').addEventListener('click',function(){ applyPreset(i); });
   r.querySelector('.pdel').addEventListener('click',function(){ removePreset(i); });
@@ -171,7 +171,7 @@ function setRow(pr,i){
   head.className='psethead';
   head.innerHTML='<input class="psetname" spellcheck="false" title="Rename set">'+
     '<span class="psetcount">'+pr.items.length+'</span>'+
-    '<button class="pdel" title="Delete set">×</button>';
+    '<button class="pdel" title="Delete set" aria-label="Delete set">'+icon('trash')+'</button>';
   wireRename(head.querySelector('.psetname'), pr);
   head.querySelector('.pdel').addEventListener('click',function(){ removePreset(i); });
   box.appendChild(head);
