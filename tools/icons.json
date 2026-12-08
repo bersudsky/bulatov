@@ -65,6 +65,9 @@
  "reset": {
   "lucide": "rotate-ccw"
  },
+ "scale": {
+  "lucide": "scaling"
+ },
  "size": {
   "lucide": "a-large-small"
  },

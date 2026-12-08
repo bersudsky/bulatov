@@ -33,7 +33,7 @@
 .navbtn.wide{min-width:var(--row)}
 .navbtn:disabled{opacity:.4;pointer-events:none}
 .navgap{width:var(--s1)}
-.navscale{display:flex;align-items:center;gap:var(--s1);padding:0 var(--s2);height:var(--control);color:var(--text-2);font-size:12px}
+.navscale{display:flex;align-items:center;gap:var(--s1);padding:0 var(--s2);height:var(--control);color:var(--icon);font-size:12px}
 .navscale[hidden]{display:none}
 .navscale .num{flex:0 0 auto;width:4ch;text-align:right;color:var(--text)}
 .navscale:has(.num:focus){box-shadow:inset 0 0 0 1px var(--accent);border-radius:var(--r1)}
