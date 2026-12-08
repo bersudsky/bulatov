@@ -1,25 +1,39 @@
 /* Side panel, sections, font card, Advanced, sliders, segmented controls. */
-/* ---------- панель ---------- */
-  .panel{
-  width:344px;flex:0 0 344px;
-  background:var(--panel);
-  border-right:1px solid var(--line);
-  display:flex;flex-direction:column;
-  overflow-y:auto;
-  padding:var(--s2) var(--s3) var(--s5);
+/* ---------- панели: слева Layers и States, справа инспектор ---------- */
+.panel{
+  width:var(--panel-w);flex:0 0 var(--panel-w);
+  background:var(--bg-panel);color:var(--text);
+  display:flex;flex-direction:column;min-height:0;overflow:hidden;
 }
-.panel::-webkit-scrollbar{width:8px}
-.panel::-webkit-scrollbar-thumb{background:#e0e0dd;border-radius:8px}
-.brand{
-  padding:var(--s2) 0 var(--s2);
-  display:flex;align-items:center;gap:10px;
+.panel.left{border-right:1px solid var(--border)}
+.panel.inspector{border-left:1px solid var(--border)}
+.tabbody,.inspbody{flex:1;min-height:0;overflow-y:auto;padding:0 var(--s3)}
+.tabbody[hidden]{display:none}
+.tabbody::-webkit-scrollbar,.inspbody::-webkit-scrollbar{width:8px}
+.tabbody::-webkit-scrollbar-thumb,.inspbody::-webkit-scrollbar-thumb{background:var(--border-strong);border-radius:var(--r3)}
+.bar{
+  height:var(--bar);flex:0 0 var(--bar);display:flex;align-items:center;gap:var(--s2);
+  padding:0 var(--s3);border-bottom:1px solid var(--border);font-size:12px;font-weight:600;
 }
-.brand-ico{width:40px;height:40px;border-radius:9px;display:block;flex:0 0 auto}
+.brandbar{border-bottom:0}
+.brand-ico{width:20px;height:20px;border-radius:5px;display:block;flex:0 0 auto}
+.tabs{display:flex;align-items:center;gap:var(--s1);height:32px;flex:0 0 32px;padding:0 var(--s3);border-bottom:1px solid var(--border)}
+.tab{
+  height:var(--control);padding:0 var(--s2);border:0;border-radius:var(--r1);background:none;
+  font-family:var(--ui);font-size:12px;font-weight:400;color:var(--text-2);cursor:pointer;
+}
+.tab:hover{color:var(--text)}
+.tab.on{background:var(--bg-field);color:var(--text);font-weight:600}
+.leftfoot{flex:0 0 auto;padding:var(--s3);border-top:1px solid var(--border)}
+.leftfoot[hidden]{display:none}
+.inspexport{flex:0 0 auto;border-top:1px solid var(--border);padding:0 var(--s3) var(--s3)}
+.inspexport .group{padding-bottom:var(--s2)}
 
-.group{padding:var(--s2) 0 var(--s2)}
+/* раздел: 8 сверху, 16 снизу, линия во всю ширину между разделами */
+.group{margin:0 calc(var(--s3) * -1);padding:var(--s2) var(--s3) var(--s4)}
+.group + .group{border-top:1px solid var(--border)}
 .group > h2{
-  margin:0 0 var(--s2);font-size:11px;letter-spacing:.14em;
-  color:var(--ink-soft);font-weight:600;text-transform:uppercase;
+  margin:0 0 var(--s2);min-height:var(--control);font-size:12px;font-weight:600;color:var(--text);
   display:flex;justify-content:space-between;align-items:center;
 }
 
@@ -29,7 +43,7 @@
   padding:var(--s4) var(--s3);text-align:center;cursor:pointer;
   transition:background .12s;
 }
-.drop:hover,.drop.over{background:#dce8f5}
+
 .drop strong{display:block;font-size:14px;letter-spacing:.02em;font-weight:600}
 .drop small{display:block;margin-top:var(--s2);color:var(--ink-soft);font-size:12px}
 .fontinfo{margin:var(--s2) 0 0;font-size:12px;line-height:1.5;color:var(--ink-soft);word-break:break-word}
@@ -109,3 +123,4 @@ input[type=range]{
 .seg button:hover{color:var(--ink)}
 .seg button.on{background:var(--ink);color:#fff;font-weight:600}
 .seg button.on:hover{color:#fff}
+.drop:hover,.drop.over{background:var(--bg-hover)}

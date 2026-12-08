@@ -11,6 +11,7 @@
 <link rel="stylesheet" href="css/tokens.css?v=32">
 <link rel="stylesheet" href="css/base.css?v=32">
 <link rel="stylesheet" href="css/panel.css?v=32">
+<link rel="stylesheet" href="css/inspector.css?v=32">
 <link rel="stylesheet" href="css/lines.css?v=32">
 <link rel="stylesheet" href="css/layers.css?v=32">
 <link rel="stylesheet" href="css/selection.css?v=32">
@@ -72,6 +73,7 @@
 <script defer src="js/fonts-panel.js?v=32"></script>
 <script defer src="js/google-catalog.js?v=32"></script>
 <script defer src="js/google-dialog.js?v=32"></script>
+<script defer src="js/tabs.js?v=32"></script>
 <script defer src="js/main.js?v=32"></script>
 </head>
 <body>
@@ -116,39 +118,13 @@
 <!-- icons:end -->
 <div class="app">
 
-  <aside class="panel">
-    <div class="brand"><img class="brand-ico" src="assets/icon.png" alt=""></div>
-
-    <div class="group">
-      <h2>Font</h2>
-      <div class="drop" id="drop">
-        <div id="dropEmpty">
-          <strong>Add font files</strong>
-          <small>ttf, otf, woff, several at once — or drop here</small>
-        </div>
-        <div id="dropLoaded" hidden>
-          <svg class="fsample" id="fontSample" viewBox="0 0 300 60" preserveAspectRatio="xMidYMid meet"></svg>
-          <div class="fmeta">
-            <span class="fname" id="fontName">—</span>
-            <span class="fswap">Replace</span>
-          </div>
-        </div>
-      </div>
-      <input type="file" id="file" accept=".ttf,.otf,.woff,font/ttf,font/otf,font/woff" multiple hidden>
-      <div class="fontinfo" id="fontinfo"></div>
-      <button class="btn ghost accent full" id="gfOpen" style="margin-top:var(--s2)">Google Fonts</button>
-      <div class="fpick" id="fontPick"></div>
-      <details class="adv" id="libDetails">
-        <summary id="libSummary">Library</summary>
-        <div class="liblist" id="libList"></div>
-      </details>
-      <div class="memrow">
-        <label class="toggle"><input type="checkbox" id="remember" checked>Remember font & settings</label>
-        <button class="linkbtn" id="forget">Clear</button>
-      </div>
-      <div class="hint" id="memInfo"></div>
-    </div>
-
+  <aside class="panel left" id="leftPanel">
+    <div class="bar brandbar"><img class="brand-ico" src="assets/icon.png" alt=""><span class="brand-name">Type Warp</span></div>
+    <nav class="tabs" id="tabs">
+      <button type="button" class="tab on" data-tab="layers">Layers</button>
+      <button type="button" class="tab" data-tab="states">States</button>
+    </nav>
+    <div class="tabbody" id="tabLayers">
     <div class="group">
       <h2>Layers</h2>
       <div id="layerRows"></div>
@@ -169,79 +145,8 @@
         <button class="btn ghost accent full" id="blockUngroup" title="Free the members where they are (Cmd+Shift+G)">Ungroup</button>
       </div>
     </div>
-
-    <div class="group">
-      <h2>Text</h2>
-      <div class="hint" id="textHint" hidden>Select one layer to edit its text.</div>
-      <div id="textBody">
-      <div id="lineRows"></div>
-      <button class="btn ghost accent full" id="lineAdd">+ line</button>
-      <input type="file" id="fieldFile" accept=".ttf,.otf,.woff,font/ttf,font/otf,font/woff" multiple hidden>
-      <div class="sep"></div>
-      <div class="row">
-        <label><span>Tracking</span><input class="num" id="trackN" type="number" step="0.1" value="0"></label>
-        <input type="range" id="track" min="-10" max="10" step="0.1" value="0">
-      </div>
-      <div class="row">
-        <label title="Spacing between separate text fields, % of size"><span>Line height</span><input class="num" id="softLeadN" type="number" min="0" max="300" step="1" value="120"></label>
-        <input type="range" id="softLead" min="0" max="300" step="1" value="120">
-      </div>
-      <div class="row">
-        <label><span>Vertical stretch</span><input class="num" id="vsAllN" type="number" min="80" max="120" step="1" data-snap="100" value="100"></label>
-        <input type="range" id="vsAll" min="80" max="120" step="1" value="100">
-      </div>
-
-      <details class="adv">
-        <summary>Advanced</summary>
-        <label class="toggle"><input type="checkbox" id="kern" checked>Font kerning</label>
-        <div class="memrow">
-          <label class="toggle"><input type="checkbox" id="kernMode">Manual kerning</label>
-          <button class="linkbtn" id="kernReset">Reset</button>
-        </div>
-      </details>
-      </div>
     </div>
-
-
-    <div class="group">
-      <h2>Distortion</h2>
-      <div class="seg" id="mode" style="margin-bottom:var(--s2)">
-        <button data-m="persp" class="on">Converging</button>
-        <button data-m="mesh">Uniform</button>
-      </div>
-      <div class="row">
-        <label title="Lean of upright stems, degrees. Positive leans right"><span>Skew horizontal</span><input class="num" id="skewXN" type="number" min="-44" max="44" step="1" value="0"></label>
-        <input type="range" id="skewX" min="-44" max="44" step="1" value="0">
-      </div>
-      <div class="row">
-        <label title="Rise of the baseline, degrees. Positive rises to the right"><span>Skew vertical</span><input class="num" id="skewYN" type="number" min="-44" max="44" step="1" value="0"></label>
-        <input type="range" id="skewY" min="-44" max="44" step="1" value="0">
-      </div>
-      <label class="toggle"><input type="checkbox" id="snap" checked>Snapping</label>
-      <label class="toggle"><input type="checkbox" id="vlock">Move points vertically only</label>
-      <label class="toggle"><input type="checkbox" id="boxMetrics" checked>Vertical trim</label>
-      <label class="toggle" id="capBoxRow"><input type="checkbox" id="capBox" checked>Cap height to baseline only</label>
-      <div class="hint" id="blockHint" hidden>Select one layer or block to bend it.</div>
-      <button class="btn ghost accent full" id="resetSkew" style="margin-top:var(--s2)">Reset skew</button>
-      <button class="btn ghost accent full" id="resetHandles" style="margin-top:var(--s2)">Reset distortion</button>
-    </div>
-
-    <div class="group">
-      <h2>View</h2>
-      <label class="toggle" title="Shift+R"><input type="checkbox" id="rulers" checked>Rulers</label>
-      <div class="colorrow">
-        <span>Background</span>
-        <input class="hex" id="bgHex" type="text" maxlength="7" spellcheck="false" aria-label="Background color, hex">
-        <input class="swatch" id="bgPick" type="color" aria-label="Background color">
-      </div>
-      <div class="colorrow" id="inkRow">
-        <span>Text color</span>
-        <input class="hex" id="inkHex" type="text" maxlength="7" spellcheck="false" aria-label="Text color, hex">
-        <input class="swatch" id="inkPick" type="color" aria-label="Text color">
-      </div>
-      <button class="btn ghost accent full" id="swapColors">Swap colors</button>
-    </div>
-
+    <div class="tabbody" id="tabStates" hidden>
     <div class="group">
       <h2>States</h2>
       <div class="memrow">
@@ -253,16 +158,8 @@
               style="margin-bottom:var(--s2)">Create set</button>
       <div id="presetList"></div>
     </div>
-
-    <div class="group">
-      <h2>Export</h2>
-      <label class="toggle"><input type="checkbox" id="expFrame" checked>Bounds by frame, not outline</label>
-      <div class="hint">Overshoots on round letters stay outside the frame, so you can align to the baseline and cap height.</div>
     </div>
-
-    <div class="actions">
-      <button class="btn" id="exSvg">Download SVG</button>
-      <button class="btn ghost" id="exPng">Download PNG ×2</button>
+    <div class="leftfoot" id="leftFoot">
       <button class="btn danger" id="resetAll">Reset all settings</button>
     </div>
   </aside>
@@ -313,6 +210,122 @@
       <div id="hudDrag"></div>
     </div>
   </main>
+  <aside class="panel inspector" id="inspector">
+    <div class="bar" id="inspBar">Document</div>
+    <div class="inspbody" id="inspBody">
+    <div class="group">
+      <h2>Font</h2>
+      <div class="drop" id="drop">
+        <div id="dropEmpty">
+          <strong>Add font files</strong>
+          <small>ttf, otf, woff, several at once — or drop here</small>
+        </div>
+        <div id="dropLoaded" hidden>
+          <svg class="fsample" id="fontSample" viewBox="0 0 300 60" preserveAspectRatio="xMidYMid meet"></svg>
+          <div class="fmeta">
+            <span class="fname" id="fontName">—</span>
+            <span class="fswap">Replace</span>
+          </div>
+        </div>
+      </div>
+      <input type="file" id="file" accept=".ttf,.otf,.woff,font/ttf,font/otf,font/woff" multiple hidden>
+      <div class="fontinfo" id="fontinfo"></div>
+      <button class="btn ghost accent full" id="gfOpen" style="margin-top:var(--s2)">Google Fonts</button>
+      <div class="fpick" id="fontPick"></div>
+      <details class="adv" id="libDetails">
+        <summary id="libSummary">Library</summary>
+        <div class="liblist" id="libList"></div>
+      </details>
+      <div class="memrow">
+        <label class="toggle"><input type="checkbox" id="remember" checked>Remember font & settings</label>
+        <button class="linkbtn" id="forget">Clear</button>
+      </div>
+      <div class="hint" id="memInfo"></div>
+    </div>
+    <div class="group">
+      <h2>Text</h2>
+      <div class="hint" id="textHint" hidden>Select one layer to edit its text.</div>
+      <div id="textBody">
+      <div id="lineRows"></div>
+      <button class="btn ghost accent full" id="lineAdd">+ line</button>
+      <input type="file" id="fieldFile" accept=".ttf,.otf,.woff,font/ttf,font/otf,font/woff" multiple hidden>
+      <div class="sep"></div>
+      <div class="row">
+        <label><span>Tracking</span><input class="num" id="trackN" type="number" step="0.1" value="0"></label>
+        <input type="range" id="track" min="-10" max="10" step="0.1" value="0">
+      </div>
+      <div class="row">
+        <label title="Spacing between separate text fields, % of size"><span>Line height</span><input class="num" id="softLeadN" type="number" min="0" max="300" step="1" value="120"></label>
+        <input type="range" id="softLead" min="0" max="300" step="1" value="120">
+      </div>
+      <div class="row">
+        <label><span>Vertical stretch</span><input class="num" id="vsAllN" type="number" min="80" max="120" step="1" data-snap="100" value="100"></label>
+        <input type="range" id="vsAll" min="80" max="120" step="1" value="100">
+      </div>
+
+      <details class="adv">
+        <summary>Advanced</summary>
+        <label class="toggle"><input type="checkbox" id="kern" checked>Font kerning</label>
+        <div class="memrow">
+          <label class="toggle"><input type="checkbox" id="kernMode">Manual kerning</label>
+          <button class="linkbtn" id="kernReset">Reset</button>
+        </div>
+      </details>
+      </div>
+    </div>
+    <div class="group">
+      <h2>Distortion</h2>
+      <div class="seg" id="mode" style="margin-bottom:var(--s2)">
+        <button data-m="persp" class="on">Converging</button>
+        <button data-m="mesh">Uniform</button>
+      </div>
+      <div class="row">
+        <label title="Lean of upright stems, degrees. Positive leans right"><span>Skew horizontal</span><input class="num" id="skewXN" type="number" min="-44" max="44" step="1" value="0"></label>
+        <input type="range" id="skewX" min="-44" max="44" step="1" value="0">
+      </div>
+      <div class="row">
+        <label title="Rise of the baseline, degrees. Positive rises to the right"><span>Skew vertical</span><input class="num" id="skewYN" type="number" min="-44" max="44" step="1" value="0"></label>
+        <input type="range" id="skewY" min="-44" max="44" step="1" value="0">
+      </div>
+      <label class="toggle"><input type="checkbox" id="snap" checked>Snapping</label>
+      <label class="toggle"><input type="checkbox" id="vlock">Move points vertically only</label>
+      <label class="toggle"><input type="checkbox" id="boxMetrics" checked>Vertical trim</label>
+      <label class="toggle" id="capBoxRow"><input type="checkbox" id="capBox" checked>Cap height to baseline only</label>
+      <div class="hint" id="blockHint" hidden>Select one layer or block to bend it.</div>
+      <button class="btn ghost accent full" id="resetSkew" style="margin-top:var(--s2)">Reset skew</button>
+      <button class="btn ghost accent full" id="resetHandles" style="margin-top:var(--s2)">Reset distortion</button>
+    </div>
+    <div class="group">
+      <h2>View</h2>
+      <label class="toggle" title="Shift+R"><input type="checkbox" id="rulers" checked>Rulers</label>
+      <div class="colorrow">
+        <span>Background</span>
+        <input class="hex" id="bgHex" type="text" maxlength="7" spellcheck="false" aria-label="Background color, hex">
+        <input class="swatch" id="bgPick" type="color" aria-label="Background color">
+      </div>
+      <div class="colorrow" id="inkRow">
+        <span>Text color</span>
+        <input class="hex" id="inkHex" type="text" maxlength="7" spellcheck="false" aria-label="Text color, hex">
+        <input class="swatch" id="inkPick" type="color" aria-label="Text color">
+      </div>
+      <button class="btn ghost accent full" id="swapColors">Swap colors</button>
+    </div>
+    </div>
+    <div class="inspexport" id="inspExport">
+    <div class="group">
+      <h2>Export</h2>
+      <label class="toggle"><input type="checkbox" id="expFrame" checked>Bounds by frame, not outline</label>
+      <div class="hint">Overshoots on round letters stay outside the frame, so you can align to the baseline and cap height.</div>
+    </div>
+    <div class="actions">
+      <button class="btn" id="exSvg">Download SVG</button>
+      <button class="btn ghost" id="exPng">Download PNG ×2</button>
+    </div>
+    </div>
+  </aside>
+
+
+
 </div>
 
 <dialog id="gfDlg" class="gfdlg">
