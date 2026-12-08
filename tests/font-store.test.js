@@ -87,7 +87,7 @@ function booting(extra){
   const {c, ls} = setup(extra);
   const removed = [];
   c.PRESETS = [];
-  ['refreshCapChips','buildLineRows','showFontCard','refit','settle','render','renderFontsPanel'].forEach(n => c[n] = () => {});
+  ['refreshCapChips','buildLineRows','refit','settle','render','renderFontsPanel'].forEach(n => c[n] = () => {});
   const orig = c.fontStore.remove;
   c.fontStore.remove = async id => { removed.push(id); return orig.call(c.fontStore, id); };
   return {c, ls, removed};

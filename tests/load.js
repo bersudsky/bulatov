@@ -26,6 +26,8 @@ function load(files, globals){
   }, globals || {});
   ctx.window = ctx;
   vm.createContext(ctx);
+  /* icons.js has no dependencies and the page loads it first: every test gets icon() */
+  if(files.indexOf('js/icons.js') < 0) files = ['js/icons.js'].concat(files);
   files.forEach(function(f){
     vm.runInContext(fs.readFileSync(path.join(__dirname,'..',f),'utf8'), ctx, {filename:f});
   });

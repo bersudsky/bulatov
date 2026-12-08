@@ -2,7 +2,7 @@ const test = require('node:test'), assert = require('node:assert/strict');
 const {load, plain} = require('./load');
 const {fakeFont} = require('./fakes');
 const FILES = ['js/state.js','js/layers.js','js/bend.js','js/editor.js','js/geometry.js','js/font-library.js','js/metrics.js','js/layout.js','js/reorder.js','js/lines-panel.js',
-  'js/field-fonts.js','js/block-math.js','js/carry-over.js','js/storage.js','js/font-store.js','js/font.js','js/fonts-panel.js'];
+  'js/field-fonts.js','js/block-math.js','js/carry-over.js','js/storage.js','js/font-store.js','js/font.js','js/font-menu.js','js/fonts-panel.js'];
 
 function memoryStorage(){
   const m = new Map();
@@ -20,7 +20,6 @@ function setup(){
   }};
   c.PRESETS = [];
   ['buildLineRows','refit','settle','render','refreshCapChips','drawOverlay'].forEach(n => c[n] = () => {});
-  c.cards = []; c.showFontCard = name => c.cards.push(name);
   c.file = (name, text) => ({name, arrayBuffer: async () => new TextEncoder().encode(text).buffer});
   return {c, ls};
 }
@@ -32,7 +31,6 @@ test('several files are added at once; the Regular one becomes the default font'
   assert.equal(c.LIB.length, 3);
   assert.equal(r.entries.length, 3);
   assert.equal(c.FONTS[c.DEFAULT_FONT_ID].style, 'Regular');
-  assert.deepEqual(plain(c.cards), ['A']);
 });
 test('adding files from a field gives that field the Regular one and leaves the default alone', async () => {
   const {c} = setup();
@@ -77,13 +75,12 @@ test('a family can be removed with all its styles, except the one holding the de
   assert.equal([...ls.m.keys()].filter(k => k.startsWith('typewarp:font:')).length, 1);
   assert.equal(JSON.parse(ls.m.get('typewarp:library')).length, 1);
 });
-test('the library list shows style counts and marks families that fields use', async () => {
+test('the font menu shows style counts and marks families that fields use', async () => {
   const {c} = setup();
   const r = await c.addFontFiles([c.file('a.ttf','Aa|Regular|400|'), c.file('b.ttf','Aa|Bold|700|'), c.file('c.ttf','Bb|Regular|400|')], {});
   const usedId = r.entries.filter(e => e.family === 'Bb')[0].id;
-  const html = c.libraryRowsHTML(c.groupFamilies(c.LIB), [usedId], 'aa', null);
-  assert.match(html, /Aa<\/span>[\s\S]*2 styles/);
-  assert.match(html, /Bb<\/span>[\s\S]*1 style, in use/);
-  assert.match(html, /data-key="aa"[^>]*disabled/);
-  assert.ok(!/data-key="bb"[^>]*disabled/.test(html));
+  const rows = plain(c.fontMenuRows(c.groupFamilies(c.LIB), [usedId], 'aa', null, ''));
+  const by = k => rows.filter(x => x.key === k)[0];
+  assert.deepEqual([by('aa').meta, by('aa').removable], ['2 styles', false]);
+  assert.deepEqual([by('bb').meta, by('bb').used, by('bb').removable], ['1 style', true, true]);
 });

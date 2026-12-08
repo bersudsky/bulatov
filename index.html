@@ -73,6 +73,7 @@
 <script defer src="js/font-store.js?v=32"></script>
 <script defer src="js/presets.js?v=32"></script>
 <script defer src="js/font.js?v=32"></script>
+<script defer src="js/font-menu.js?v=32"></script>
 <script defer src="js/fonts-panel.js?v=32"></script>
 <script defer src="js/google-catalog.js?v=32"></script>
 <script defer src="js/google-dialog.js?v=32"></script>
@@ -205,33 +206,10 @@
     <div class="bar" id="inspBar">Document</div>
     <div class="inspbody" id="inspBody">
     <div class="group" data-modes="document">
-      <h2>Font</h2>
-      <div class="drop" id="drop">
-        <div id="dropEmpty">
-          <strong>Add font files</strong>
-          <small>ttf, otf, woff, several at once — or drop here</small>
-        </div>
-        <div id="dropLoaded" hidden>
-          <svg class="fsample" id="fontSample" viewBox="0 0 300 60" preserveAspectRatio="xMidYMid meet"></svg>
-          <div class="fmeta">
-            <span class="fname" id="fontName">—</span>
-            <span class="fswap">Replace</span>
-          </div>
-        </div>
-      </div>
+      <h2>Default font</h2>
+      <div id="docDefaultFont"></div>
       <input type="file" id="file" accept=".ttf,.otf,.woff,font/ttf,font/otf,font/woff" multiple hidden>
-      <div class="fontinfo" id="fontinfo"></div>
-      <button class="btn ghost accent full" id="gfOpen" style="margin-top:var(--s2)">Google Fonts</button>
-      <div class="fpick" id="fontPick"></div>
-      <details class="adv" id="libDetails">
-        <summary id="libSummary">Library</summary>
-        <div class="liblist" id="libList"></div>
-      </details>
-      <div class="memrow">
-        <label class="toggle"><input type="checkbox" id="remember" checked>Remember font & settings</label>
-        <button class="linkbtn" id="forget">Clear</button>
-      </div>
-      <div class="hint" id="memInfo"></div>
+      <div class="hint" id="fontinfo"></div>
     </div>
     <div class="group" data-modes="field member many">
       <h2>Text</h2>
@@ -303,6 +281,14 @@
         <input class="swatch" id="bgPick" type="color" aria-label="Background color">
       </div>
       <button class="btn ghost accent full" id="swapColors">Swap colors</button>
+    </div>
+    <div class="group" data-modes="document" id="docStorage">
+      <h2>Storage</h2>
+      <div class="memrow">
+        <label class="toggle"><input type="checkbox" id="remember" checked>Remember font & settings</label>
+        <button class="linkbtn" id="forget">Clear</button>
+      </div>
+      <div class="hint" id="memInfo"></div>
     </div>
     </div>
     <div class="inspexport" id="inspExport">

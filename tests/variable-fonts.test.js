@@ -113,7 +113,7 @@ function stored(extra){
     return fakeFont(1000, 700, {family, style, weight:+weight});
   }};
   c.PRESETS = [];
-  ['buildLineRows','refit','settle','render','refreshCapChips','renderFontsPanel','showFontCard'].forEach(n => c[n] = () => {});
+  ['buildLineRows','refit','settle','render','refreshCapChips','renderFontsPanel'].forEach(n => c[n] = () => {});
   c.bytes = t => new TextEncoder().encode(t).buffer;
   return {c, ls};
 }
@@ -167,24 +167,6 @@ test('a letter falls back to its own glyph when the reader cannot do the font su
   const cmds = c.charCommands(v, 'A', 5, 0, 100, {wght:700, wdth:100});
   assert.deepEqual(plain(cmds), [{type:'M', x:5, y:0}]);
   assert.deepEqual(plain(calls), [{wght:700, wdth:100}]);
-});
-test('the font card draws its sample at the default font coordinates, letter by letter', () => {
-  const {c} = stored();
-  require('vm').runInContext(require('fs').readFileSync(__dirname + '/../js/font.js', 'utf8'), c);   /* stored() заглушает карточку */
-  const v = c.registerFont(c.bytes('VAR1'), 'f');
-  const els = [];
-  c.document.createElementNS = () => { const e = {attrs:{}, setAttribute(k, val){ this.attrs[k] = val; }, appendChild(){}}; els.push(e); return e; };
-  const sampleSvg = {setAttribute(k, val){ sampleSvg[k] = val; }, appendChild(el){ sampleSvg.child = el; }, innerHTML:''};
-  const byId = c.document.getElementById.bind(c.document);
-  c.document.getElementById = id => id === 'fontSample' ? sampleSvg : byId(id);
-  c.setDefaultFont(v.id); c.setDefaultAxes({wght:900});
-  c.showFontCard('Flex');
-  assert.ok(sampleSvg.viewBox, 'the sample has a view box');
-  assert.match(els[0].attrs.d, /^M/);
-  /* буква шире при wght 900, чем при 100: ширина образца берётся из координат */
-  const w900 = +sampleSvg.viewBox.split(' ')[2];
-  c.setDefaultAxes({wght:100}); c.showFontCard('Flex');
-  assert.ok(+sampleSvg.viewBox.split(' ')[2] < w900);
 });
 test('changing the default axis rebuilds the field blocks, so their style lists agree', () => {
   const {c} = stored();

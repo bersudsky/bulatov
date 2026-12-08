@@ -51,7 +51,6 @@ function gfOpen(){
       'Google Fonts needs the site opened from the web, not from a file.' : 'Can’t load the Google Fonts list. Check your connection and try again.');
   });
 }
-document.getElementById('gfOpen').addEventListener('click', gfOpen);
 document.getElementById('gfClose').addEventListener('click', function(){ gfDlg.close(); });
 [gfSearch, gfCat, gfCyr].forEach(function(el){
   el.addEventListener(el === gfSearch ? 'input' : 'change', function(){ gfShown = 60; gfRenderList(); });

@@ -244,7 +244,6 @@ function bootFonts(stateRead, statesRead){
               if(pick){
                 setDefaultFont(pick.id);
                 if(pick.id === defId) setDefaultAxes(defAxes);
-                showFontCard(fontLabel(pick));
                 memSay('Font restored from storage — '+kb(pick.size)+'.');
               }
             }

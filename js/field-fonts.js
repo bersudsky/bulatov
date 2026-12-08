@@ -44,20 +44,20 @@ function axisChipsHTML(entry, axes, attrs){
 function familyOptionsHTML(selectedKey){
   return groupFamilies(LIB).map(function(f){ return opt(f.key, f.family, f.key === selectedKey); }).join('');
 }
+/* family button (opens the font menu) with the plus button beside it (opens the add menu) */
+function familyRowHTML(label, triggerAttrs, addAttrs){
+  return '<div class="frow"><button type="button" class="ftrig" '+triggerAttrs+' title="Choose a font">'+
+    '<span class="ftlabel">'+escHtml(label)+'</span>'+icon('chevron')+'</button>'+
+    '<button type="button" class="ficon" '+addAttrs+' title="Add a font" aria-label="Add a font">'+icon('plus')+'</button></div>';
+}
 function fieldFontHTML(L){
   var fe = fontFor(L), missing = isFontMissing(L);
   var own = !!L.font && !missing;
   var axes = own ? L.axes : DEFAULT_AXES;
   var style = (!missing && fe) ? styleSelectHTML(fe.id, axes, 'data-f="fontStyle"') : '';
   var chips = (!missing && fe) ? axisChipsHTML(fe, axes, 'data-f="axis"') : '';
-  return '<div class="lfont'+(missing ? ' missing' : '')+'">'+
-    '<select data-f="fontFamily" aria-label="Field font family">'+
-      opt('', 'Default font', !L.font)+
-      (missing ? opt('__missing', 'Missing: '+(L.fontName || 'font'), true) : '')+
-      familyOptionsHTML(own && fe ? familyKey(fe.family) : null)+
-    '</select>'+
-    '<button type="button" class="lload" data-act="loadfont" title="Add font files for this field">Load</button>'+
-    '</div>'+
+  var label = missing ? 'Missing: '+(L.fontName || 'font') : (own && fe ? fe.family : 'Default font');
+  return '<div class="lfont'+(missing ? ' missing' : '')+'">'+familyRowHTML(label, 'data-act="fontmenu"', 'data-act="fontadd"')+'</div>'+
     (style ? '<div class="lstyle">'+style+'</div>' : '')+chips;
 }
 /* высота прописных в px при смене шрифта сохраняется */
@@ -109,18 +109,18 @@ lineHost.addEventListener('change', function(ev){
   if(sel.tagName !== 'SELECT') return;
   var i = rowIndex(sel); if(i<0) return;
   var L = S.lines[i];
-  if(sel.dataset.f === 'fontFamily') chooseFieldFamily(L, sel.value);
-  else if(sel.dataset.f === 'fontStyle') applyFieldStyle(L, sel.value);
+  if(sel.dataset.f === 'fontStyle') applyFieldStyle(L, sel.value);
 });
-/* окно выбора файла браузер открывает только прямо из щелчка —
-   из смены значения в списке оно молча не появлялось */
+/* the menus open from a click; the file dialog opens from a menu click, which the browser also allows */
 lineHost.addEventListener('click', function(ev){
   var b = ev.target.closest('button');
-  if(!b || b.dataset.act !== 'loadfont') return;
+  if(!b || (b.dataset.act !== 'fontmenu' && b.dataset.act !== 'fontadd')) return;
   var i = rowIndex(b); if(i<0) return;
-  fieldFileTarget = S.lines[i];
-  fieldFileInput.value = '';
-  fieldFileInput.click();
+  var L = S.lines[i];
+  if(b.dataset.act === 'fontadd'){ openAddMenu(b, L); return; }
+  var cur = fontFor(L), own = !!L.font && !isFontMissing(L);
+  openFontMenu(b, function(key){ chooseFieldFamily(L, key); },
+    {currentKey: own && cur ? familyKey(cur.family) : '', allowDefault: true, field: L});
 });
 function addFieldFonts(L, files){
   return addFontFiles(files, {field:L}).then(function(r){ showFieldFontError(L, r.failed); });

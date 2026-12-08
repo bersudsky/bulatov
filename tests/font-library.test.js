@@ -57,9 +57,7 @@ test('a field picker lists Default font and families; the style list appears onl
   c.add('Solo|Regular|400|');
   c.setDefaultFont(reg);
   const html = c.fieldFontHTML({font:null});
-  assert.match(html, /data-f="fontFamily"/);
-  assert.match(html, /<option value="" selected>Default font/);
-  assert.match(html, />Oswald<\/option>/);
+  assert.match(html, /data-act="fontmenu"[\s\S]*Default font/);
   assert.match(html, /data-f="fontStyle"/);
   assert.match(html, new RegExp('<option value="'+bold+'">Bold'));
   const solo = c.LIB.filter(m => m.family === 'Solo')[0].id;
@@ -69,7 +67,7 @@ test('a field whose font is gone shows Missing and keeps its reference', () => {
   const c = setup();
   c.setDefaultFont(c.add('Oswald|Regular|400|').id);
   const html = c.fieldFontHTML({font:'gone', fontName:'Lost Sans'});
-  assert.match(html, /<option value="__missing" selected>Missing: Lost Sans/);
+  assert.match(html, /Missing: Lost Sans/);
   assert.match(html, /class="lfont missing"/);
 });
 test('a font is labelled by family and style, without "Regular"', () => {

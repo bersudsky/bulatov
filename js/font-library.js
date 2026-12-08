@@ -169,6 +169,7 @@ function setDefaultFont(id){
 function fontFor(L){
   return (L && L.font && FONTS[L.font]) || FONTS[DEFAULT_FONT_ID] || null;
 }
+function plural(n, one, many){ return n+' '+(n === 1 ? one : many); }
 function isFontMissing(L){ return !!(L && L.font && !FONTS[L.font]); }
 /* доля кегля, занятая прописными */
 function capKOf(fe){ return fe ? fe.metrics.cap/fe.metrics.upm : 0.7; }
