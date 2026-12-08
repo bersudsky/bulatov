@@ -178,6 +178,8 @@ function undoLayerStep(u){
   } else if(u.op === 'removed'){
     putBlocks(u.blocks); putLayers(u.entries);
     SEL = u.sel; INSIDE = u.inside; checkOutSelection();
+  } else if(u.op === 'fields'){
+    u.entries.forEach(function(e){ withLayer(e.uid, function(){ fieldWrite(e.prop, e.was); }); });
   } else if(u.op === 'state'){
     Object.keys(u.state).forEach(function(k){ if(k in S && k !== 'editor') S[k] = u.state[k]; });
     adoptLayers();

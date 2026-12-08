@@ -46,6 +46,7 @@ function syncColorsUI(){
 }
 function setColor(key, value){
   var hex = normalizeHex(value);
+  if(hex && key === 'ink' && inspectorModeNow() === 'many'){ editSelected('ink', hex); syncColorsUI(); syncInspector(); return; }
   if(hex) S[key] = hex;
   syncColorsUI();
   if(hex) render(false);

@@ -68,7 +68,7 @@ function pairNum(rangeId,numId,key,apply){
   var r=rangeId ? document.getElementById(rangeId) : null, n=document.getElementById(numId);
   function set(v,fit){
     v=parseFloat(v); if(isNaN(v)) return;
-    if(apply) apply(v); else S[key]=v;
+    if(apply) apply(v, fit); else S[key]=v;
     if(r) r.value=v;
     n.value=v; if(fit) settle(); else render();
   }
@@ -85,7 +85,13 @@ function setAllTracking(v){
   S.lines.forEach(function(L){ L.track = v; });
   refreshTrackChips();
 }
-pairNum(null,'trackN','track',setAllTracking);
+/* several layers selected: the value goes to each of them as one undo step */
+function manyEdit(prop, apply){
+  return function(v, fit){
+    if(inspectorModeNow() === 'many') editSelected(prop, v, !fit); else apply(v);
+  };
+}
+pairNum(null,'trackN','track',manyEdit('track', setAllTracking));
 function setAllSpacing(v){
   S.softLead = v;
   S.lines.forEach(function(L){ L.space = v; });
@@ -109,11 +115,12 @@ function flatEdge(){
 }
 (function(){
   var n=document.getElementById('vsAllN');
-  function set(v, fit){
+  function set(v, fit, done){
     v=parseFloat(v); if(isNaN(v)) return;
     if(Math.abs(v-100)<=2) v=100;
     v=Math.max(80,Math.min(120,v));
     /* это правка слоя: ровный край держится на месте там, где слои правят */
+    if(inspectorModeNow() === 'many'){ n.value=v; editSelected('vscale', v, !done); return; }
     withPane('main', function(){
       var e0=flatEdge();
       n.value=v; setAllVscale(v, fit);
@@ -122,7 +129,7 @@ function flatEdge(){
     });
   }
   n.addEventListener('input',function(){set(n.value,false);});
-  n.addEventListener('change',function(){set(n.value,false);});
+  n.addEventListener('change',function(){set(n.value,false,true);});
 })();
 
 
