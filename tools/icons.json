@@ -1,0 +1,104 @@
+{
+ "align-center": {
+  "lucide": "align-center"
+ },
+ "align-left": {
+  "lucide": "align-left"
+ },
+ "align-right": {
+  "lucide": "align-right"
+ },
+ "block": {
+  "lucide": "frame"
+ },
+ "boxes": {
+  "lucide": "square-dashed"
+ },
+ "check": {
+  "lucide": "check"
+ },
+ "chevron": {
+  "lucide": "chevron-down"
+ },
+ "converge": {
+  "lucide": "merge"
+ },
+ "eye": {
+  "lucide": "eye"
+ },
+ "eye-off": {
+  "lucide": "eye-off"
+ },
+ "gap": {
+  "lucide": "unfold-vertical"
+ },
+ "globe": {
+  "lucide": "globe"
+ },
+ "group": {
+  "lucide": "group"
+ },
+ "kern": {
+  "lucide": "letter-spacing"
+ },
+ "kern-manual": {
+  "lucide": "text-cursor-input"
+ },
+ "lead": {
+  "lucide": "line-height"
+ },
+ "minus": {
+  "lucide": "minus"
+ },
+ "mirror": {
+  "lucide": "flip-horizontal"
+ },
+ "plane": {
+  "lucide": "layers"
+ },
+ "plus": {
+  "lucide": "plus"
+ },
+ "points": {
+  "lucide": "vector-square"
+ },
+ "reset": {
+  "lucide": "rotate-ccw"
+ },
+ "size": {
+  "lucide": "a-large-small"
+ },
+ "skew-h": {
+  "svg": "<path d=\"M7 6h14l-4 12H3z\"/>"
+ },
+ "skew-v": {
+  "svg": "<path d=\"M5 7 19 3v14L5 21z\"/>"
+ },
+ "snap": {
+  "lucide": "magnet"
+ },
+ "stretch": {
+  "lucide": "move-horizontal"
+ },
+ "swap": {
+  "lucide": "arrow-left-right"
+ },
+ "track": {
+  "lucide": "unfold-horizontal"
+ },
+ "trash": {
+  "lucide": "trash-2"
+ },
+ "type": {
+  "lucide": "type"
+ },
+ "ungroup": {
+  "lucide": "ungroup"
+ },
+ "upload": {
+  "lucide": "upload"
+ },
+ "vertical": {
+  "lucide": "arrow-up-down"
+ }
+}
