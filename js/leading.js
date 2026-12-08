@@ -105,7 +105,6 @@ function leadingSession(grabbed, ev){
   function done(){
     leadingActive = null;
     document.getElementById('hudDrag').textContent = '';
-    refreshLeadingChips();
     render();                                   /* без refit(): вид не меняется */
   }
   return {
@@ -115,7 +114,6 @@ function leadingSession(grabbed, ev){
       if(next === value) return;
       value = L[grabbed.prop] = next;
       document.getElementById('hudDrag').innerHTML = 'LEADING <b>'+next+'%</b>';
-      refreshLeadingChips();
       render();
     },
     end: function(){

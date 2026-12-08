@@ -80,31 +80,6 @@ function pairNum(rangeId,numId,key,apply){
   n.addEventListener('change',function(){set(n.value,true);});
 }
 
-function setAllTracking(v){
-  S.track = v;
-  S.lines.forEach(function(L){ L.track = v; });
-  refreshTrackChips();
-}
-/* several layers selected: the value goes to each of them as one undo step */
-function manyEdit(prop, apply){
-  return function(v, fit){
-    if(inspectorModeNow() === 'many') editSelected(prop, v, !fit); else apply(v);
-  };
-}
-pairNum(null,'trackN','track',manyEdit('track', setAllTracking));
-function setAllSpacing(v){
-  S.softLead = v;
-  S.lines.forEach(function(L){ L.space = v; });
-}
-pairNum(null,'softLeadN','softLead',setAllSpacing);
-
-function setAllVscale(v, fit){
-  S.vscaleAll = v;
-  syncLines();
-  S.lines.forEach(function(L){ L.vscale = v; });
-  refreshCapChips();
-  if(fit) settle(); else render();
-}
 /* сторона рамки, которая ближе к горизонтали — от неё и растём */
 function flatEdge(){
   if(!geo.bb) return null;
@@ -113,24 +88,30 @@ function flatEdge(){
   var top = topTilt<=botTilt;
   return { y:(top ? (t0.y+t1.y) : (b0.y+b1.y))/2, top:top };
 }
-(function(){
-  var n=document.getElementById('vsAllN');
-  function set(v, fit, done){
-    v=parseFloat(v); if(isNaN(v)) return;
-    if(Math.abs(v-100)<=2) v=100;
-    v=Math.max(80,Math.min(120,v));
-    /* это правка слоя: ровный край держится на месте там, где слои правят */
-    if(inspectorModeNow() === 'many'){ n.value=v; editSelected('vscale', v, !done); return; }
-    withPane('main', function(){
-      var e0=flatEdge();
-      n.value=v; setAllVscale(v, fit);
-      var e1=flatEdge();
-      if(e0 && e1){ view.y += (e1.y-e0.y); render(false); }
-    });
+/* the four field inputs edit the first field of every selected layer */
+function fieldInput(id, prop, prepare){
+  var n = document.getElementById(id);
+  function set(done){
+    var v = parseFloat(n.value); if(isNaN(v)) return;
+    if(prepare) v = prepare(v);
+    if(prop === 'vscale'){
+      /* a flat edge stays where it is while the stretch changes */
+      withPane('main', function(){
+        var e0 = flatEdge();
+        editSelected(prop, v, !done);
+        var e1 = flatEdge();
+        if(e0 && e1){ view.y += (e1.y-e0.y); render(false); }
+      });
+    } else editSelected(prop, v, !done);
+    if(done) n.value = v;
   }
-  n.addEventListener('input',function(){set(n.value,false);});
-  n.addEventListener('change',function(){set(n.value,false,true);});
-})();
+  n.addEventListener('input', function(){ set(false); });
+  n.addEventListener('change', function(){ set(true); });
+}
+fieldInput('fCap', 'cap', function(v){ return Math.max(1, v); });
+fieldInput('fLead', 'gap');
+fieldInput('fTrack', 'track');
+fieldInput('fStretch', 'vscale', function(v){ return Math.max(80, Math.min(120, Math.abs(v-100) <= 2 ? 100 : v)); });
 
 
 document.getElementById('mode').addEventListener('click',function(ev){
@@ -237,9 +218,6 @@ document.getElementById('kernReset').addEventListener('click',function(){
 
 /* ---------- сброс ---------- */
 function syncUI(){
-  document.getElementById('trackN').value=S.track;
-  document.getElementById('softLeadN').value=S.softLead;
-  document.getElementById('vsAllN').value=S.vscaleAll;
   ['kern','kernMode','snap','vlock','expFrame','rulers','remember'].forEach(function(id){ document.getElementById(id).checked=S[id]; });
   buildLineRows();
   buildLayerRows();

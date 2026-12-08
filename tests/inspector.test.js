@@ -43,7 +43,7 @@ test('the Mixed placeholder is written to the number input', () => {
   c.withLayer(front, () => { c.S.lines[0].track = 5; });
   c.setSelection([back, front]);
   c.syncInspector();
-  const n = c.document.getElementById('trackN');
+  const n = c.document.getElementById('fTrack');
   assert.equal(n.placeholder, 'Mixed');
   assert.equal(n.value, '');
 });

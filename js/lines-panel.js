@@ -38,13 +38,6 @@ function buildLineRows(){
           String(L.text).replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</textarea>'+
         '<button class="lmain lgrip'+(i===S.main?' on':'')+'" data-act="main" title="Anchor line, drag to reorder">●</button>'+
       '</div>'+
-      '<div class="lctl">'+
-        '<label class="lchip" title="Cap height, px"><span>Cap</span><input class="num" data-f="capPx" type="number" step="1" min="1" value="'+lineCapPx(L)+'"></label>'+
-        '<label class="lchip" title="Leading — spacing between wrapped lines in this field, % of size"><span>Lead</span>'+
-          '<input class="num" data-f="gap" type="number" step="1" value="'+L.gap+'"></label>'+
-        '<label class="lchip" title="Tracking of this field, % of size"><span>Track</span>'+
-          '<input class="num" data-f="track" type="number" step="0.1" value="'+(L.track===undefined ? S.track : L.track)+'"></label>'+
-      '</div>'+
       '<div class="lalign">'+
         '<span class="seg mini align">'+
           '<button data-a="left" title="Align left"'+(al==='left'?' class="on"':'')+'><i class="ico-l"></i></button>'+
@@ -67,28 +60,6 @@ function lineCapExact(L){ return S.size*(L.scale/100)*capKOf(fontFor(L))*lineVs(
 function lineCapPx(L){ return Math.round(lineCapExact(L)*100)/100; }
 function capPxToScale(px, L){
   return Math.max(1, px/(S.size*capKOf(fontFor(L))*lineVs(L))*100);
-}
-/* обновить значения чипов без перестройки — фокус и курсор не теряются */
-function refreshCapChips(){
-  lineHost.querySelectorAll('input[data-f="capPx"]').forEach(function(inp){
-    if(inp === document.activeElement) return;
-    var i = rowIndex(inp);
-    if(S.lines[i]) inp.value = lineCapPx(S.lines[i]);
-  });
-}
-function refreshTrackChips(){
-  lineHost.querySelectorAll('input[data-f="track"]').forEach(function(inp){
-    if(inp === document.activeElement) return;
-    var i = rowIndex(inp);
-    if(S.lines[i]) inp.value = S.lines[i].track;
-  });
-}
-function refreshLeadingChips(){
-  lineHost.querySelectorAll('input[data-f="gap"]').forEach(function(inp){
-    if(inp === document.activeElement) return;
-    var i = rowIndex(inp);
-    if(S.lines[i]) inp.value = S.lines[i].gap;
-  });
 }
 function autoGrow(ta){
   if(!ta) return;
@@ -128,9 +99,6 @@ lineHost.addEventListener('input', function(ev){
   var v = parseFloat(inp.value);
   if(isNaN(v)) return;
   if(inp.dataset.f === 'axis'){ setFieldAxis(S.lines[i], inp.dataset.tag, v); return; }
-  if(inp.dataset.f === 'capPx'){ S.lines[i].scale = capPxToScale(v, S.lines[i]); settle(); return; }
-  S.lines[i][inp.dataset.f] = v;
-  render();
 });
 /* значение оси: поле «Default font» при правке получает свой шрифт, равный общему */
 function setFieldAxis(L, tag, value){

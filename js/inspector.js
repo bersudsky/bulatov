@@ -51,11 +51,16 @@ function syncInspector(){
   document.getElementById('resetHandles').disabled = !owner;
   document.getElementById('swapColors').classList.toggle('idle', !layerFocused());
   document.getElementById('swapColors').disabled = !layerFocused();
-  if(mode === 'many'){
-    showShared('trackN', sharedFieldValue('track'));
-    showShared('vsAllN', sharedFieldValue('vscale'));
-    showShared('inkHex', sharedFieldValue('ink'));
-  }
+  syncFieldCtl();
+  if(mode === 'many') showShared('inkHex', sharedFieldValue('ink'));
+}
+/* the four field inputs show the value of the selection, or Mixed */
+function syncFieldCtl(){
+  if(!selectedUids().length) return;
+  showShared('fCap', sharedFieldValue('cap'));
+  showShared('fLead', sharedFieldValue('gap'));
+  showShared('fTrack', sharedFieldValue('track'));
+  showShared('fStretch', sharedFieldValue('vscale'));
 }
 document.getElementById('selectBlock').addEventListener('click', function(){
   var id = entered(); if(id) setSelection([id], '');

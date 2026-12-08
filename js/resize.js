@@ -89,7 +89,6 @@ function sizeSession(corner, ev){
   var centre = fieldPoint((b.x0+b.x1)/2, (b.top+b.bottom)/2), p0 = overlayPoint(ev);
   function done(){
     document.getElementById('hudDrag').textContent = '';
-    refreshCapChips();
     render();                                   /* без refit(): вид не меняется */
   }
   return {
@@ -99,7 +98,6 @@ function sizeSession(corner, ev){
       if(next === L.scale) return;
       L.scale = next;
       document.getElementById('hudDrag').innerHTML = 'SIZE <b>'+Math.round(cap*100)/100+' px</b>';
-      refreshCapChips();
       render();
     },
     end: function(){

@@ -28,11 +28,6 @@ test('old saves give every field the shared spacing; existing values are kept', 
 test('each junction between fields uses its own spacing', () => {
   assert.deepEqual(plain(setup().lineLayout().map(r => r.y)), [0,150,230]);
 });
-test('Line height sets every junction at once', () => {
-  const c = setup(); c.setAllSpacing(130);
-  assert.equal(c.S.softLead, 130);
-  assert.deepEqual(plain(c.lineLayout().map(r => r.y)), [0,130,260]);
-});
 test('reordering fields keeps spacing at the junction', () => {
   const c = setup(); c.reorderLine(2,1);
   assert.deepEqual(plain(c.S.lines.map(l => [l.text, l.space, l.gap])),
@@ -53,7 +48,7 @@ test('undo after a spacing change brings distorted points and outline back exact
 test('undoing an unrelated step keeps later spacing edits', () => {
   const c = setup(); c.PREV = null; c.recompute();
   c.pushUndo();                               /* например, перетащили точку */
-  c.setAllSpacing(200); c.S.lines[1].gap = 77;
+  c.S.lines.forEach(l => { l.space = 200; }); c.S.lines[1].gap = 77;
   c.undo();
   assert.deepEqual(plain(c.S.lines.map(l => [l.space, l.gap])), [[200,90],[200,77],[200,110]]);
 });

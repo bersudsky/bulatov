@@ -219,9 +219,12 @@
       <button class="btn ghost accent full" id="lineAdd">+ line</button>
       <input type="file" id="fieldFile" accept=".ttf,.otf,.woff,font/ttf,font/otf,font/woff" multiple hidden>
       <div class="sep"></div>
-      <label class="ctl" title="Tracking"><span class="cico"><svg class="ico" aria-hidden="true"><use href="#i-track"/></svg></span><input class="num" aria-label="Tracking" id="trackN" type="number" step="0.1" value="0"></label>
-      <label class="ctl" data-modes="field member" title="Spacing between separate text fields, % of size"><span class="cico"><svg class="ico" aria-hidden="true"><use href="#i-lead"/></svg></span><input class="num" aria-label="Line height" id="softLeadN" type="number" min="0" max="300" step="1" value="120"></label>
-      <label class="ctl" title="Vertical stretch"><span class="cico"><svg class="ico" aria-hidden="true"><use href="#i-stretch"/></svg></span><input class="num" aria-label="Vertical stretch" id="vsAllN" type="number" min="80" max="120" step="1" data-snap="100" value="100"></label>
+      <div id="fieldCtl">
+      <label class="ctl" title="Cap height, px"><span class="cico"><svg class="ico" aria-hidden="true"><use href="#i-size"/></svg></span><input class="num" aria-label="Cap height, px" id="fCap" type="number" min="1" step="1" value="0"></label>
+      <label class="ctl" title="Leading: spacing between wrapped lines, % of size"><span class="cico"><svg class="ico" aria-hidden="true"><use href="#i-lead"/></svg></span><input class="num" aria-label="Leading: spacing between wrapped lines, % of size" id="fLead" type="number" step="1" value="100"></label>
+      <label class="ctl" title="Tracking, % of size"><span class="cico"><svg class="ico" aria-hidden="true"><use href="#i-track"/></svg></span><input class="num" aria-label="Tracking, % of size" id="fTrack" type="number" step="0.1" value="0"></label>
+      <label class="ctl" title="Vertical stretch, %"><span class="cico"><svg class="ico" aria-hidden="true"><use href="#i-stretch"/></svg></span><input class="num" aria-label="Vertical stretch, %" id="fStretch" type="number" min="80" max="120" step="1" data-snap="100" value="100"></label>
+      </div>
 
       <details class="adv">
         <summary>Advanced</summary>
