@@ -74,7 +74,6 @@ function selectFieldAt(p){
 }
 function selectField(L){
   selectedField = L;
-  if(L) showOpenField(L);       /* панель открывает то же поле; снятие выделения его не закрывает */
   drawOverlay();
 }
 function deselectField(){

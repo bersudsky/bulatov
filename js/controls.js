@@ -219,7 +219,6 @@ document.getElementById('kernReset').addEventListener('click',function(){
 /* ---------- сброс ---------- */
 function syncUI(){
   ['kern','kernMode','snap','vlock','expFrame','rulers','remember'].forEach(function(id){ document.getElementById(id).checked=S[id]; });
-  buildLineRows();
   buildLayerRows();
   syncModeUI();
   syncSkewUI();

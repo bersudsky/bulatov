@@ -5,7 +5,7 @@
 /* буквы набирает сам браузер в невидимом поле: вставка, выделение, отмена и методы ввода
    достаются бесплатно. Здесь только то, что он не знает: где буквы стоят на холсте */
 var typeProxy = document.getElementById('typeProxy');
-var typing = null;       /* {field, added, cx, wantX, caretAt} */
+var typing = null;       /* {field, added: [{uid, prev}] слои, заведённые Enter, cx, wantX, caretAt} */
 
 function typingActive(){ return typing !== null; }
 function typingRows(){
@@ -62,17 +62,11 @@ function editField(L){
 function startTyping(L, p){
   if(!font || !geo.bb || S.kernMode || !L || !textHere() || !layerFocused()) return;
   finishTyping();
-  openPanelField(L);
+  if(selectedField !== L) selectField(L);
   typing = {field:L, added:[], cx:compositionCentre(), wantX:null, caretAt:null};
   editField(L);
   var at = p ? hitIndex(typingRows(), p) : Array.from(L.text).length;
   selectTyped(at, at);
-}
-/* панель перестроена: возвращаем курсор в тот же элемент того же поля */
-function refocusPanel(L, name){
-  var block = lineHost.children[S.lines.indexOf(L)];
-  var el = block && name && block.querySelector('[data-f="'+name+'"]');
-  if(el) el.focus();
 }
 function finishTyping(){
   if(!typing) return false;
@@ -82,17 +76,23 @@ function endTyping(){
   var t = typing;
   typing = null;
   typeProxy.blur();
-  /* пустое поле, заведённое по Enter, убирается — кроме того, в блок которого перешли */
-  var focus = document.activeElement;
-  var inBlock = focus && focus.closest && focus.closest('.lblock') ? rowIndex(focus) : -1;
-  var focusLine = S.lines[inBlock], removed = false;
-  t.added.forEach(function(L){
-    var i = S.lines.indexOf(L);
-    if(i >= 0 && L !== focusLine && !L.text.trim()){ removeLine(i, render); removed = true; }
-  });
-  if(removed && focusLine) refocusPanel(focusLine, focus.dataset.f);
+  dropEmptyAdded(t.added);
   render();
   return true;
+}
+/* слой, заведённый по Enter и оставшийся пустым, убирается вместе со своим шагом отмены */
+function dropEmptyAdded(added){
+  var back = null;
+  added.slice().reverse().forEach(function(a){
+    var r = layerRecord(a.uid);
+    if(!r || layerLines(r)[0].text.trim() || S.layers.length < 2) return;
+    var top = UNDO.length ? UNDO[UNDO.length-1] : '';
+    if(typeof top === 'string' && top.indexOf('"op":"add"') > 0 && top.indexOf(a.uid) > 0) UNDO.pop();
+    undoLayerStep({op:'add', uid:a.uid, prev:a.prev});
+    back = a.prev;
+  });
+  if(back && layerRecord(back)){ openLayer(back); setSelection([back], blockOf(back)); }
+  else if(back){ setSelection([S.layer], blockOf(S.layer)); }
 }
 /* двойной щелчок: по набираемому полю — слово, по другому тексту — начать набор там */
 function typingDoubleClick(p){
@@ -109,12 +109,18 @@ function typingDoubleClick(p){
   startTyping(L, p);
   return typingActive();
 }
-/* Enter, как в панели, заводит новое поле — набор переходит в него */
+/* Enter заводит новый слой под этим, с тем же кеглем, шрифтом, трекингом и цветом, в том же блоке:
+   набор переходит в него. selectLayer кончает набор, поэтому на время он снимается */
 function typeNewField(){
-  var L = addLine(redrawInPlace);
-  typing.added.push(L);
-  editField(L);
+  var t = typing, prev = S.layer;
+  typing = null;
+  var r = addLayerBelow(true, '');
+  typing = t;
+  t.added.push({uid:r.uid, prev:prev});
+  t.field = S.lines[0];
+  editField(t.field);
   selectTyped(0, 0);
+  redrawInPlace();
 }
 /* свои вверх и вниз: у невидимого поля буквы стоят не там, где на холсте */
 function typeVertical(dir, extend){
@@ -139,10 +145,7 @@ function typingKey(ev){
 }
 function typingInput(){
   if(!typing) return;
-  var L = typing.field, i = S.lines.indexOf(L);
-  L.text = typeProxy.value;
-  var box = lineHost.children[i] && lineHost.children[i].querySelector('.ltext');
-  if(box){ box.value = L.text; autoGrow(box); }
+  typing.field.text = typeProxy.value;
   redrawInPlace();
 }
 typeProxy.addEventListener('input', typingInput);

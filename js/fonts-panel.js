@@ -22,7 +22,7 @@ function removeFamily(key){
   ids.forEach(function(id){ libraryDrop(id); delete FONTS[id]; delete FONT_BYTES[id]; });
   return Promise.all(ids.map(function(id){ return fontStore.remove(id); }))
     .then(function(){ return saveLibrary(); })
-    .then(function(){ buildLineRows(); settle(); renderFontsPanel(); return true; });
+    .then(function(){ settle(); renderFontsPanel(); return true; });
 }
 function chooseDefault(value){
   if(value === '__custom') return;
@@ -30,7 +30,7 @@ function chooseDefault(value){
   ensureFont(v.id).then(function(e){
     if(!e){ renderFontsPanel(); return; }
     useAsDefault(e, v.axes);
-    buildLineRows(); settle(); renderFontsPanel();
+    settle(); renderFontsPanel();
   });
 }
 function chooseDefaultFamily(key){
@@ -52,7 +52,7 @@ fontPickHost.addEventListener('click', function(ev){
 });
 /* ввод закончен: списки начертаний, карточка и блоки полей, наследующих общий шрифт, догоняют значение */
 function defaultAxisChanged(){
-  buildLineRows();
+  render();
   renderFontsPanel();
 }
 /* ось общего шрифта: меняется и сохраняется сразу, вид не перестраивается, пока идёт ввод */

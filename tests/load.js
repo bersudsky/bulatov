@@ -8,7 +8,7 @@ function fakeEl(){
     classList:{add(){}, remove(){}, toggle(){}, contains(){ return false; }},
     addEventListener(){}, removeEventListener(){}, setAttribute(){}, getAttribute(){ return null; },
     appendChild(){}, insertBefore(){}, remove(){}, focus(){}, click(){}, dispatchEvent(){},
-    querySelector(){ return fakeEl(); }, querySelectorAll(){ return []; }, closest(){ return null; }
+    querySelector(){ return fakeEl(); }, querySelectorAll(){ return []; }, closest(){ return null; }, contains(){ return false; }
   };
   return el;
 }

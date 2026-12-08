@@ -1,63 +1,26 @@
 const test = require('node:test'), assert = require('node:assert/strict');
-const {load, plain} = require('./load');
-const {fakeFont} = require('./fakes');
-const FILES = ['js/state.js','js/geometry.js','js/font-library.js','js/metrics.js','js/layout.js',
-  'js/overlay.js','js/panes.js','js/leading.js','js/reorder.js','js/lines-panel.js','js/field-fonts.js','js/resize.js'];
-function setup(){
-  const c = load(FILES);
-  c.opentype = {parse:() => fakeFont(1000,700)};
-  c.setDefaultFont(c.registerFont(new TextEncoder().encode('A').buffer,'a').id);
-  c.scrubAll = () => {}; c.drawOverlay = () => {}; c.refit = () => {};
-  const host = c.lineHost;
-  host.appendChild = el => host.children.push(el);
-  host.querySelectorAll = sel => sel === '.lblock' ? host.children : [];
-  Object.defineProperty(host, 'innerHTML', {get:() => '', set(){ host.children.length = 0; }});
-  c.document.createElement = () => {
-    const names = new Set();
-    return {dataset:{}, set className(v){ v.split(' ').forEach(n => names.add(n)); },
-      classList:{toggle:(n, on) => on ? names.add(n) : names.delete(n), contains:n => names.has(n)},
-      insertAdjacentHTML(){}};
-  };
-  c.S.lines = [{text:'a', scale:100, gap:100}, {text:'b', scale:100, gap:100}, {text:'c', scale:100, gap:100}];
-  c.S.main = 1;
-  return c;
-}
-const open = c => c.lineHost.children.map(b => b.classList.contains('open'));
+const {load} = require('./load');
+const {setup, two, plain} = require('./layers-setup');
 
-test('exactly one field is open, the anchor field at first', () => {
-  const c = setup(); c.buildLineRows();
-  assert.deepEqual(open(c), [false,true,false]);
+/* the inspector follows the selection: selecting a layer opens its inspector */
+function pair(){
+  const c = two(setup(['js/layers-view.js','js/inspector-model.js','js/field-fonts.js','js/inspector.js']));
+  c.SEL = []; return c;
+}
+test('selecting a layer opens its inspector, selecting nothing shows the document', () => {
+  const c = pair();
+  assert.equal(c.inspectorModeNow(), 'document');
+  c.selectLayer('b');
+  assert.deepEqual(plain([c.S.layer, c.inspectorModeNow()]), ['b', 'field']);
+  c.setSelection([]);
+  assert.equal(c.inspectorModeNow(), 'document');
 });
-test('opening a field closes the others, selects it on canvas, and survives a rebuild after reorder', () => {
-  const c = setup(); c.buildLineRows();
-  c.openPanelField(c.S.lines[2]);
-  assert.deepEqual(open(c), [false,false,true]);
-  assert.equal(c.selectedIndex(), 2);
-  c.S.lines.reverse(); c.buildLineRows();
-  assert.deepEqual(open(c), [true,false,false]);
-});
-test('deselecting on canvas leaves the field open', () => {
-  const c = setup(); c.buildLineRows(); c.openPanelField(c.S.lines[0]);
-  c.deselectField(); c.buildLineRows();
-  assert.deepEqual(open(c), [true,false,false]);
-});
-test('selecting a field on canvas opens it', () => {
-  const c = setup(); c.buildLineRows(); c.selectField(c.S.lines[2]);
-  assert.deepEqual(open(c), [false,false,true]);
-});
-test('when the open field is deleted, the field in its place opens', () => {
-  const c = setup(); c.buildLineRows(); c.openPanelField(c.S.lines[1]);
-  c.removeLine(1);
-  assert.deepEqual(plain(c.S.lines.map(l => l.text)), ['a','c']);
-  assert.deepEqual(open(c), [false,true]);
-});
-test('a new field is added at the end, inherits the last one and opens', () => {
-  const c = setup(); c.refit = () => {}; c.buildLineRows();
-  c.S.lines[2].track = 7;
-  const L = c.addLine();
-  assert.equal(L, c.S.lines[3]);
-  assert.equal(L.track, 7);
-  assert.deepEqual(open(c), [false,false,false,true]);
+test('selecting a field on the canvas selects it and nothing else', () => {
+  const c = pair();
+  c.selectField(c.S.lines[0]);
+  assert.equal(c.selectedIndex(), 0);
+  c.deselectField();
+  assert.equal(c.selectedIndex(), -1);
 });
 test('scrubbing a number keeps the decimals it already had', () => {
   const c = load(['js/state.js']);

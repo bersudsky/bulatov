@@ -47,20 +47,29 @@ function newLayerY(){
 }
 function layersChanged(){ pruneSelection(); resetSelection(); syncUI(); settle(); }
 function pushLayerStep(step){ pushUndo(JSON.stringify(step)); }
-/* внутри блока новый слой входит в него; без выделения и за краем вида встаёт в середину */
-function addLayerAction(){
-  finishTyping(); ensureLayers();
-  var prev = S.layer, inside = entered(), nothing = !selected().length, r = addLayer(newLayerY());
-  if(!inside && r.blk){
+/* Единый путь рождения слоя: «+» в списке и Enter при наборе. keepBlock — остаться в блоке выбранного
+   слоя, даже если выбран не вход в него. Возвращает запись; выделение уже на ней. */
+function addLayerBelow(keepBlock, text){
+  ensureLayers();
+  var prev = S.layer, inside = entered(), r = addLayer(newLayerY());
+  if(text !== undefined) layerLines(r)[0].text = text;
+  if(!keepBlock && !inside && r.blk){
     var was = r.blk;
     setMember(r.uid, '');
     S.layers.splice(layerIndex(r.uid), 1);
     S.layers.splice(layerIndex(blockMembers(was)[0].uid) + 1, 0, r);
   }
+  pushLayerStep({op:'add', uid:r.uid, prev:prev});
+  selectLayer(r.uid);
+  return r;
+}
+/* внутри блока новый слой входит в него; без выделения и за краем вида встаёт в середину */
+function addLayerAction(){
+  finishTyping(); ensureLayers();
+  var nothing = !selected().length, r = addLayerBelow(false);
   var seen = view, c = viewCenter();
   if(!S.blk && (nothing || S.x < seen.x || S.x > seen.x+seen.w || S.y < seen.y || S.y > seen.y+seen.h)){ S.x = c.x; S.y = c.y; }
-  pushLayerStep({op:'add', uid:r.uid, prev:prev});
-  selectLayer(r.uid); layersChanged();
+  layersChanged();
 }
 function duplicateLayerAction(uid){
   finishTyping(); ensureLayers();

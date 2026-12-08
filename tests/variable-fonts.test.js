@@ -168,11 +168,11 @@ test('a letter falls back to its own glyph when the reader cannot do the font su
   assert.deepEqual(plain(cmds), [{type:'M', x:5, y:0}]);
   assert.deepEqual(plain(calls), [{wght:700, wdth:100}]);
 });
-test('changing the default axis rebuilds the field blocks, so their style lists agree', () => {
+test('changing the default axis redraws, so the style lists of the fields agree', () => {
   const {c} = stored();
   const v = c.registerFont(c.bytes('VAR1'), 'f');
   c.setDefaultFont(v.id);
-  let rebuilt = 0; c.buildLineRows = () => { rebuilt++; };
+  let rebuilt = 0; c.render = () => { rebuilt++; };
   c.fontPickHost.addEventListener = (type, fn) => { c['on_' + type] = fn; };
   c.setDefaultAxes({wght:700});
   c.defaultAxisChanged();

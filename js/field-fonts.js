@@ -72,7 +72,7 @@ function setLineFont(i, id, axes){
   var L = S.lines[i]; if(!L) return;
   putLineFont(L, id, axes);
   kernSel = null;
-  buildLineRows(); settle();
+  settle();
 }
 /* то же поле после ожидания: его могли переставить или удалить, а выбрать — уже другой слой */
 function setFieldFont(L, id, axes){
@@ -86,13 +86,13 @@ function applyFieldStyle(L, value){
   if(value === '__custom') return;
   var v = parseStyleValue(value);
   ensureFont(v.id).then(function(e){
-    if(e) setFieldFont(L, e.id, v.axes); else buildLineRows();
+    if(e) setFieldFont(L, e.id, v.axes); else syncFieldFont(true);
   });
 }
 function showFieldFontError(L, failed){
-  var row = lineHost.children[S.lines.indexOf(L)];
-  if(!row || !failed.length) return;
-  row.querySelector('.lfont').insertAdjacentHTML('afterend',
+  var row = fieldFontHost.querySelector('.lfont');
+  if(!row || !failed.length || L !== S.lines[0]) return;
+  row.insertAdjacentHTML('afterend',
     '<div class="hint lfont-err">Can’t read '+escHtml(failed.join(', '))+'. If it’s woff2, re-save it as ttf or otf.</div>');
 }
 /* смена семейства: тот же вес и наклон, а если такого нет — ближайшие */
@@ -104,19 +104,37 @@ function chooseFieldFamily(L, key){
   var cur = fontFor(L);
   applyFieldStyle(L, pickStyle(fam.styles, cur ? {weight:cur.weight, italic:cur.italic} : {weight:400, italic:false}));
 }
-lineHost.addEventListener('change', function(ev){
-  var sel = ev.target;
-  if(sel.tagName !== 'SELECT') return;
-  var i = rowIndex(sel); if(i<0) return;
-  var L = S.lines[i];
-  if(sel.dataset.f === 'fontStyle') applyFieldStyle(L, sel.value);
+/* the font row of the selected field lives in the inspector; it is drawn again only when it changed */
+var fieldFontHost = document.getElementById('fieldFontHost');
+var fieldFontHTMLNow = null;
+function syncFieldFont(force){
+  if(force) fieldFontHTMLNow = null;
+  var L = S.lines[0], html = L ? fieldFontHTML(L) : '';
+  if(html === fieldFontHTMLNow || fieldFontHost.contains(document.activeElement)) return;
+  fieldFontHTMLNow = html; fieldFontHost.innerHTML = html;
+}
+fieldFontHost.addEventListener('input', function(ev){
+  var inp = ev.target, v = parseFloat(inp.value);
+  if(inp.dataset.f !== 'axis' || isNaN(v) || !S.lines[0]) return;
+  setFieldAxis(S.lines[0], inp.dataset.tag, v);
+});
+/* значение оси: поле «Default font» при правке получает свой шрифт, равный общему */
+function setFieldAxis(L, tag, value){
+  var fe = fontFor(L); if(!fe) return;
+  if(!L.font){ L.font = fe.id; L.fontName = fontLabel(fe); L.axes = DEFAULT_AXES; }
+  L.axes = withAxis(fe, L.axes, tag, value);
+  settle();
+}
+fieldFontHost.addEventListener('change', function(ev){
+  var el = ev.target, L = S.lines[0];
+  if(!L) return;
+  if(el.tagName === 'SELECT' && el.dataset.f === 'fontStyle') applyFieldStyle(L, el.value);
+  else if(el.tagName === 'INPUT'){ settle(); if(el.dataset.f === 'axis') syncFieldFont(true); }
 });
 /* the menus open from a click; the file dialog opens from a menu click, which the browser also allows */
-lineHost.addEventListener('click', function(ev){
-  var b = ev.target.closest('button');
-  if(!b || (b.dataset.act !== 'fontmenu' && b.dataset.act !== 'fontadd')) return;
-  var i = rowIndex(b); if(i<0) return;
-  var L = S.lines[i];
+fieldFontHost.addEventListener('click', function(ev){
+  var b = ev.target.closest('button'), L = S.lines[0];
+  if(!b || !L || (b.dataset.act !== 'fontmenu' && b.dataset.act !== 'fontadd')) return;
   if(b.dataset.act === 'fontadd'){ openAddMenu(b, L); return; }
   var cur = fontFor(L), own = !!L.font && !isFontMissing(L);
   openFontMenu(b, function(key){ chooseFieldFamily(L, key); },
@@ -128,11 +146,10 @@ function addFieldFonts(L, files){
 fieldFileInput.addEventListener('change', function(){
   addFieldFonts(fieldFileTarget, this.files);
 });
-/* файлы, брошенные на блок поля, достаются этому полю и не доходят до общего обработчика */
-lineHost.addEventListener('drop', function(ev){
-  if(!ev.dataTransfer.files.length) return;
-  var block = ev.target.closest('.lblock'); if(!block) return;
+/* files dropped on the font row go to this field and do not reach the window handler */
+fieldFontHost.addEventListener('drop', function(ev){
+  if(!ev.dataTransfer.files.length || !S.lines[0]) return;
   ev.preventDefault(); ev.stopPropagation();
-  addFieldFonts(S.lines[+block.dataset.i], ev.dataTransfer.files);
+  addFieldFonts(S.lines[0], ev.dataTransfer.files);
 });
-lineHost.addEventListener('dragover', function(ev){ ev.preventDefault(); });
+fieldFontHost.addEventListener('dragover', function(ev){ ev.preventDefault(); });

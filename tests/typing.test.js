@@ -4,7 +4,7 @@ const {load, plain} = require('./load');
 const {fakeFont} = require('./fakes');
 const FILES = ['js/state.js','js/layers.js','js/selection-math.js','js/selection.js','js/block-math.js','js/block.js','js/bend.js','js/editor.js','js/colors.js','js/geometry.js','js/font-library.js','js/metrics.js','js/layout.js',
   'js/curves.js','js/render.js','js/overlay.js','js/panes.js','js/rulers.js','js/guide-math.js','js/guides.js','js/guide-popup.js','js/guide-sets.js','js/handles.js',
-  'js/reorder.js','js/lines-panel.js','js/field-fonts.js','js/leading.js','js/resize.js','js/boxes.js','js/caret.js','js/layers-view.js'];
+  'js/reorder.js','js/lines-panel.js','js/field-fonts.js','js/leading.js','js/resize.js','js/boxes.js','js/caret.js','js/layers-view.js','js/layers-panel.js'];
 
 function setup(){
   const c = load(FILES);
@@ -25,7 +25,7 @@ function setup(){
   c.document.getElementById = id => id === 'typeProxy' ? proxy : byId(id);
   vm.runInContext(fs.readFileSync(__dirname + '/../js/typing.js','utf8'), c);
 
-  c.buildLineRows = () => {}; c.drawOverlay = () => {}; c.render = () => {}; c.PREV = null;
+  c.syncUI = () => {}; c.drawOverlay = () => {}; c.render = () => {}; c.PREV = null;
   c.unitsPerPx = () => 1;                     /* живёт в viewport.js */
   c.fits = 0; c.refit = () => { c.fits++; c.recompute(); };
   c.S.lines = [{text:'ABCD', scale:100, vscale:100, gap:100, space:120, track:0}];
@@ -69,31 +69,75 @@ test('the view stays aligned after all the text was deleted and typed again', ()
   type(''); type('AB');
   assert.ok(Math.abs((c.view.x - centre(c)) - offset) < 1e-9);
 });
-test('Enter adds a field and typing moves there; the view is not refitted', () => {
+const texts = c => c.S.layers.map(r => c.layerLines(r)[0].text);
+test('Enter in a free layer makes a new layer below it and typing continues there', () => {
   const {c, proxy, key, type} = setup();
+  c.S.lines[0].track = 7; c.S.ink = '#123456';
   c.startTyping(c.S.lines[0]);
+  const first = c.S.layer, y0 = c.S.y, size = c.S.lines[0].scale;
   assert.equal(key('Enter').prevented, true);
-  assert.equal(c.S.lines.length, 2);
+  assert.equal(c.S.layers.length, 2);
+  assert.notEqual(c.S.layer, first);
+  assert.ok(c.S.y > y0);
+  assert.equal(c.S.lines.length, 1);
+  assert.deepEqual(plain([c.S.lines[0].scale, c.S.lines[0].track, c.S.ink]), [size, 7, '#123456']);
   assert.equal(proxy.value, '');
   type('XY');
-  assert.deepEqual(plain(c.S.lines.map(l => l.text)), ['ABCD','XY']);
+  assert.deepEqual(plain(texts(c)), ['ABCD','XY']);
+  assert.equal(c.typingActive(), true);
   assert.equal(c.fits, 0);
   c.finishTyping();
-  assert.equal(c.S.lines.length, 2);
+  assert.equal(c.S.layers.length, 2);
+  assert.deepEqual(plain(c.selected()), [c.S.layer]);
 });
-test('Shift+Enter and Enter that confirms an input method are left to the browser', () => {
-  const {c, key} = setup();
+test('Enter in a block member makes the new layer a member after it', () => {
+  const {c, key, type} = setup();
+  const first = c.S.layer, other = c.addLayer(500).uid;
+  const id = c.groupItems([first, other]); c.recompute();
+  c.setSelection([first], id); c.openLayer(first);
+  c.startTyping(c.S.lines[0]);
+  key('Enter'); type('N');
+  const made = c.S.layer;
+  assert.notEqual(made, first);
+  assert.equal(c.layerRecord(made).blk, id);
+  assert.ok(c.layerIndex(made) < c.layerIndex(first));
+  assert.equal(c.blockMembers(id).length, 3);
+});
+test('Enter on the last member of an auto layout block keeps the block gap', () => {
+  const {c, key, type} = setup();
+  const first = c.S.layer, other = c.addLayer(500).uid;
+  const id = c.groupItems([first, other]); c.setAuto(id, true); c.recompute();
+  const last = c.blockMembers(id).slice(-1)[0].uid;
+  c.setSelection([last], id); c.openLayer(last);
+  c.startTyping(c.S.lines[0]);
+  key('Enter'); type('N'); c.recompute();
+  const made = c.S.layer, upper = c.blockMembers(id).map(r => r.uid);
+  assert.deepEqual(plain(upper.slice(-1)), [made]);
+  const a = c.memberBox(upper[upper.length-2]), b = c.memberBox(made);
+  assert.ok(Math.abs((b.top - a.bottom) - c.blockById(id).gap) < 0.01, (b.top - a.bottom) + ' vs ' + c.blockById(id).gap);
+});
+test('Shift+Enter keeps one field with two rows', () => {
+  const {c, key, type} = setup();
   c.startTyping(c.S.lines[0]);
   assert.equal(key('Enter', {shiftKey:true}).prevented, false);
-  assert.equal(key('Enter', {isComposing:true}).prevented, false);
+  type('AB\nCD');
+  assert.equal(c.S.layers.length, 1);
   assert.equal(c.S.lines.length, 1);
+  assert.equal(c.typingRows().length, 2);
 });
-test('a field added by Enter and left empty goes away on finish', () => {
+test('Enter that confirms an input method is left to the browser', () => {
   const {c, key} = setup();
   c.startTyping(c.S.lines[0]);
+  assert.equal(key('Enter', {isComposing:true}).prevented, false);
+  assert.equal(c.S.layers.length, 1);
+});
+test('a layer made by Enter and left empty goes away on finish, with its undo step', () => {
+  const {c, key} = setup();
+  c.startTyping(c.S.lines[0]);
+  const first = c.S.layer, steps = c.UNDO.length;
   key('Enter'); key('Escape');
   assert.equal(c.typingActive(), false);
-  assert.deepEqual(plain(c.S.lines.map(l => l.text)), ['ABCD']);
+  assert.deepEqual(plain([c.S.layers.length, c.S.layer, c.UNDO.length]), [1, first, steps]);
   assert.equal(c.fits, 0);
 });
 test('Escape finishes and the field stays selected', () => {
@@ -136,15 +180,4 @@ test('typing is off in Manual kerning', () => {
   c.S.kernMode = true;
   c.startTyping(c.S.lines[0]);
   assert.equal(c.typingActive(), false);
-});
-test('removing the empty field keeps the cursor in the panel input the user moved to', () => {
-  const {c, key} = setup();
-  c.startTyping(c.S.lines[0]);
-  key('Enter');
-  const block = {dataset:{i:'0'}}, refocused = [];
-  c.document.activeElement = {dataset:{f:'text'}, closest:() => block};
-  c.lineHost.children[0] = {querySelector:sel => ({focus:() => refocused.push(sel)}), classList:{toggle(){}}};
-  c.finishTyping();
-  assert.equal(c.S.lines.length, 1);
-  assert.deepEqual(refocused, ['[data-f="text"]']);
 });

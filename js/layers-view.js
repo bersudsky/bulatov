@@ -104,7 +104,7 @@ function unionRect(rects){
 
 /* всё, что было выделено, принадлежало прежнему слою */
 function resetSelection(){
-  selectedField = null; openField = null; kernSel = null; leadingActive = null;
+  selectedField = null; kernSel = null; leadingActive = null;
   drag = {key:null, start:null, axis:null};
 }
 /* ---------- выбор и перенос на холсте ---------- */

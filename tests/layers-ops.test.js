@@ -53,3 +53,9 @@ test('a font that arrives after switching layers still reaches its field', () =>
   assert.equal(c.layerRecord('l1').lines[0].font, id);
   assert.notEqual(c.S.layer, 'l1');
 });
+test('deleting the layer list\'s last layer is still refused, and leaves no undo step', () => {
+  const c = one(['js/field-fonts.js','js/layers-panel.js']);
+  const steps = c.UNDO.length;
+  c.deleteLayerAction('l1');
+  assert.deepEqual(plain([c.S.layers.length, c.UNDO.length]), [1, steps]);
+});

@@ -247,7 +247,7 @@ function bootFonts(stateRead, statesRead){
                 memSay('Font restored from storage — '+kb(pick.size)+'.');
               }
             }
-            buildLineRows(); settle(); renderFontsPanel();
+            settle(); renderFontsPanel();
             if(lib.ok) saveLibrary();      /* нечитаемый индекс не затираем: он ещё может пригодиться */
           });
         });

@@ -48,7 +48,7 @@ Open only the file for the mechanic you are changing.
 | `js/export.js` | SVG and PNG export of the selection, or of all visible layers. |
 | `js/controls.js` | Number scrubbing, sliders, toggles, skew, Reset all, `syncUI()`. |
 | `js/reorder.js` | Drag to reorder rows of the layers and text lists, on pointer events (no native drag and drop). |
-| `js/lines-panel.js` | Text panel blocks (one open at a time): chips, alignment, reorder. |
+| `js/lines-panel.js` | Field size helpers: cap height in px of a field and back to its scale. |
 | `js/carry-over.js` | Saves of the version tagged `before-layers`: its Plane and single block become block records. Pure. |
 | `js/storage.js` | Settings persistence and migrations: artifact `window.storage` or `localStorage`. Keys `typewarp:*`. |
 | `js/font-store.js` | Font bytes in IndexedDB (old storage as fallback), the library index, `ensureFont()`, legacy migration, startup. |
@@ -77,7 +77,7 @@ Checks for pure logic: `node --test tests/` (no dependencies). Not needed to run
   `adoptLayers()`. Touch another layer only inside `withLayer()`. Fields of all layers: `allLines()`.
 - Selection (`selection.js`) is separate from the working layer, is not saved and is not an undo
   step. An item is a free layer or a block; inside a block (`entered()`) its members are items. Layer
-  tools (points, boxes, size, leading, typing, kerning, Text panel) act only when `layerFocused()`.
+  tools (points, boxes, size, leading, typing, kerning, the inspector's Text group) act only when `layerFocused()`.
   Change it through `setSelection()` / `selectLayer()`.
 - Blocks: `S.blocks` records, a layer names its block in `blk` (`''` free). Members stand together in
   the list. With `auto` on, `recompute()` starts with `settleBlocks()`, which writes members' `x,y`
@@ -130,7 +130,10 @@ Checks for pure logic: `node --test tests/` (no dependencies). Not needed to run
   half of the split view does not have). Hovering must not call `recompute()`.
 - While typing on the canvas, redraw with `redrawInPlace()`, never `refit()`: the zoom must not
   change under the cursor. A pointer tool that keeps typing going calls `ev.preventDefault()`.
-- The open panel field and the canvas selection go together: use `selectField()` / `openPanelField()`.
+- A layer has exactly one field (`S.lines.length === 1`); more text means more layers. Text is typed only on the
+  canvas: Enter makes a new layer below (`typeNewField()` via `addLayerBelow()`, in the same block, same size, font,
+  track and ink), Shift+Enter breaks a row inside the field. The inspector follows the selection; the field's font row is
+  drawn by `syncFieldFont()`.
 - opentype.js is 2.0.0 (jsDelivr; cdnjs only has 1.3.4). Names come keyed by platform (`flatNames()`),
   and drawing a whole string can throw on contextual substitutions: draw letter by letter with
   `charCommands()`. A variable font's glyph keeps the advance of the last call, so always pass full

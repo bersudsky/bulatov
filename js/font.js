@@ -42,8 +42,8 @@ function addFontFiles(files, opts){
       setFieldFont(opts.field, lead.id);
     } else if(lead && (opts.asDefault || !DEFAULT_FONT_ID)){
       useAsDefault(lead);
-      buildLineRows(); settle();
-    } else if(lead){ buildLineRows(); }
+      settle();
+    } else if(lead){ render(); }
     renderFontsPanel();
     if(!opts.field) document.getElementById('fontinfo').innerHTML = failed.length ?
       '<b style="color:var(--accent)">Can\u2019t read '+escHtml(failed.join(', '))+'.</b> If it\u2019s woff2, re-save it as ttf or otf.' : '';

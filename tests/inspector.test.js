@@ -2,7 +2,7 @@ const test = require('node:test'), assert = require('node:assert/strict');
 const {setup, plain} = require('./layers-setup');
 
 function two(){
-  const c = setup(['js/inspector-model.js','js/inspector.js']);
+  const c = setup(['js/inspector-model.js','js/field-fonts.js','js/inspector.js']);
   const back = c.S.layer;
   const r = c.addLayer(400);
   return {c, back, front: r.uid};

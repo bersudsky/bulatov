@@ -104,7 +104,6 @@ function restoreSnapshot(snap){
     respaced = target[sp.prop] !== sp.value;
     target[sp.prop] = sp.value;
   }
-  if(respaced) buildLineRows();          /* чипы Leading должны показать возвращённое */
   render();
 }
 /* шаг наклона возвращает только наклон: точки, сдвинутые после, остаются */

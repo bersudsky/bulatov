@@ -6,7 +6,6 @@ if(typeof opentype==='undefined'){
 }
 initTabs();
 ensureLayers();
-buildLineRows();
 buildLayerRows();
 syncColorsUI();
 syncViewButtons();

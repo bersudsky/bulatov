@@ -54,15 +54,9 @@ test('Escape, a lost button and release away from the list leave the order alone
   assert.deepEqual([l.moves, l.marks.size], [[], 0]);
 });
 /* родной перетаскиваемый блок перехватывал протяжку чисел */
-test('neither list uses native drag and drop', () => {
+test('the layers list uses no native drag and drop', () => {
   const c = two(setup(['js/layers-view.js','js/field-fonts.js','js/layers-panel.js']));
   assert.equal(c.layerRowsHTML().includes('draggable'), false);
-  const made = [], fs = require('node:fs'), vm = require('node:vm');
-  vm.runInContext(fs.readFileSync(__dirname+'/../js/lines-panel.js','utf8'), c);
-  const make = c.document.createElement;
-  c.document.createElement = tag => { const el = make(tag); el.insertAdjacentHTML = () => {}; made.push(el); return el; };
-  c.buildLineRows();
-  assert.ok(made.length && made.every(el => !el.draggable));
 });
 
 /* строки списков и карточка шрифта помечаются классом over; тот же класс у слоя над холстом

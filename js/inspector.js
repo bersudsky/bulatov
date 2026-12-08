@@ -41,9 +41,8 @@ function syncInspector(){
   [].forEach.call(document.querySelectorAll('[data-modes]'), function(el){
     el.hidden = el.dataset.modes.split(' ').indexOf(mode) < 0;
   });
-  document.getElementById('lineRows').hidden = mode === 'many';
-  document.getElementById('lineAdd').hidden = mode === 'many';
-  document.getElementById('textHint').hidden = true;
+  fieldFontHost.hidden = mode === 'many';
+  if(mode !== 'many') syncFieldFont();
   /* Distortion: a member is flat and bends with its block, so only a pointer to the block is left */
   document.getElementById('distBody').hidden = mode === 'member';
   document.getElementById('memberHint').hidden = mode !== 'member';

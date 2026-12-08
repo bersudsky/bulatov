@@ -37,7 +37,7 @@
 .btn.danger.armed{background:var(--danger);color:var(--on-accent)}
 .btn[disabled]{opacity:.4;pointer-events:none}
 .btn:focus-visible,.linkbtn:focus-visible,.seg button:focus-visible,.tab:focus-visible,
-.ldel:focus-visible,.prow .pname:focus-visible,.prow .pdel:focus-visible{
+.prow .pname:focus-visible,.prow .pdel:focus-visible{
   outline:2px solid var(--accent);outline-offset:2px;
 }
 .navbtn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
