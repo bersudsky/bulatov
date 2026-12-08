@@ -60,3 +60,9 @@ function dragPlan(list, from, to){
   var put = from.blk ? moving : [{uid:moving[0].uid, blk:target}];
   return rest.slice(0, at).concat(put, rest.slice(at));
 }
+
+/* ---------- масштаб блока целиком ---------- */
+/* точка v после увеличения в f раз вокруг точки c */
+function scaleAbout(c, v, f){ return c + (v - c) * f; }
+/* размер поля после увеличения блока в f раз; не меньше 1 процента, как при ручном размере */
+function scaledSize(scale, f){ return Math.max(1, scale * f); }
