@@ -66,6 +66,7 @@
 <script defer src="js/field-fonts.js?v=32"></script>
 <script defer src="js/layers-panel.js?v=32"></script>
 <script defer src="js/block-panel.js?v=32"></script>
+<script defer src="js/inspector.js?v=32"></script>
 <script defer src="js/carry-over.js?v=32"></script>
 <script defer src="js/storage.js?v=32"></script>
 <script defer src="js/font-store.js?v=32"></script>
@@ -132,18 +133,6 @@
       <div class="layerbtns">
         <button class="btn ghost accent" id="layerGroup" title="Gather the selected layers into a block (Cmd+G)" disabled>Group</button>
         <button class="btn ghost accent" id="layerAdd">+ layer</button>
-      </div>
-      <div id="blockRow" hidden>
-        <label class="toggle" title="Stack the members with one gap and one alignment"><input type="checkbox" id="blockAuto">Auto layout</label>
-        <div class="blockrow" id="blockTune" hidden>
-          <label class="lchip" title="Space between the letters of neighbouring layers in the block, px"><span>Gap</span>
-            <input class="num" id="blockGap" type="number" step="1" value="20"></label>
-          <span class="seg mini align" id="blockAlign">
-            <button type="button" data-a="left" title="Align the block left"><i class="ico-l"></i></button>
-            <button type="button" data-a="center" title="Align the block centre" class="on"><i class="ico-c"></i></button>
-            <button type="button" data-a="right" title="Align the block right"><i class="ico-r"></i></button></span>
-        </div>
-        <button class="btn ghost accent full" id="blockUngroup" title="Free the members where they are (Cmd+Shift+G)">Ungroup</button>
       </div>
     </div>
     </div>
@@ -214,7 +203,7 @@
   <aside class="panel inspector" id="inspector">
     <div class="bar" id="inspBar">Document</div>
     <div class="inspbody" id="inspBody">
-    <div class="group">
+    <div class="group" data-modes="document">
       <h2>Font</h2>
       <div class="drop" id="drop">
         <div id="dropEmpty">
@@ -243,7 +232,7 @@
       </div>
       <div class="hint" id="memInfo"></div>
     </div>
-    <div class="group">
+    <div class="group" data-modes="field member many">
       <h2>Text</h2>
       <div class="hint" id="textHint" hidden>Select one layer to edit its text.</div>
       <div id="textBody">
@@ -252,7 +241,7 @@
       <input type="file" id="fieldFile" accept=".ttf,.otf,.woff,font/ttf,font/otf,font/woff" multiple hidden>
       <div class="sep"></div>
       <label class="ctl" title="Tracking"><span class="cico"><svg class="ico" aria-hidden="true"><use href="#i-track"/></svg></span><input class="num" aria-label="Tracking" id="trackN" type="number" step="0.1" value="0"></label>
-      <label class="ctl" title="Spacing between separate text fields, % of size"><span class="cico"><svg class="ico" aria-hidden="true"><use href="#i-lead"/></svg></span><input class="num" aria-label="Line height" id="softLeadN" type="number" min="0" max="300" step="1" value="120"></label>
+      <label class="ctl" data-modes="field member" title="Spacing between separate text fields, % of size"><span class="cico"><svg class="ico" aria-hidden="true"><use href="#i-lead"/></svg></span><input class="num" aria-label="Line height" id="softLeadN" type="number" min="0" max="300" step="1" value="120"></label>
       <label class="ctl" title="Vertical stretch"><span class="cico"><svg class="ico" aria-hidden="true"><use href="#i-stretch"/></svg></span><input class="num" aria-label="Vertical stretch" id="vsAllN" type="number" min="80" max="120" step="1" data-snap="100" value="100"></label>
 
       <details class="adv">
@@ -265,8 +254,23 @@
       </details>
       </div>
     </div>
-    <div class="group">
+    <div class="group" id="blockRow" data-modes="block">
+      <h2>Block</h2>
+        <label class="toggle" title="Stack the members with one gap and one alignment"><input type="checkbox" id="blockAuto">Auto layout</label>
+        <div class="blockrow" id="blockTune" hidden>
+          <label class="lchip" title="Space between the letters of neighbouring layers in the block, px"><span>Gap</span>
+            <input class="num" id="blockGap" type="number" step="1" value="20"></label>
+          <span class="seg mini align" id="blockAlign">
+            <button type="button" data-a="left" title="Align the block left"><i class="ico-l"></i></button>
+            <button type="button" data-a="center" title="Align the block centre" class="on"><i class="ico-c"></i></button>
+            <button type="button" data-a="right" title="Align the block right"><i class="ico-r"></i></button></span>
+        </div>
+        <button class="btn ghost accent full" id="blockUngroup" title="Free the members where they are (Cmd+Shift+G)">Ungroup</button>
+    </div>
+    <div class="group" data-modes="field block member">
       <h2>Distortion</h2>
+      <div class="hint" id="memberHint" hidden>Bent together with its block. <button type="button" class="linkbtn" id="selectBlock">Select block</button></div>
+      <div id="distBody">
       <div class="seg" id="mode" style="margin-bottom:var(--s2)">
         <button data-m="persp" class="on">Converging</button>
         <button data-m="mesh">Uniform</button>
@@ -277,22 +281,25 @@
       <label class="toggle"><input type="checkbox" id="vlock">Move points vertically only</label>
       <label class="toggle"><input type="checkbox" id="boxMetrics" checked>Vertical trim</label>
       <label class="toggle" id="capBoxRow"><input type="checkbox" id="capBox" checked>Cap height to baseline only</label>
-      <div class="hint" id="blockHint" hidden>Select one layer or block to bend it.</div>
       <button class="btn ghost accent full" id="resetSkew" style="margin-top:var(--s2)">Reset skew</button>
       <button class="btn ghost accent full" id="resetHandles" style="margin-top:var(--s2)">Reset distortion</button>
+      </div>
     </div>
-    <div class="group">
+    <div class="group" data-modes="field member many">
+      <h2>Fill</h2>
+      <div class="colorrow" id="inkRow">
+        <span>Text color</span>
+        <input class="hex" id="inkHex" type="text" maxlength="7" spellcheck="false" aria-label="Text color, hex">
+        <input class="swatch" id="inkPick" type="color" aria-label="Text color">
+      </div>
+    </div>
+    <div class="group" data-modes="document">
       <h2>View</h2>
       <label class="toggle" title="Shift+R"><input type="checkbox" id="rulers" checked>Rulers</label>
       <div class="colorrow">
         <span>Background</span>
         <input class="hex" id="bgHex" type="text" maxlength="7" spellcheck="false" aria-label="Background color, hex">
         <input class="swatch" id="bgPick" type="color" aria-label="Background color">
-      </div>
-      <div class="colorrow" id="inkRow">
-        <span>Text color</span>
-        <input class="hex" id="inkHex" type="text" maxlength="7" spellcheck="false" aria-label="Text color, hex">
-        <input class="swatch" id="inkPick" type="color" aria-label="Text color">
       </div>
       <button class="btn ghost accent full" id="swapColors">Swap colors</button>
     </div>

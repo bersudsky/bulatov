@@ -1,0 +1,62 @@
+/* Right inspector: shows the sections that fit the selection and writes shared or Mixed values. */
+"use strict";
+
+function inspectorModeNow(){
+  return inspectorMode({selected: selected(), entered: entered(), isBlock: function(id){ return !!blockById(id); }});
+}
+/* one value of a field property across every selected layer's main field; Mixed when they differ */
+function fieldValue(r, prop){
+  var L = layerLines(r)[0], work = r.uid === S.layer;
+  if(prop === 'ink') return work ? S.ink : r.ink;
+  if(prop === 'kern') return work ? S.kern : r.kern;
+  if(!L) return null;
+  if(prop === 'cap') return lineCapPx(L);
+  if(prop === 'gap') return L.gap;
+  if(prop === 'track') return L.track === undefined ? 0 : L.track;
+  if(prop === 'vscale') return L.vscale === undefined ? 100 : L.vscale;
+  if(prop === 'align') return L.align || S.align;
+  if(prop === 'fontFamily') return L.font || '';
+  return null;
+}
+function sharedFieldValue(prop){
+  return sharedValue(selectedUids().map(function(uid){ return fieldValue(layerRecord(uid), prop); }));
+}
+function blockLabelOf(id){ return blockById(id) ? blockLabel(id) : ''; }
+function inspectorTitleNow(mode){
+  var uids = selectedUids();
+  var names = uids.map(function(uid){ return layerName(layerRecord(uid)); });
+  var blk = mode === 'member' ? entered() : focusBlock();
+  return inspectorTitle(mode, names, blk ? blockLabelOf(blk) : '');
+}
+/* a number input shows the shared value, or an empty field that says Mixed */
+function showShared(id, shared){
+  var el = document.getElementById(id);
+  if(shared.mixed){ el.placeholder = 'Mixed'; el.value = ''; return; }
+  el.placeholder = '';
+  if(document.activeElement !== el && shared.value !== null) el.value = shared.value;
+}
+function syncInspector(){
+  var mode = inspectorModeNow();
+  document.getElementById('inspBar').textContent = inspectorTitleNow(mode);
+  [].forEach.call(document.querySelectorAll('[data-modes]'), function(el){
+    el.hidden = el.dataset.modes.split(' ').indexOf(mode) < 0;
+  });
+  document.getElementById('lineRows').hidden = mode === 'many';
+  document.getElementById('lineAdd').hidden = mode === 'many';
+  document.getElementById('textHint').hidden = true;
+  /* Distortion: a member is flat and bends with its block, so only a pointer to the block is left */
+  document.getElementById('distBody').hidden = mode === 'member';
+  document.getElementById('memberHint').hidden = mode !== 'member';
+  var owner = bendOwner();
+  document.getElementById('resetHandles').disabled = !owner;
+  document.getElementById('swapColors').classList.toggle('idle', !layerFocused());
+  document.getElementById('swapColors').disabled = !layerFocused();
+  if(mode === 'many'){
+    showShared('trackN', sharedFieldValue('track'));
+    showShared('vsAllN', sharedFieldValue('vscale'));
+    showShared('inkHex', sharedFieldValue('ink'));
+  }
+}
+document.getElementById('selectBlock').addEventListener('click', function(){
+  var id = entered(); if(id) setSelection([id], '');
+});

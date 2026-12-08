@@ -6,6 +6,7 @@
    слоёв всегда стоят подряд. auto — блок сам расставляет участников: с одним просветом и
    выключкой, x — линия выключки, top — верх; без него каждый стоит где поставили */
 function blockById(id){ return (S.blocks || []).filter(function(b){ return b.id === id; })[0] || null; }
+function blockLabel(id){ return 'Block ' + ((S.blocks || []).indexOf(blockById(id)) + 1); }
 function newBlock(){ return bendFields({id:'b'+newUid(), auto:false, gap:20, align:'center', x:0, top:0}); }
 /* запись выбранного слоя устаревшая: его участие читается из S */
 function blkOf(r){ return (r.uid === S.layer ? S.blk : r.blk) || ''; }

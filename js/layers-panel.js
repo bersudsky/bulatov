@@ -14,10 +14,10 @@ function blockShown(id){
   return blockMembers(id).some(function(r){ return r.uid === S.layer || r.visible; });
 }
 function blockRowHTML(id){
-  var shown = blockShown(id), n = S.blocks.indexOf(blockById(id)) + 1;
+  var shown = blockShown(id);
   return '<div class="lyr grp'+(selected().indexOf(id) >= 0 ? ' on' : '')+(shown ? '' : ' off')+'" data-blk="'+escHtml(id)+'">'+
     '<span class="lyrtype">'+icon('block')+'</span>'+
-    '<button type="button" class="lyrname" data-act="pick">Block '+n+'</button>'+
+    '<button type="button" class="lyrname" data-act="pick">'+blockLabel(id)+'</button>'+
     rowButtons(shown, 'block', blockMembers(id).length === S.layers.length)+'</div>';
 }
 /* верхняя строка — передний слой; над участниками стоит строка их блока */

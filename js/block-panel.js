@@ -1,4 +1,4 @@
-/* The block in the panel: Group, the Block row (auto layout, gap, alignment, ungroup), idle parts. */
+/* The block in the panels: Group in the layers list, the Block section (auto layout, gap, alignment, ungroup) in the inspector. */
 "use strict";
 
 /* ---------- блок в панели ---------- */
@@ -15,7 +15,6 @@ function syncBlockUI(){
   syncModeUI();
   if(typeof syncExportButtons === 'function') syncExportButtons();
   var b = panelBlock();
-  document.getElementById('blockRow').hidden = !b;
   groupBtn.disabled = !canGroup(selected());
   if(b){
     blockAuto.checked = b.auto;
@@ -23,26 +22,8 @@ function syncBlockUI(){
     if(document.activeElement !== blockGap) blockGap.value = b.gap;   /* набираемое не трогаем */
     [].forEach.call(blockAlign.children, function(c){ c.classList.toggle('on', c.dataset.a === b.align); });
   }
-  /* без выделенного слоя или блока гнуть нечего: группа Distortion гаснет */
-  var flat = !bendOwner(), mode = document.getElementById('mode');
-  document.getElementById('blockHint').hidden = !flat;
-  document.getElementById('resetHandles').disabled = flat;
-  mode.style.opacity = flat ? '.45' : '';
-  mode.style.pointerEvents = flat ? 'none' : '';
   syncSkewUI();
-  syncIdle();
-}
-/* без выделенного слоя править в Text и в цвете букв нечего: части гаснут */
-function syncIdle(){
-  var text = !layerFocused();
-  setIdle('textBody', text); setIdle('inkRow', text); setIdle('swapColors', text);
-  document.getElementById('textHint').hidden = !text;
-  document.getElementById('blockHint').textContent = focusLayer() && S.blk
-    ? 'This layer is in a block. Select the block to bend it.' : 'Select one layer or block to bend it.';
-}
-function setIdle(id, off){
-  var el = document.getElementById(id);
-  el.classList.toggle('idle', off); el.inert = off;
+  syncInspector();
 }
 function setBlockGap(v, done){
   var b = panelBlock(); v = parseFloat(v); if(!b || isNaN(v)) return;

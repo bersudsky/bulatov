@@ -23,8 +23,6 @@
 .lyr.member{margin-left:var(--s3);padding-left:var(--s4)}
 .layerbtns{display:flex;gap:var(--s2)}
 .layerbtns .btn{flex:1}
-#blockRow{margin-top:var(--s2)}
-#blockRow[hidden]{display:none}
 #blockUngroup{margin-top:var(--s2)}
 .blockrow{display:flex;gap:var(--s2);margin-top:var(--s2)}
 .blockrow[hidden]{display:none}

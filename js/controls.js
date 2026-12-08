@@ -243,6 +243,7 @@ function syncUI(){
   syncBoxUI();
   syncColorsUI();
   syncViewButtons();
+  syncInspector();
 }
 var resetBtn=document.getElementById('resetAll'), armed=null;
 resetBtn.addEventListener('click',function(){
