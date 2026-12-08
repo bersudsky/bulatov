@@ -1,19 +1,16 @@
 /* Tokens, reset, app shell. */
 :root{
-  --panel:#ffffff;
-  --chip:#edf5fc;
-  --chip-hover:#e0edf8;
-  --line:#dbe8f4;
-  --ink:#1f3344;
-  --ink-soft:#8098ac;
-  --accent:#ea4119;
-  --accent-hover:#d3350f;
-  --mono:-apple-system,system-ui,"SF Pro Text","Segoe UI",Roboto,sans-serif;
-  --ui:-apple-system,system-ui,"SF Pro Text","Segoe UI",Roboto,sans-serif;
-  --r:12px;
-  --fsz:14px;
-  /* шаг отступов: 4 / 8 / 12 / 16 / 24 */
-  --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:24px;
+  /* прежние имена указывают на новые токены: старые стили живут, пока их не перепишут */
+  --panel:var(--bg-panel);
+  --chip:var(--bg-field);
+  --chip-hover:var(--bg-hover);
+  --line:var(--border);
+  --ink:var(--text);
+  --ink-soft:var(--text-2);
+  --mono:system-ui,-apple-system,"SF Pro Text","Segoe UI",Roboto,sans-serif;
+  --ui:system-ui,-apple-system,"SF Pro Text","Segoe UI",Roboto,sans-serif;
+  --r:var(--r3);
+  --fsz:12px;
 }
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}

@@ -12,19 +12,29 @@ function isLightColor(hex){
   var n = parseInt((normalizeHex(hex)||'#000000').slice(1),16);
   return (0.2126*(n>>16) + 0.7152*((n>>8)&255) + 0.0722*(n&255))/255 > 0.5;
 }
-/* служебные цвета холста выбираются по яркости фона */
+/* токен из таблицы стилей; без неё (проверки, голая страница) — запасное значение */
+function token(name, fallback){
+  try{
+    var v = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    return v || fallback;
+  }catch(e){ return fallback; }
+}
+/* служебные цвета холста берутся из токенов css/tokens.css; от яркости фона зависит только light */
 function chrome(){
-  var light = isLightColor(S.bg);
+  var handle = token('--handle', '#0A66FF');
   return {
-    light:      light,
-    box:        light ? 'rgba(196,110,0,.85)' : 'rgba(255,176,32,.85)',
-    frame:      light ? 'rgba(37,69,245,.55)' : 'rgba(120,140,255,.6)',
-    handleFill: S.bg,
-    rulerBg:    light ? '#ffffff' : '#222228',
-    rulerLine:  light ? 'rgba(0,0,0,.18)' : 'rgba(255,255,255,.18)',
-    rulerText:  light ? '#6b6c75' : '#9a9ba4',
-    guide:      light ? '#d10f8a' : '#ff4fc3',
-    leading:    light ? '#0a8f6a' : '#35e0ac'
+    light:      isLightColor(S.bg),
+    box:        token('--box', '#5B9BFF'),
+    frame:      handle,
+    handle:     handle,
+    handleFill: token('--handle-fill', '#FFFFFF'),
+    rulerBg:    token('--ruler-bg', '#FAFAFA'),
+    rulerLine:  token('--ruler-tick', '#D1D1D6'),
+    rulerText:  token('--ruler-text', '#8E8E93'),
+    guide:      token('--guide', '#E0218A'),
+    leading:    handle,
+    labelBg:    token('--label-bg', '#0A66FF'),
+    onAccent:   token('--on-accent', '#FFFFFF')
   };
 }
 

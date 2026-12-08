@@ -140,7 +140,7 @@ function drawBadge(g, x, y, text, pal){
   var w = text.length*7 + 16;
   svgEl('rect', {x:x, y:y-11, width:w, height:22, rx:8, fill:pal.leading}, g);
   svgEl('text', {x:x+w/2, y:y+4, 'text-anchor':'middle', 'font-size':12, 'font-weight':600,
-                 fill: pal.light ? '#ffffff' : '#10241d'}, g).textContent = text;
+                 fill: pal.onAccent}, g).textContent = text;
   return w;
 }
 overlayLayer(60, function(g){

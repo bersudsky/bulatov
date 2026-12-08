@@ -1,0 +1,21 @@
+/* Design tokens of UI 3.0: palette, sizes, spacing, radii. The only place for raw colours. */
+:root{
+  /* text */
+  --text:#000000; --text-2:#6E6E73; --text-3:#A1A1A6; --on-accent:#FFFFFF;
+  --accent:#0A66FF; --accent-hover:#0052CC; --danger:#D93036;
+  /* icons */
+  --icon:#6E6E73; --icon-strong:#000000; --icon-accent:#0A66FF;
+  /* backgrounds */
+  --bg-panel:#FFFFFF; --bg-field:#F2F2F4; --bg-hover:#EBEBEE; --bg-selected:#EBF2FF; --bg-raised:#FFFFFF;
+  /* borders */
+  --border:#E8E8EB; --border-strong:#C7C7CC;
+  /* canvas chrome */
+  --ruler-bg:#FAFAFA; --ruler-tick:#D1D1D6; --ruler-text:#8E8E93;
+  --handle-fill:#FFFFFF; --handle:#0A66FF; --box:#5B9BFF; --guide:#E0218A; --label-bg:#0A66FF;
+  /* sizes */
+  --icon-size:16px; --control:24px; --row:28px; --bar:40px; --panel-w:264px; --col:116px;
+  /* radii */
+  --r1:4px; --r2:6px; --r3:8px;
+  /* spacing: 4 / 8 / 12 / 16 / 24 */
+  --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:24px;
+}
