@@ -1,21 +1,21 @@
 /* Canvas, zoom buttons, HUD, dialog, mobile. */
 /* ---------- сцена ---------- */
-.stage{flex:1;position:relative;background:#16161a;overflow:hidden;cursor:grab}
-.stage.light{background:#f2f1ec}
+.stage{flex:1;position:relative;background:var(--canvas);overflow:hidden;cursor:grab}
+.stage.light{background:var(--canvas-light)}
 .stage.panning{cursor:grabbing}
 .stage.kern{cursor:col-resize}
 .empty{
   position:absolute;inset:0;display:flex;flex-direction:column;
-  align-items:center;justify-content:center;gap:var(--s2);color:#6b6c75;text-align:center;padding:var(--s5);
+  align-items:center;justify-content:center;gap:var(--s2);color:var(--stage-text);text-align:center;padding:var(--s5);
 }
-.empty b{color:#dcdce2;font-size:14px;letter-spacing:.14em;font-weight:600}
+.empty b{color:var(--stage-text-strong);font-size:14px;letter-spacing:.14em;font-weight:600}
 .empty p{margin:0;font-size:14px;line-height:1.6;max-width:320px}
 .hud{
   position:absolute;left:0;right:0;bottom:0;padding:10px 14px;
-  display:flex;gap:var(--s4);color:#6b6c75;font-size:11px;font-weight:600;letter-spacing:.1em;
+  display:flex;gap:var(--s4);color:var(--stage-text);font-size:11px;font-weight:600;letter-spacing:.1em;
   pointer-events:none;justify-content:space-between;
 }
-.hud b{color:#b9bac2;font-weight:600}
+.hud b{color:var(--stage-hud);font-weight:600}
 /* плавающая панель на холсте: светлая, по центру под линейкой */
 .nav{
   position:absolute;top:32px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:var(--s1);
@@ -38,15 +38,15 @@
 .stage.light .hud b{color:var(--text-2)}
 .stage.light .empty b{color:var(--text)}
 
-dialog{border:0;border-radius:var(--r);background:var(--panel);padding:0;max-width:min(680px,92vw);width:100%}
-dialog::backdrop{background:rgba(20,20,24,.5)}
-dialog .dh{padding:14px 16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;font-size:12px;letter-spacing:.12em;color:var(--ink-soft)}
+dialog{border:0;border-radius:var(--r3);background:var(--bg-panel);padding:0;max-width:min(680px,92vw);width:100%}
+dialog::backdrop{background:var(--scrim)}
+dialog .dh{padding:14px 16px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;font-size:12px;letter-spacing:.12em;color:var(--text-2)}
 dialog textarea{border-radius:0;min-height:300px;font-size:12px}
-dialog .df{padding:12px 16px;border-top:1px solid var(--line);display:flex;gap:8px;justify-content:flex-end}
+dialog .df{padding:12px 16px;border-top:1px solid var(--border);display:flex;gap:8px;justify-content:flex-end}
 
 @media (max-width:820px){
   .app{flex-direction:column-reverse}
-  .panel{width:100%;flex:1 1 auto;border-right:0;border-top:1px solid var(--line)}
+  .panel{width:100%;flex:1 1 auto;border-right:0;border-top:1px solid var(--border)}
   .stage{flex:0 0 44dvh}
   .nav{left:32px;flex-wrap:wrap;justify-content:flex-end}
   .nav .navgap{width:100%;height:0;margin-bottom:-5px}

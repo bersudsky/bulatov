@@ -260,9 +260,12 @@
       <label class="ctl" title="Lean of upright stems, degrees. Positive leans right"><span class="cico"><svg class="ico" aria-hidden="true"><use href="#i-skew-h"/></svg></span><input class="num" aria-label="Skew horizontal" id="skewXN" type="number" min="-44" max="44" step="1" value="0"></label>
       <label class="ctl" title="Rise of the baseline, degrees. Positive rises to the right"><span class="cico"><svg class="ico" aria-hidden="true"><use href="#i-skew-v"/></svg></span><input class="num" aria-label="Skew vertical" id="skewYN" type="number" min="-44" max="44" step="1" value="0"></label>
       <label class="toggle"><input type="checkbox" id="snap" checked>Snapping</label>
-      <label class="toggle"><input type="checkbox" id="vlock">Move points vertically only</label>
-      <label class="toggle"><input type="checkbox" id="boxMetrics" checked>Vertical trim</label>
-      <label class="toggle" id="capBoxRow"><input type="checkbox" id="capBox" checked>Cap height to baseline only</label>
+      <details class="adv">
+        <summary>Advanced</summary>
+        <label class="toggle"><input type="checkbox" id="vlock">Move points vertically only</label>
+        <label class="toggle"><input type="checkbox" id="boxMetrics" checked>Vertical trim</label>
+        <label class="toggle" id="capBoxRow"><input type="checkbox" id="capBox" checked>Cap height to baseline only</label>
+      </details>
       <button class="btn ghost accent full" id="resetSkew" style="margin-top:var(--s2)">Reset skew</button>
       <button class="btn ghost accent full" id="resetHandles" style="margin-top:var(--s2)">Reset distortion</button>
       </div>
@@ -297,8 +300,7 @@
     <div class="inspexport" id="inspExport">
     <div class="group">
       <h2>Export</h2>
-      <label class="toggle"><input type="checkbox" id="expFrame" checked>Bounds by frame, not outline</label>
-      <div class="hint">Overshoots on round letters stay outside the frame, so you can align to the baseline and cap height.</div>
+      <label class="toggle" title="Overshoots on round letters stay outside the frame, so you can align to the baseline and cap height."><input type="checkbox" id="expFrame" checked>Bounds by frame, not outline</label>
     </div>
     <div class="actions">
       <button class="btn" id="exSvg">Download SVG</button>

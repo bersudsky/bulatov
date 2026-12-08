@@ -39,20 +39,20 @@
 
 /* загрузка шрифта */
 .drop{
-  border-radius:var(--r);background:var(--chip);
+  border-radius:var(--r3);background:var(--bg-field);
   padding:var(--s4) var(--s3);text-align:center;cursor:pointer;
   transition:background .12s;
 }
 
 .drop strong{display:block;font-size:14px;letter-spacing:.02em;font-weight:600}
-.drop small{display:block;margin-top:var(--s2);color:var(--ink-soft);font-size:12px}
-.fontinfo{margin:var(--s2) 0 0;font-size:12px;line-height:1.5;color:var(--ink-soft);word-break:break-word}
+.drop small{display:block;margin-top:var(--s2);color:var(--text-2);font-size:12px}
+.fontinfo{margin:var(--s2) 0 0;font-size:12px;line-height:1.5;color:var(--text-2);word-break:break-word}
 .fontinfo:empty{display:none}
 .drop #dropLoaded{display:block}
 .drop #dropLoaded[hidden]{display:none}
-.fsample{display:block;width:100%;height:46px;color:var(--ink)}
+.fsample{display:block;width:100%;height:46px;color:var(--text)}
 .fmeta{display:flex;align-items:baseline;justify-content:space-between;gap:var(--s3);margin-top:var(--s2)}
-.fname{font-size:14px;font-weight:600;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fname{font-size:14px;font-weight:600;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .fswap{font-size:14px;font-weight:600;color:var(--accent);flex:0 0 auto}
 .drop:hover .fswap{color:var(--accent-hover)}
 
@@ -62,8 +62,8 @@
 .btn.full{width:100%}
 .adv > summary{
   list-style:none;cursor:pointer;display:flex;align-items:center;gap:6px;
-  height:40px;padding:0 12px;border-radius:var(--r);
-  font-size:14px;color:var(--ink-soft);user-select:none;
+  height:40px;padding:0 12px;border-radius:var(--r3);
+  font-size:14px;color:var(--text-2);user-select:none;
 }
 .adv > summary::-webkit-details-marker{display:none}
 .adv > summary::after{
@@ -71,22 +71,22 @@
   border-right:1.8px solid currentColor;border-bottom:1.8px solid currentColor;
   transform:rotate(45deg);transition:transform .15s;
 }
-.adv > summary:hover{background:var(--chip);color:var(--ink)}
-.adv[open] > summary{color:var(--ink)}
+.adv > summary:hover{background:var(--bg-field);color:var(--text)}
+.adv[open] > summary{color:var(--text)}
 .adv[open] > summary::after{transform:rotate(-135deg);margin-top:2px}
 .adv > .toggle{margin-top:var(--s2)}
-.fontinfo b{color:var(--ink);font-weight:600}
+.fontinfo b{color:var(--text);font-weight:600}
 
 textarea{
   width:100%;min-height:62px;resize:vertical;
-  font-family:var(--mono);font-size:12px;line-height:1.45;
-  padding:var(--s2) var(--s3);border:0;border-radius:var(--r);background:var(--chip);color:var(--ink);
+  font-family:var(--ui);font-size:12px;line-height:1.45;
+  padding:var(--s2) var(--s3);border:0;border-radius:var(--r3);background:var(--bg-field);color:var(--text);
 }
 /* фокус подсвечивает саму плашку, а не поле внутри неё, и повторяет её скругление */
 textarea:focus,input:focus,select:focus{outline:none}
 .ltextrow:has(.ltext:focus),
 .memrow:has(.tinput:focus),
-.lchip:has(.num:focus){box-shadow:inset 0 0 0 2px var(--ink)}
+.lchip:has(.num:focus){box-shadow:inset 0 0 0 2px var(--text)}
 
 /* поле с числом: значок слева, им же можно тянуть значение */
 .ctl{
@@ -99,7 +99,7 @@ textarea:focus,input:focus,select:focus{outline:none}
 .ico{width:var(--icon-size);height:var(--icon-size);flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:1;
   stroke-linecap:round;stroke-linejoin:round}
 .num{
-  flex:1;min-width:0;width:auto;text-align:left;font-family:var(--mono);font-size:12px;font-weight:400;
+  flex:1;min-width:0;width:auto;text-align:left;font-family:var(--ui);font-size:12px;font-weight:400;
   border:0;background:none;padding:0;color:var(--text);
   -moz-appearance:textfield;appearance:textfield;cursor:ew-resize;
 }

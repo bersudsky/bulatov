@@ -16,6 +16,11 @@
   --icon-size:16px; --control:24px; --row:28px; --bar:40px; --panel-w:264px; --col:116px;
   /* floating surfaces only */
   --shadow-float:0 8px 24px rgba(0,0,0,.12),0 1px 2px rgba(0,0,0,.06);
+  /* type, canvas stage and its overlays */
+  --fs:12px;
+  --canvas:#16161A; --canvas-light:#F2F1EC; --stage-text:#6B6C75; --stage-text-strong:#DCDCE2; --stage-hud:#B9BAC2;
+  --divider-dark:rgba(255,255,255,.18); --divider-light:rgba(0,0,0,.18);
+  --shadow-pop:0 8px 24px rgba(0,0,0,.28); --scrim:rgba(20,20,24,.5);
   /* radii */
   --r1:4px; --r2:6px; --r3:8px;
   /* spacing: 4 / 8 / 12 / 16 / 24 */

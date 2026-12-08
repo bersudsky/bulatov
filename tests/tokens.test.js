@@ -22,11 +22,14 @@ const EXPECTED = {
 test('tokens.css defines every token with the spec value', () => {
   Object.keys(EXPECTED).forEach(k => assert.equal(tokens[k] && tokens[k].toUpperCase(), EXPECTED[k].toUpperCase(), k));
 });
-/* Раскладка ещё переезжает: файлы из списка свободны от проверки до последней задачи плана */
-const PENDING = ['base.css','controls.css','fonts.css','guides.css','layers.css','lines.css','panel.css','panes.css','stage.css','states.css'];
-test('no raw colour outside tokens.css (files still being moved are listed)', () => {
-  fs.readdirSync(path.join(root, 'css')).filter(f => f !== 'tokens.css' && !PENDING.includes(f)).forEach(f => {
+test('no raw colour outside tokens.css', () => {
+  fs.readdirSync(path.join(root, 'css')).filter(f => f !== 'tokens.css').forEach(f => {
     assert.equal(/#[0-9a-fA-F]{3,8}\b|rgba?\(/.test(css(f)), false, f);
   });
-  assert.ok(PENDING.every(f => fs.existsSync(path.join(root, 'css', f))));
+});
+test('no stylesheet uses a legacy variable name', () => {
+  fs.readdirSync(path.join(root, 'css')).forEach(f => {
+    assert.equal(/var\(--(panel|chip|chip-hover|line|ink|ink-soft|mono|r|fsz)[,)]/.test(css(f)), false, f);
+  });
+  assert.equal(/--(panel|chip|chip-hover|line|ink|ink-soft|mono|r|fsz)\s*:/.test(css('base.css')), false, 'aliases in base.css');
 });

@@ -1,24 +1,14 @@
-/* Tokens, reset, app shell. */
+/* Reset and app shell. */
 :root{
-  /* прежние имена указывают на новые токены: старые стили живут, пока их не перепишут */
-  --panel:var(--bg-panel);
-  --chip:var(--bg-field);
-  --chip-hover:var(--bg-hover);
-  --line:var(--border);
-  --ink:var(--text);
-  --ink-soft:var(--text-2);
-  --mono:system-ui,-apple-system,"SF Pro Text","Segoe UI",Roboto,sans-serif;
   --ui:system-ui,-apple-system,"SF Pro Text","Segoe UI",Roboto,sans-serif;
-  --r:var(--r3);
-  --fsz:12px;
 }
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
 body{
   font-family:var(--ui);
-  background:var(--panel);
-  color:var(--ink);
-  font-size:var(--fsz);
+  background:var(--bg-panel);
+  color:var(--text);
+  font-size:var(--fs);
   -webkit-font-smoothing:antialiased;
   overflow:hidden;
 }

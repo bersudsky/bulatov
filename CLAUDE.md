@@ -12,6 +12,7 @@ Open only the file for the mechanic you are changing.
 |---|---|
 | `index.html` | Markup only. Load order of scripts matters. |
 | `js/state.js` | Settings object `S`, defaults, canvas `view`. Loaded first. |
+| `js/icons.js` | `icon(name, cls)`: Lucide symbols from the inline sprite in `index.html` (`tools/build-icons.py`). |
 | `js/colors.js` | Background and text colors, palette for canvas chrome (`chrome()`). |
 | `js/layers.js` | Layer records, the working one checked out into `S`, structure changes, undo steps of layers, reset. |
 | `js/selection-math.js` | Toggling a selection, rectangle hits. Pure. |
@@ -53,17 +54,25 @@ Open only the file for the mechanic you are changing.
 | `js/carry-over.js` | Saves of the version tagged `before-layers`: its Plane and single block become block records. Pure. |
 | `js/storage.js` | Settings persistence and migrations: artifact `window.storage` or `localStorage`. Keys `typewarp:*`. |
 | `js/font-store.js` | Font bytes in IndexedDB (old storage as fallback), the library index, `ensureFont()`, legacy migration, startup. |
-| `js/layers-panel.js` | Layers list: select, show or hide, duplicate, delete, add, reorder. |
+| `js/tabs.js` | Tabs of the left panel (Layers, States). |
+| `js/layers-panel.js` | Layers list: select, show or hide, duplicate, delete, add (`addLayerBelow()`), reorder. |
+| `js/inspector-model.js` | What the right inspector shows for a selection: mode, shared or Mixed values, title. Pure. |
+| `js/inspector.js` | Right inspector: sections by mode, shared values, Mixed placeholders. |
+| `js/multi-edit.js` | Editing the field of every selected layer at once, as one undo step. |
 | `js/block-panel.js` | Group button, the Block section (auto layout, gap, alignment, ungroup), greyed-out parts. |
 | `js/field-fonts.js` | Family and style pickers of a text field, shared list builders, file dialog, file drop. |
 | `js/presets.js` | Saved states and sets of four mirrored variations. |
-| `js/font.js` | Adding font files (several at once) to the library, and the font card. |
+| `js/font.js` | Adding font files (several at once) to the library. |
+| `js/font-menu.js` | Searchable font menu under a family button, and the add menu. |
+| `js/split-fields.js` | Migration: a layer saved with several fields becomes one layer per field in a block. Pure. |
 | `js/fonts-panel.js` | Font group: default font pickers and the library list with removal. |
 | `js/google-catalog.js` | Google Fonts catalog (`data/google-fonts.json`), filtering, file URLs, downloading a family. |
 | `js/google-dialog.js` | Google Fonts dialog: search, filters, list, Add. |
 | `js/main.js` | Startup. Loaded last. |
-| `css/*.css` | Split by area, loaded in cascade order: base, panel, lines, layers, selection, fonts, controls, states, stage, panes, overlay, guides. |
+| `css/tokens.css` | Design tokens: the only place for raw colours, sizes, spacing, radii. Loaded first. |
+| `css/*.css` | Split by area, loaded in cascade order: tokens, base, panel, inspector, lines, layers, selection, fonts, controls, states, stage, panes, overlay, guides. |
 
+`tools/build-icons.py` rebuilds the icon sprite from `tools/icons.json`.
 `tools/build-google-catalog.py` regenerates `data/google-fonts.json` (run when the list should be refreshed).
 
 Checks for pure logic: `node --test tests/` (no dependencies). Not needed to run the site.
@@ -154,5 +163,6 @@ Checks for pure logic: `node --test tests/` (no dependencies). Not needed to run
 
 - Interface text is English. Never use the middle dot «·» anywhere in the UI.
 - Spacing scale is `--s1..--s5` (4/8/12/16/24); vertical gaps are 8px.
-- Type scale: 11px/600 uppercase headings, 12px hints, 14px everything else, weights 400 and 600 only.
+- Type scale: 12px everywhere (`--fs`), 11px/600 uppercase for section headings, weights 400 and 600 only. Side panels are 264px (`--panel-w`).
   One exception: ruler numbers are 9px/400.
+- Colours come from tokens (`css/tokens.css`) or `chrome()`; no raw hex or `rgb()` in other stylesheets.

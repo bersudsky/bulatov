@@ -8,8 +8,8 @@
 .stage.split #paneBent{display:block;left:var(--split)}
 .stage.split #paneDivider{display:block;position:absolute;top:0;bottom:0;left:calc(var(--split) - 4px);
   width:8px;cursor:col-resize;touch-action:none;z-index:1}
-#paneDivider::after{content:'';position:absolute;top:0;bottom:0;left:4px;width:1px;background:rgba(255,255,255,.18)}
-.stage.light #paneDivider::after{background:rgba(0,0,0,.18)}
+#paneDivider::after{content:'';position:absolute;top:0;bottom:0;left:4px;width:1px;background:var(--divider-dark)}
+.stage.light #paneDivider::after{background:var(--divider-light)}
 .stage.split .pane.active::after{content:'';position:absolute;inset:0;border:1px solid var(--accent);pointer-events:none}
 .stage.split .pane>.zoomgrp{position:absolute;right:var(--s2);bottom:var(--s2)}
 .stage.split .navgap{display:none}
