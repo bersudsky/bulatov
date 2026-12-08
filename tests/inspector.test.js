@@ -54,3 +54,10 @@ test('the bar shows the layer count for many and Document for none', () => {
   c.setSelection([]); c.syncInspector();
   assert.equal(c.document.getElementById('inspBar').textContent, 'Document');
 });
+test('Swap colors lives in a section that is shown while a layer is selected', () => {
+  const html = require('fs').readFileSync(__dirname + '/../index.html', 'utf8');
+  const at = html.indexOf('id="swapColors"');
+  const group = html.lastIndexOf('<div class="group"', at);
+  const modes = html.slice(group, html.indexOf('>', group)).match(/data-modes="([^"]+)"/)[1].split(' ');
+  assert.ok(modes.includes('field'), modes.join(' '));
+});

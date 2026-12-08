@@ -44,9 +44,9 @@ function syncColorsUI(){
     COLOR_FIELDS[key].forEach(function(id){ document.getElementById(id).value = S[key]; });
   });
 }
-function setColor(key, value){
+function setColor(key, value, live){
   var hex = normalizeHex(value);
-  if(hex && key === 'ink' && inspectorModeNow() === 'many'){ editSelected('ink', hex); syncColorsUI(); syncInspector(); return; }
+  if(hex && key === 'ink' && inspectorModeNow() === 'many'){ editSelected('ink', hex, live); syncColorsUI(); syncInspector(); return; }
   if(hex) S[key] = hex;
   syncColorsUI();
   if(hex) render(false);
@@ -54,7 +54,8 @@ function setColor(key, value){
 Object.keys(COLOR_FIELDS).forEach(function(key){
   var pick = document.getElementById(COLOR_FIELDS[key][0]);
   var hex = document.getElementById(COLOR_FIELDS[key][1]);
-  pick.addEventListener('input', function(){ setColor(key, pick.value); });
+  pick.addEventListener('input', function(){ setColor(key, pick.value, true); });     /* a drag is one undo step */
+  pick.addEventListener('change', function(){ setColor(key, pick.value); });
   /* неверный код не применяется: поле возвращает прежнее значение */
   hex.addEventListener('change', function(){ setColor(key, hex.value); });
 });

@@ -43,3 +43,25 @@ test('align and ink reach every selected layer', () => {
   assert.deepEqual(plain(['l1','b'].map(u => [field(c,u).align, u === c.S.layer ? c.S.ink : c.layerRecord(u).ink])),
     [['right','#112233'],['right','#112233']]);
 });
+test('a live edit that never committed does not leak into the next edit of another property', () => {
+  const c = view(); c.SEL = ['l1', 'b'];
+  const gap = [field(c,'l1').gap, field(c,'b').gap];
+  c.editSelected('track', 5, true); c.editSelected('track', 0, true);   /* focus lost with the old value: no change event */
+  c.editSelected('gap', 140);
+  c.undo();
+  assert.deepEqual(plain([field(c,'l1').gap, field(c,'b').gap]), plain(gap));
+});
+test('a live edit left over from another selection starts a fresh step', () => {
+  const c = view(); c.SEL = ['l1'];
+  c.editSelected('track', 5, true);
+  c.SEL = ['b']; const was = field(c,'b').track;
+  c.editSelected('track', 8);
+  c.undo();
+  assert.equal(field(c,'b').track, was);
+});
+test('dragging the colour picker over several layers is one undo step', () => {
+  const c = view(); c.SEL = ['l1', 'b'];
+  const steps = c.UNDO.length;
+  c.editSelected('ink', '#111111', true); c.editSelected('ink', '#222222', true); c.editSelected('ink', '#333333');
+  assert.equal(c.UNDO.length, steps + 1);
+});

@@ -104,3 +104,31 @@ test('Reset all keeps the blocks made by the migration', () => {
   const src = require('fs').readFileSync(__dirname + '/../js/controls.js', 'utf8');
   assert.match(src, /blocks:S\.blocks/);
 });
+/* startup order: saves are migrated before any font is parsed, so a split then would not know the widths */
+test('without a loaded font the layer is left whole; split later, the fields stand where they stood', () => {
+  const c = load(FILES);
+  const f = fakeFont(1000, 700);
+  f.charToGlyph = ch => ({advanceWidth: ch === 'W' ? 900 : 500});
+  c.opentype = {parse: () => f};
+  const old = record('a', three()), st = state([JSON.parse(JSON.stringify(old))]);
+  c.splitFields(st);
+  assert.deepEqual(plain([st.layers.length, st.layers[0].lines.length]), [1, 3]);
+  c.setDefaultFont(c.registerFont(new TextEncoder().encode('A').buffer, 'a').id);
+  const before = [0, 1, 2].map(li => place(c, st, old, li));
+  c.splitFields(st, true);
+  assert.equal(st.layers.length, 3);
+  st.layers.slice().reverse().forEach((r, li) => {
+    const now = place(c, st, r, 0);
+    assert.ok(Math.abs(now.y - before[li].y) < 1e-6, 'baseline of field ' + li);
+    assert.ok(Math.abs(now.x - before[li].x) < 1e-6, 'left edge of field ' + li);
+  });
+});
+test('splitLoaded splits the live state and the saved States once the fonts are known', () => {
+  const c = setup();
+  c.PRESETS = [{id:'p', name:'p', state:state([record('a', three())])}];
+  const whole = JSON.parse(JSON.stringify(c.PRESETS));
+  c.PREV = null; c.ensureLayers();
+  assert.equal(c.splitLoaded(), true);
+  assert.equal(c.PRESETS[0].state.layers.length, 3);
+  assert.equal(c.splitLoaded(), false);
+});
