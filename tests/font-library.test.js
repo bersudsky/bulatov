@@ -1,7 +1,7 @@
 const test = require('node:test'), assert = require('node:assert/strict');
 const {load, plain} = require('./load');
 const {fakeFont} = require('./fakes');
-const FILES = ['js/state.js','js/geometry.js','js/font-library.js','js/metrics.js','js/layout.js','js/reorder.js','js/lines-panel.js','js/field-fonts.js'];
+const FILES = ['js/state.js','js/util.js','js/geometry.js','js/font-library.js','js/metrics.js','js/layout.js','js/reorder.js','js/lines-panel.js','js/field-fonts.js'];
 
 /* содержимое файла описывает шрифт: «Семейство|Начертание|вес|i» */
 function setup(){
@@ -58,6 +58,7 @@ test('a field picker lists Default font and families; the style list appears onl
   c.setDefaultFont(reg);
   const html = c.fieldFontHTML({font:null});
   assert.match(html, /data-act="fontmenu"[\s\S]*Default font/);
+  assert.match(c.fieldFontHTML({font:bold}), /data-act="fontmenu"[\s\S]*Oswald/);
   assert.match(html, /data-f="fontStyle"/);
   assert.match(html, new RegExp('<option value="'+bold+'">Bold'));
   const solo = c.LIB.filter(m => m.family === 'Solo')[0].id;

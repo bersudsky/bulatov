@@ -1,4 +1,4 @@
-/* Font controls: family button with plus, style list, axes, the font menu. */
+/* Font controls: family button with plus, style list, axes. */
 .frow{display:flex;gap:var(--s2);align-items:center}
 .ftrig{flex:1;min-width:0;display:flex;align-items:center;gap:var(--s2);height:var(--control);padding:0 var(--s2);border:0;
   border-radius:var(--r1);background:var(--bg-field);color:var(--text);font-family:var(--ui);font-size:12px;cursor:pointer;text-align:left}
@@ -13,25 +13,6 @@
   font-family:var(--ui);font-size:12px;padding:0 var(--s2);cursor:pointer;text-overflow:ellipsis;margin-top:var(--s2);width:100%}
 .lstyle{display:flex}
 .lstyle select{margin-top:var(--s2)}
-.fmenu{position:fixed;z-index:50;width:239px;max-height:320px;display:flex;flex-direction:column;background:var(--bg-raised);
-  border:1px solid var(--border);border-radius:var(--r3);box-shadow:var(--shadow-float);padding:var(--s1)}
-.fmenu.small{max-height:none}
-.fmsearch{height:var(--control);margin:0 0 var(--s1);border:0;border-radius:var(--r1);background:var(--bg-field);padding:0 var(--s2);
-  font-family:var(--ui);font-size:12px;color:var(--text)}
-.fmsearch:focus-visible{outline:1px solid var(--accent)}
-.fmlist{overflow-y:auto}
-.fmrow{display:flex;align-items:center;gap:var(--s2);height:var(--row);padding:0 var(--s2);border-radius:var(--r1);cursor:pointer;font-size:12px}
-.fmrow:hover{background:var(--bg-hover)}
-.fmtick{flex:0 0 var(--icon-size);display:flex;color:var(--icon-accent)}
-.fmname{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.fmmeta{flex:0 0 auto;color:var(--text-2);font-size:12px}
-.fmrm{flex:0 0 auto;display:none;align-items:center;justify-content:center;min-width:var(--control);height:var(--control);border:0;
-  border-radius:var(--r1);background:none;color:var(--icon);padding:0 var(--s1);cursor:pointer;font-family:var(--ui);font-size:12px}
-.fmrow:hover .fmrm,.fmrm.armed{display:flex}
-.fmrm:hover{background:var(--border);color:var(--danger)}
-.fmrm.armed{background:var(--danger);color:var(--on-accent);font-weight:600}
-.fmrow:hover .fmmeta{display:none}
-.fmempty{padding:var(--s2);color:var(--text-2);font-size:12px}
 /* оси вариативного шрифта: плашки по две в ряд */
 .lax{display:grid;grid-template-columns:1fr 1fr;gap:var(--s2);margin-top:var(--s2);flex:0 0 100%}
 .lax .lchip{height:40px}

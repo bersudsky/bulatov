@@ -24,23 +24,30 @@ function textHere(){ return paneRole() !== 'bent'; }
 function inEditor(uid){ return editorOpen() && (EDITOR === uid || EDITOR === blockOf(uid)); }
 
 /* ---------- фигуры половины ---------- */
-/* свободный слой без собственного изгиба */
-function flatShape(shape){
+var FLAT_CACHE = {};
+/* свободный слой без собственного изгиба. Пока контуры те же, кривые не подбираются заново */
+function flatShape(shape, rough){
   var r = shape.uid === S.layer ? S : layerRecord(shape.uid);
   if(blockOf(shape.uid) || isUnbent(r)) return shape;
+  var hit = FLAT_CACHE[shape.uid];
+  if(hit && hit.subs === shape.subs && hit.ink === shape.ink) return hit.shape;
   var warped = shape.subs.map(function(sp){ return sp.pts; });
-  return {uid:shape.uid, ink:shape.ink, bb:shape.bb, frame:shape.bb, subs:shape.subs, warped:warped,
-          boxes:shape.flatBoxes, d:curveFrom(shape.subs, warped, Math.max(shape.bb.h*0.0012, 0.005))};
+  var out = {uid:shape.uid, ink:shape.ink, bb:shape.bb, frame:shape.bb, subs:shape.subs, warped:warped,
+             boxes:shape.flatBoxes,
+             d:rough ? polyPath(warped) : curveFrom(shape.subs, warped, Math.max(shape.bb.h*0.0012, 0.005))};
+  if(!rough) FLAT_CACHE[shape.uid] = {subs:shape.subs, ink:shape.ink, shape:out};
+  return out;
 }
 /* что рисует эта половина из плоских фигур */
 function paneShapes(shapes, rough){
   if(paneRole() !== 'flat') return composeShapes(shapes, rough);
-  return shapes.filter(function(s){ return inEditor(s.uid); }).map(flatShape);
+  return shapes.filter(function(s){ return inEditor(s.uid); })
+               .map(function(s){ return flatShape(s, rough); });
 }
 /* null — на этой половине слоя нет */
 function paneShape(uid){
   var s = layerShape(uid);
-  return (s && paneShapes([s], false)[0]) || null;
+  return (s && paneShapes([s], gesturing())[0]) || null;
 }
 
 /* ---------- открыть и закрыть ---------- */

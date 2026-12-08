@@ -1,4 +1,4 @@
-/* Dragging envelope points, snapping to whole degrees, manual kerning, undo. */
+/* Dragging envelope points, snapping to whole degrees, manual kerning. */
 "use strict";
 
 /* рёбра, прилегающие к углу: горизонтальное слева направо, вертикальное сверху вниз */
@@ -45,94 +45,6 @@ function cornerAngles(key){
   };
 }
 
-/* ---------- отмена ---------- */
-var UNDO=[];
-/* в снимке — огибающая вместе с рамкой, в долях которой она записана, кернинг и
-   направляющие. spaced = {li, prop} добавляет один интервал — только для шага,
-   который его менял: слайдер и чипы шагов отмены не пишут, и чужой шаг не должен
-   откатывать сделанное ими */
-function undoSnapshot(spaced){
-  ensureLayers();
-  return JSON.stringify({layer:S.layer, h:S.h, prev:PREV,
-    kern:S.lines.map(function(L){ return L.kern || {}; }),
-    spacing: spaced ? {uid:fieldUid(S.lines[spaced.li]), prop:spaced.prop,
-                       value:S.lines[spaced.li][spaced.prop]} : null,
-    guides:S.rulerGuides});
-}
-/* направляющие принадлежат холсту: их отмена не трогает ни слой, ни выделение */
-function guideSnapshot(){ return JSON.stringify({op:'guides', role:paneRole(), guides:paneGuides()}); }
-/* список возвращается туда, откуда снят */
-function restoreGuides(u){
-  setGuideList(u.role, u.guides);
-  render();
-}
-/* метка поля: номер после перестановки указывал бы уже на другое */
-function fieldUid(L){
-  if(!L.uid) L.uid = Math.random().toString(36).slice(2,10);
-  return L.uid;
-}
-function pushUndo(snap){
-  UNDO.push(snap || undoSnapshot());
-  if(UNDO.length>60) UNDO.shift();
-}
-function restoreSnapshot(snap){
-  var u = JSON.parse(snap), respaced = false;
-  /* окно угла относится к тому, что сейчас заменят */
-  if(typeof closeGuidePopup === 'function') closeGuidePopup(false);
-  if(u.op === 'bend'){ restoreBend(u); return; }
-  if(u.op === 'guides'){ restoreGuides(u); return; }
-  if(u.op === 'skew'){ restoreSkew(u); return; }
-  if(u.op){                                  /* шаг над слоями: состав, место или всё состояние */
-    undoLayerStep(u);
-    pruneSelection(); resetSelection(); syncUI();
-    render();
-    return;
-  }
-  /* точки и кернинг принадлежат слою, в котором сделаны: он снова выбирается */
-  if(u.layer && u.layer !== S.layer){
-    if(layerRecord(u.layer)) selectLayer(u.layer);
-    else { S.rulerGuides = u.guides; render(); return; }
-  }
-  S.h = u.h;
-  /* без этого recompute() пересчитал бы уже возвращённые точки с рамки «после» на рамку «до» */
-  PREV = u.prev;
-  S.rulerGuides = u.guides;
-  if(u.kern.length === S.lines.length) S.lines.forEach(function(L,i){ L.kern = u.kern[i]; });
-  var sp = u.spacing;
-  var target = sp && S.lines.filter(function(L){ return L.uid === sp.uid; })[0];
-  if(target && sp.value !== undefined){
-    respaced = target[sp.prop] !== sp.value;
-    target[sp.prop] = sp.value;
-  }
-  render();
-}
-/* шаг наклона возвращает только наклон: точки, сдвинутые после, остаются */
-function skewSnapshot(){
-  ensureLayers();
-  var o = bendOwner(), b = o && o.block;
-  return JSON.stringify(b ? {op:'skew', blk:b.id, skew:b.skew} : {op:'skew', layer:S.layer, skew:S.skew});
-}
-function restoreSkew(u){
-  if(u.blk){
-    var b = blockById(u.blk); if(!b) return;
-    b.skew = u.skew;
-    showBend(u.blk);
-  } else {
-    if(u.layer !== S.layer){
-      if(!layerRecord(u.layer)) return;
-      selectLayer(u.layer);
-    }
-    S.skew = u.skew;
-  }
-  syncSkewUI(); settle();
-}
-function sameShape(a, b){
-  return KEYS.every(function(k){ return Math.hypot(a[k][0]-b[k][0], a[k][1]-b[k][1]) < 1e-4; });
-}
-function undo(){
-  if(UNDO.length && !isInteracting()) restoreSnapshot(UNDO.pop());
-}
-
 /* ---------- перетаскивание точек ---------- */
 var drag = {key:null};
 function toSvg(ev){
@@ -163,9 +75,8 @@ canvasOn('pointerdown', function(ev){
   if(S.kernMode && !key && textHere() && layerFocused()){
     var hit = glyphAt(bentCanvas() ? flatCanvas(overlayPoint(ev)) : toSvg(ev));
     if(hit){
-      pushUndo();
       kernSel = {li:hit.li, j:hit.j};
-      kernDrag = {startX:ev.clientX,
+      kernDrag = {startX:ev.clientX, step:undoSnapshot(),     /* шаг появится с первой переменой */
                   base:(S.lines[hit.li].kern && S.lines[hit.li].kern[hit.j]) || 0};
       svg.setPointerCapture(ev.pointerId);
       render();
@@ -177,8 +88,8 @@ canvasOn('pointerdown', function(ev){
     startMarquee(ev);
     return;
   }
-  pushPointStep();
   var env0 = envelope(), at = env0.h[key];
+  drag.step = pointStep();               /* шаг появится с первой переменой: щелчок историю не тратит */
   /* drag.start — видимое место точки: замки осей держат направления экрана */
   drag.key=key; drag.start=skewUV(env0.skew, env0.box, at[0], at[1]); drag.axis=null;
   svg.setPointerCapture(ev.pointerId);
@@ -192,7 +103,13 @@ function startPan(ev){
 }
 /* шаг отмены точки — той огибающей, чью точку взяли */
 function blockPoints(){ var o = bendOwner(); return !!(o && o.block); }
-function pushPointStep(){ pushUndo(blockPoints() ? bendSnapshot() : undefined); }
+function pointStep(){ return blockPoints() ? bendSnapshot() : undoSnapshot(); }
+function pushPointStep(){ pushUndo(pointStep()); }
+/* отложенный при нажатии шаг записывается, когда что-то и правда меняется */
+function commitStep(held){
+  if(!held.step) return;
+  pushUndo(held.step); held.step = null;
+}
 /* точки блока не меняют раскладку: слои берутся готовыми */
 function redrawPoints(){ render(!blockPoints()); }
 /* направляющая главнее целых градусов. at — точка после них, free — до; обе в долях рамки.
@@ -244,7 +161,9 @@ canvasOn('pointermove', function(ev){
     var dpx = (ev.clientX - kernDrag.startX) * unitsPerPx();
     var size = S.size*(ln.scale/100);
     var val = kernDrag.base + dpx/size*100;      // сдвиг в % от кегля строки
-    ln.kern[kernSel.j] = Math.round(val*10)/10;
+    val = Math.round(val*10)/10;
+    if(val !== kernDrag.base) commitStep(kernDrag);
+    ln.kern[kernSel.j] = val;
     render();
     return;
   }
@@ -260,6 +179,7 @@ canvasOn('pointermove', function(ev){
   var h = pointTarget(toSvg(ev), ev.shiftKey);
   document.getElementById('hudDrag').innerHTML =
     'POINT <b>'+drag.key.toUpperCase()+'</b>' + (drag.axisName ? '&nbsp;&nbsp; AXIS <b>'+drag.axisName+'</b>' : '');
+  if(h[0] !== env.h[drag.key][0] || h[1] !== env.h[drag.key][1]) commitStep(drag);
   env.h[drag.key] = h;
   document.getElementById('hudDrag').innerHTML +=
     '&nbsp;&nbsp; H <b>'+cornerAngles(drag.key).h.toFixed(0)+'°</b>&nbsp;&nbsp; V <b>'+cornerAngles(drag.key).v.toFixed(0)+'°</b>';
@@ -289,7 +209,7 @@ function pointTarget(p, shift){
 }
 function endDrag(ev){
   if(ev.type==='pointercancel') overlayCancel(); else if(overlayPointerUp(ev)) return;
-  if(kernDrag){ kernDrag=null; }
+  if(kernDrag){ kernDrag=null; render(); }      /* пока тянули, кривых не подбирали */
   if(pan.on){
     pan.on=false; document.querySelector('.stage').classList.remove('panning');
   }
@@ -305,5 +225,7 @@ canvasOn('dblclick', function(ev){
     if(textHere() && typingDoubleClick(overlayPoint(ev))) return;
     fitView(); render(false); return;
   }
-  pushPointStep(); envelope().h[key] = defaultHandles()[key]; redrawPoints();
+  var at = envelope().h[key], home = defaultHandles()[key];
+  if(Math.hypot(at[0]-home[0], at[1]-home[1]) < 1e-9) return;
+  pushPointStep(); envelope().h[key] = home; redrawPoints();
 });

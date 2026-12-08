@@ -4,10 +4,16 @@
 /* ---------- рендер ---------- */
 var geo = {subs:[], bb:null, warped:[], d:'', pts:0};
 var PREV = null;
+var roughTyping = false;                 /* набирают без пауз: кривые подождут */
+
+/* что-то тянут или набирают: контуры рисуются ломаной, кривые подбираются после */
+function gesturing(){
+  return !!(drag && drag.key) || pan.on || !!kernDrag || roughTyping || isInteracting();
+}
 
 function recompute(){
   /* участники блока встают на места до раскладки */
-  if(typeof settleBlocks === 'function' && !AWAY) settleBlocks();
+  if(!AWAY) settleBlocks();
   updateMatrix();
   if(!font){ geo={subs:[],bb:null,warped:[],d:'',pts:0}; return; }
   var subs = flatten(buildPath());
@@ -37,7 +43,7 @@ function recompute(){
   });
   var d = polyPath(warped);
   geo = {subs:subs, bb:bb, warped:warped, d:d, pts:pts};
-  if(!(drag&&drag.key) && !(typeof pan!=='undefined' && pan.on) && !isInteracting()){ var cd = curvePathData(QUALITY*2); if(cd) geo.d = cd; }
+  if(!gesturing()){ var cd = curvePathData(QUALITY*2); if(cd) geo.d = cd; }
   showCounts();
 }
 /* те же углы рёбер в рамке to: точки записаны в долях рамки from. Без перемены размеров —
@@ -85,7 +91,7 @@ function render(recalc){
   if(recalc!==false) recompute(); else updateMatrix();
   var empty = document.getElementById('empty');
   /* пока на холсте набирают, стёртый текст — не повод просить шрифт */
-  var typingNow = typeof typing !== 'undefined' && typing;
+  var typingNow = typing;
   var shapes = font ? visibleShapes() : [];
   empty.style.display = (font && (shapes.length || typingNow)) ? 'none' : 'flex';
   var stage = document.querySelector('.stage');
@@ -98,12 +104,12 @@ function render(recalc){
   settleBends(shapes);                     /* и слой над холстом рисуется по нынешним рамкам */
   if(moved) withPane('main', fitView);     /* в редакторе другой предмет или он закрылся */
   drawOverlay();
-  if(typeof buildLayerRows === 'function') buildLayerRows();
+  buildLayerRows();
   eachPane(function(){ drawPane(shapes, pal); });
 }
 /* один холст: flat — плоские фигуры видимых слоёв, половина берёт из них своё и гнёт */
 function drawPane(flat, pal){
-  var shapes = paneShapes(flat, !!(drag && drag.key) || isInteracting());
+  var shapes = paneShapes(flat, gesturing());
   svg.innerHTML = '';
   updateZoomLabel();
   svg.setAttribute('viewBox', view.x+' '+view.y+' '+view.w+' '+view.h);
@@ -201,13 +207,8 @@ function framePath(bb){
 /* габариты искажённой рамки: границы огибающей, без учёта чернил */
 function frameBounds(){
   if(!geo.bb) return null;
-  var bb=geo.bb, nx=1e9, ny=1e9, xx=-1e9, xy=-1e9;
-  function add(u,v){
-    var q=ownWarpUV(u,v), px=bb.x+q[0]*bb.w, py=bb.y+q[1]*bb.h;
-    if(px<nx)nx=px; if(px>xx)xx=px; if(py<ny)ny=py; if(py>xy)xy=py;
-  }
-  for(var i=0;i<=32;i++){ var t=i/32; add(t,0); add(t,1); add(0,t); add(1,t); }
-  return {x:nx, y:ny, w:Math.max(xx-nx,1), h:Math.max(xy-ny,1)};
+  var bb=geo.bb;
+  return pointsRect(edgePoints(function(u,v){ var q=ownWarpUV(u,v); return [bb.x+q[0]*bb.w, bb.y+q[1]*bb.h]; }));
 }
 /* ---------- вписать ---------- */
 /* после правки: сначала пересчитать геометрию, потом вписать — иначе вид отстаёт на шаг */

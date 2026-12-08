@@ -1,8 +1,7 @@
 const test = require('node:test'), assert = require('node:assert/strict');
-const {load, plain} = require('./load');
+const {load, plain, appFiles} = require('./load');
 const {fakeFont} = require('./fakes');
-const FILES = ['js/state.js','js/layers.js','js/bend.js','js/editor.js','js/geometry.js','js/font-library.js','js/metrics.js','js/layout.js','js/reorder.js','js/lines-panel.js',
-  'js/field-fonts.js','js/block-math.js','js/carry-over.js','js/storage.js','js/font-store.js','js/font.js','js/font-menu.js','js/fonts-panel.js'];
+const FILES = appFiles();
 
 function memoryStorage(){
   const m = new Map();
@@ -75,12 +74,13 @@ test('a family can be removed with all its styles, except the one holding the de
   assert.equal([...ls.m.keys()].filter(k => k.startsWith('typewarp:font:')).length, 1);
   assert.equal(JSON.parse(ls.m.get('typewarp:library')).length, 1);
 });
-test('the font menu shows style counts and marks families that fields use', async () => {
+test('the font menu gives library families a trash button, except the default, and a used one asks twice', async () => {
   const {c} = setup();
-  const r = await c.addFontFiles([c.file('a.ttf','Aa|Regular|400|'), c.file('b.ttf','Aa|Bold|700|'), c.file('c.ttf','Bb|Regular|400|')], {});
-  const usedId = r.entries.filter(e => e.family === 'Bb')[0].id;
-  const rows = plain(c.fontMenuRows(c.groupFamilies(c.LIB), [usedId], 'aa', null, ''));
-  const by = k => rows.filter(x => x.key === k)[0];
-  assert.deepEqual([by('aa').meta, by('aa').removable], ['2 styles', false]);
-  assert.deepEqual([by('bb').meta, by('bb').used, by('bb').removable], ['1 style', true, true]);
+  await c.addFontFiles([c.file('a.ttf','Aa|Regular|400|'), c.file('c.ttf','Bb|Regular|400|')], {asDefault:true});
+  const html = armed => c.fontMenuHTML({families:c.allFamilies(), libKeys:c.LIB.map(m => c.familyKey(m.family)),
+    current:null, query:'', defaultKey:'aa', armed});
+  assert.ok(!html(null).includes('data-rm="aa"'));
+  assert.ok(html(null).includes('data-rm="bb"'));
+  assert.ok(html('bb').includes('>Remove?<'));
+  assert.ok(!html(null).includes('>Remove?<'));
 });

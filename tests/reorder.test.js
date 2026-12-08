@@ -54,8 +54,8 @@ test('Escape, a lost button and release away from the list leave the order alone
   assert.deepEqual([l.moves, l.marks.size], [[], 0]);
 });
 /* родной перетаскиваемый блок перехватывал протяжку чисел */
-test('the layers list uses no native drag and drop', () => {
-  const c = two(setup(['js/layers-view.js','js/field-fonts.js','js/layers-panel.js']));
+test('neither list uses native drag and drop', () => {
+  const c = two(setup());
   assert.equal(c.layerRowsHTML().includes('draggable'), false);
 });
 

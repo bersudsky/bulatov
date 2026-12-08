@@ -27,6 +27,8 @@ function layerPicked(uid){ return SEL.indexOf(uid) >= 0 || SEL.indexOf(itemOf(ui
 function pruneSelection(){
   ensureLayers();
   if(INSIDE && !blockMembers(INSIDE).length) INSIDE = '';
+  /* выделенное не из этого блока — значит, из него уже вышли */
+  if(INSIDE && SEL.some(function(id){ return !layerRecord(id) || blockOf(id) !== INSIDE; })) INSIDE = '';
   var seen = {};
   SEL = SEL.map(function(id){ return layerRecord(id) ? itemOf(id) : id; }).filter(function(id){
     if(seen[id]) return false;
@@ -34,11 +36,12 @@ function pruneSelection(){
     return itemLayers(id).some(function(uid){ return uid === S.layer || layerRecord(uid).visible; });
   });
 }
-/* рабочим становится передний из выделенных, если прежний не среди них */
+/* рабочим становится передний видимый из выделенных, если прежний не среди них */
 function checkOutSelection(){
   var uids = selectedUids();
   if(!uids.length || uids.indexOf(S.layer) >= 0) return;
-  var front = uids.slice().sort(function(a,b){ return layerIndex(b) - layerIndex(a); })[0];
+  var sorted = uids.slice().sort(function(a,b){ return layerIndex(b) - layerIndex(a); });
+  var front = sorted.filter(function(uid){ return layerRecord(uid).visible; })[0] || sorted[0];
   layerRecord(front).visible = true;
   openLayer(front);
 }

@@ -73,6 +73,28 @@ var fontStore = {
       });
     });
   },
+  /* файлы, оставшиеся в старом хранилище, переезжают в IndexedDB: там не тесно. Старая запись
+     удаляется, только когда новая прочиталась обратно той же */
+  adoptOld: function(){
+    return openFontDB().then(function(db){
+      if(!db) return;
+      return oldIds().then(function(ids){
+        return ids.reduce(function(chain, id){
+          return chain.then(function(){
+            return oldGet(id).then(function(rec){
+              if(!rec) return;
+              return idbRun(db, 'readwrite', function(s){ return s.put(rec); })
+                .then(function(){ return idbRun(db, 'readonly', function(s){ return s.get(id); }); })
+                .then(function(back){
+                  if(back && back.buf && back.buf.byteLength === rec.buf.byteLength)
+                    return STORE['delete'](FONT_PREFIX+id, false);
+                });
+            }).catch(function(){});
+          });
+        }, Promise.resolve());
+      });
+    }).catch(function(){});
+  },
   remove: function(id){
     return openFontDB().then(function(db){
       var main = db ? idbRun(db, 'readwrite', function(s){ return s['delete'](id); }) : Promise.resolve();
@@ -168,6 +190,7 @@ function storeFont(entry, buf, asDefault, quiet){
   FONT_BYTES[rec.id] = rec;
   if(!STORE || !S.remember) return Promise.resolve(false);
   return fontStore.put(rec).then(function(ok){
+    if(ok) askToKeep();
     if(!ok){
       if(!quiet) memSay('The font could not be stored ('+kb(rec.size)+') — load it again after a refresh. '+
                         'Your states are still saved.');
@@ -183,6 +206,7 @@ function persistAllFonts(){
   Object.keys(FONT_BYTES).forEach(function(id){
     if(FONTS[id]) storeFont(FONTS[id], FONT_BYTES[id].buf, id === DEFAULT_FONT_ID, true);
   });
+  if(DEFAULT_FONT_ID && STORE && S.remember) fontStore.setDefaultAxes(DEFAULT_AXES);
   saveLibrary();
 }
 
@@ -196,25 +220,32 @@ function useStoredFont(rec){
   }catch(e){ return null; }
 }
 /* шрифт из библиотеки — по требованию: файл читается и разбирается, когда его выбрали.
-   Если файла в хранилище уже нет, шрифт убирается из списка */
+   Из списка он убирается, только если чтение удалось и файла в хранилище нет */
 function ensureFont(id){
   if(FONTS[id]) return Promise.resolve(FONTS[id]);
-  return fontStore.get(id).catch(function(){ return null; }).then(function(rec){
+  return fontStore.get(id).then(function(rec){
     var entry = useStoredFont(rec);
-    if(!entry){
+    if(entry) return entry;
+    if(rec) memSay('That font file can’t be read.');
+    else {
       libraryDrop(id); saveLibrary();
       memSay('That font is no longer stored — add it again.');
       renderFontsPanel();
     }
-    return entry;
+    return null;
+  }, function(){
+    memSay('Couldn’t read that font from storage — try again.');
+    return null;
   });
 }
 /* настройки и States → перенос старого шрифта → индекс → шрифты, нужные полям.
    Файлы не удаляются никогда: убирает их только пользователь */
 function bootFonts(stateRead, statesRead){
   return Promise.all([stateRead, statesRead]).then(function(){
-    if(!S.remember){ memSay('Not storing anything.'); return; }
-    return migrateLegacyFont().then(function(legacy){
+    /* с выключенным Remember всё читается как обычно, но ничего не переносится и не пишется */
+    var moved = !S.remember ? Promise.resolve(null)
+              : migrateLegacyFont().then(function(legacy){ return fontStore.adoptOld().then(function(){ return legacy; }); });
+    return moved.then(function(legacy){
       var defRead = fontStore.getDefault().then(function(id){ return id; }, function(){ return null; });
       var axesRead = fontStore.getDefaultAxes();
       var libRead = loadLibrary().then(function(list){ return {ok:true, list:list}; },
@@ -250,6 +281,7 @@ function bootFonts(stateRead, statesRead){
             splitLoaded();                 /* миграция ждала шрифтов: теперь ширины известны */
             settle(); renderFontsPanel();
             if(lib.ok) saveLibrary();      /* нечитаемый индекс не затираем: он ещё может пригодиться */
+            if(!S.remember) memSay('Not saving changes. What is stored stays until Clear.', true);
           });
         });
       });

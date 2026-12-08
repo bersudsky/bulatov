@@ -1,11 +1,10 @@
 const test = require('node:test'), assert = require('node:assert/strict');
 const {setup, two, plain} = require('./layers-setup');
 const {SAVES} = require('./fixtures/saves-v12');
-const EXTRA = ['js/layers-view.js','js/field-fonts.js','js/block-panel.js','js/layers-panel.js','js/export.js','js/presets.js'];
 
 /* два слоя в изогнутом блоке и свободный третий */
 function make(){
-  const c = two(setup(EXTRA)); c.SEL = [];
+  const c = two(setup()); c.SEL = [];
   c.S.layers.push(Object.assign(JSON.parse(JSON.stringify(c.S.layers[1])), {uid:'c', x:-600, y:-400}));
   c.recompute();
   c.id = c.groupItems(['l1','b']);

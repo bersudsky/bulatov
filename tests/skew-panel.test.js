@@ -1,7 +1,6 @@
 const test = require('node:test'), assert = require('node:assert/strict');
 const {setup, two, plain} = require('./layers-setup');
-const EXTRA = ['js/layers-view.js','js/field-fonts.js','js/layers-panel.js','js/export.js','js/presets.js','js/block-panel.js'];
-const one = () => { const c = two(setup(EXTRA)); c.S.mode = 'mesh'; c.UNDO.length = 0; c.recompute(); return c; };
+const one = () => { const c = two(setup()); c.S.mode = 'mesh'; c.UNDO.length = 0; c.recompute(); return c; };
 
 test('a value is clamped and rounded to one decimal', () => {
   const c = one(); c.setSkew('x', '90', true); c.setSkew('y', '-12.34', true);

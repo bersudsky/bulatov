@@ -5,11 +5,6 @@
 function vsub(a,b){return [a[0]-b[0], a[1]-b[1]];}
 function vdot(a,b){return a[0]*b[0]+a[1]*b[1];}
 function vunit(a){var l=Math.hypot(a[0],a[1]); return l<1e-12?[0,0]:[a[0]/l,a[1]/l];}
-function bezAt(b,t){
-  var m=1-t;
-  return [m*m*m*b[0][0]+3*m*m*t*b[1][0]+3*m*t*t*b[2][0]+t*t*t*b[3][0],
-          m*m*m*b[0][1]+3*m*m*t*b[1][1]+3*m*t*t*b[2][1]+t*t*t*b[3][1]];
-}
 function chordParams(pts){
   var u=[0];
   for(var i=1;i<pts.length;i++) u.push(u[i-1]+Math.hypot(pts[i][0]-pts[i-1][0], pts[i][1]-pts[i-1][1]));
@@ -41,7 +36,7 @@ function genBezier(pts,u,t1,t2){
 function maxErr(pts,u,b){
   var d=0, idx=Math.floor(pts.length/2);
   for(var i=1;i<pts.length-1;i++){
-    var q=bezAt(b,u[i]), e=(q[0]-pts[i][0])*(q[0]-pts[i][0])+(q[1]-pts[i][1])*(q[1]-pts[i][1]);
+    var q=bez(b[0],b[1],b[2],b[3],u[i]), e=(q[0]-pts[i][0])*(q[0]-pts[i][0])+(q[1]-pts[i][1])*(q[1]-pts[i][1]);
     if(e>d){ d=e; idx=i; }
   }
   return {d:Math.sqrt(d), i:idx};
@@ -56,7 +51,7 @@ function reparam(pts,u,b){
     var m=1-t;
     var d=[m*m*b1[0][0]+2*m*t*b1[1][0]+t*t*b1[2][0], m*m*b1[0][1]+2*m*t*b1[1][1]+t*t*b1[2][1]];
     var dd=[m*b2[0][0]+t*b2[1][0], m*b2[0][1]+t*b2[1][1]];
-    var q=vsub(bezAt(b,t), pts[i]);
+    var q=vsub(bez(b[0],b[1],b[2],b[3],t), pts[i]);
     var den=vdot(d,d)+vdot(q,dd);
     if(Math.abs(den)<1e-12) return t;
     var nt = t - vdot(q,d)/den;

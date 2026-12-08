@@ -51,13 +51,13 @@ function adoptLayers(){
   if(!S.layers || !S.layers.length){ S.layers = []; ensureLayers(); return; }
   S.layers.forEach(function(r){ r.blk = r.blk || ''; });
   S.blocks = S.blocks || [];
-  if(typeof bendFields === 'function'){ S.blocks.forEach(bendFields); resetBends(); }
+  S.blocks.forEach(bendFields); resetBends();
   checkOut(layerRecord(S.layer) || S.layers[0]);
 }
 /* то, что сохраняется: настройки холста и слои, без выложенной копии */
 function packState(){
   ensureLayers();
-  if(typeof settleLayers === 'function') settleLayers();
+  settleLayers();
   stowLayer();
   var o = JSON.parse(JSON.stringify(S));
   LAYER_KEYS.forEach(function(k){ delete o[k]; });
@@ -74,6 +74,13 @@ function wrapLayer(st){
   st.layers = [r]; st.layer = r.uid;
   LAYER_KEYS.forEach(function(k){ delete st[k]; });
   return st;
+}
+/* вся композиция без общего для холста: то, что кладут в States и возвращают отменой */
+function presetSnapshot(){
+  var o=packState();
+  delete o.remember;
+  delete o.rulers; delete o.rulerGuides; delete o.editor;   /* общие для холста, а не часть композиции */
+  return o;
 }
 /* слой снимка, который был выбран при сохранении */
 function stateLayer(st){
@@ -119,9 +126,6 @@ function deleteLayer(uid){
   }
   return {record:S.layers.splice(i,1)[0], index:i};
 }
-function orderLayer(from, to){
-  S.layers.splice(to, 0, S.layers.splice(from,1)[0]);
-}
 /* выбранный слой виден всегда: пряча его, выбираем ближайший видимый, а единственный не прячется */
 function setLayerVisible(uid, on){
   ensureLayers();
@@ -150,42 +154,7 @@ function fieldLayer(L){
   return r ? r.uid : null;
 }
 
-/* ---------- отмена и сброс ---------- */
-/* каждый шаг возвращает только то, что менял: набранное после в других слоях остаётся */
-function undoLayerStep(u){
-  ensureLayers();
-  if(u.op === 'add'){
-    if(layerRecord(u.uid)){ deleteLayer(u.uid); pruneBlocks(); }
-    if(layerRecord(u.prev)) openLayer(u.prev);
-  } else if(u.op === 'delete'){
-    stowLayer(); putBlocks(u.blocks);
-    if(!layerRecord(u.record.uid)) S.layers.splice(Math.min(u.index, S.layers.length), 0, u.record);
-    if(layerRecord(u.prev)) openLayer(u.prev);
-  } else if(u.op === 'order'){
-    function at(r){ var i = u.order.indexOf(r.uid); return i < 0 ? u.order.length : i; }
-    S.layers.sort(function(a,b){ return at(a) - at(b); });
-  } else if(u.op === 'blocks'){
-    restoreBlocks(u);
-  } else if(u.op === 'move'){
-    (u.places||[]).forEach(function(w){
-      var r = w.uid === S.layer ? S : layerRecord(w.uid);
-      if(r){ r.x = w.x; r.y = w.y; }
-    });
-    (u.blocks||[]).forEach(restoreAnchor);
-  } else if(u.op === 'added'){
-    takeLayers(u.uids); pruneBlocks();
-    SEL = u.sel; INSIDE = u.inside; checkOutSelection();
-  } else if(u.op === 'removed'){
-    putBlocks(u.blocks); putLayers(u.entries);
-    SEL = u.sel; INSIDE = u.inside; checkOutSelection();
-  } else if(u.op === 'fields'){
-    u.entries.forEach(function(e){ withLayer(e.uid, function(){ fieldWrite(e.prop, e.was); }); });
-  } else if(u.op === 'state'){
-    Object.keys(u.state).forEach(function(k){ if(k in S && k !== 'editor') S[k] = u.state[k]; });
-    adoptLayers();
-    PREV = null;
-  }
-}
+/* ---------- сброс ---------- */
 /* состав, тексты, шрифты и места слоёв остаются; формы, цвета и ползунки — как в начале */
 function resetLayers(defaults){
   ensureLayers(); stowLayer();

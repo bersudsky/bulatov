@@ -23,7 +23,7 @@ test('selecting a field on the canvas selects it and nothing else', () => {
   assert.equal(c.selectedIndex(), -1);
 });
 test('scrubbing a number keeps the decimals it already had', () => {
-  const c = load(['js/state.js']);
+  const c = load(['js/state.js','js/util.js']);
   const vm = require('vm'), fs = require('fs');
   const src = fs.readFileSync(__dirname + '/../js/controls.js','utf8');
   vm.runInContext(src.slice(0, src.indexOf('function scrubAll')), c);

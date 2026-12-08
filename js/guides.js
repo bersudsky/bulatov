@@ -21,21 +21,6 @@ function guidePane(role){ return editorOpen() && role !== 'flat' ? 'bent' : 'mai
 function selectGuide(id, ray){ guideSel = id; guideRay = ray; guideRole = paneRole(); }
 function selectionHere(){ return !editorOpen() || guidePane(guideRole) === currentPane(); }
 
-/* ближайшая направляющая в пределах tol, по каждой оси отдельно */
-function snapPointToGuides(pt, guides, zero, tol, allow){
-  var out = {x:pt.x, y:pt.y, sx:false, sy:false};
-  ['x','y'].forEach(function(axis){
-    if(!allow[axis]) return;
-    var best = null;
-    guides.forEach(function(g){
-      if(g.axis !== axis) return;
-      var at = zero[axis] + g.pos, d = Math.abs(pt[axis]-at);
-      if(d <= tol && (best===null || d < best.d)) best = {d:d, at:at};
-    });
-    if(best){ out[axis] = best.at; out['s'+axis] = true; }
-  });
-  return out;
-}
 function guideScreen(g){
   var z = rulerZero(), at = z[g.axis] + g.pos;
   return canvasToScreen(at, at)[g.axis];

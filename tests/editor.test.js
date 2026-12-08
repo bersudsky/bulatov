@@ -1,13 +1,12 @@
 const test = require('node:test'), assert = require('node:assert/strict');
 const {setup, two, plain} = require('./layers-setup');
-const EXTRA = ['js/layers-view.js','js/field-fonts.js','js/layers-panel.js','js/export.js','js/presets.js'];
 const line = (id, pos) => ({id, axis:'y', pos});
 
 /* l1 «A» и b «BBBBBB» свободные, l1 выделен */
-const free = () => { const c = two(setup(EXTRA)); c.SEL = []; c.setSelection(['l1']); return c; };
+const free = () => { const c = two(setup()); c.SEL = []; c.setSelection(['l1']); return c; };
 /* они же в блоке и третий свободный слой c в стороне */
 function grouped(){
-  const c = two(setup(EXTRA)); c.SEL = [];
+  const c = two(setup()); c.SEL = [];
   c.S.layers.push(Object.assign(JSON.parse(JSON.stringify(c.S.layers[1])), {uid:'c', x:-600, y:-400}));
   c.recompute();
   c.id = c.groupItems(['l1','b']); c.blockById(c.id).mode = 'mesh';

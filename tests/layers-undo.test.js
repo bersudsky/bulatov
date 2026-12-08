@@ -1,7 +1,6 @@
 const test = require('node:test'), assert = require('node:assert/strict');
 const {setup, two, plain} = require('./layers-setup');
-const EXTRA = ['js/layers-view.js','js/field-fonts.js','js/layers-panel.js','js/export.js','js/presets.js'];
-const view = over => two(setup(EXTRA), over);
+const view = over => two(setup(), over);
 const order = c => plain(c.S.layers.map(l => l.uid));
 const textOf = (c, uid) => (uid === c.S.layer ? c.S.lines : c.layerRecord(uid).lines)[0].text;
 
@@ -15,7 +14,7 @@ test('undoing add and duplicate removes only that layer and keeps later typing',
   assert.deepEqual(order(c), ['l1','b']);
 });
 test('undoing delete brings the layer back where it was, selected as before', () => {
-  const c = view(); c.openLayer('b'); c.recompute();
+  const c = view(); c.selectLayer('b'); c.recompute();
   const d = c.geo.d;
   c.deleteLayerAction('b'); c.S.lines[0].text = 'typed later'; c.undo();
   assert.deepEqual(order(c), ['l1','b']);
@@ -23,7 +22,7 @@ test('undoing delete brings the layer back where it was, selected as before', ()
 });
 test('undoing reorder and move restores only those', () => {
   const c = view();
-  c.orderLayerAction(0, 1); c.S.lines[0].text = 'typed later'; c.undo();
+  c.dragRows({uid:'l1'}, {uid:'b'}); c.S.lines[0].text = 'typed later'; c.undo();
   assert.deepEqual(order(c), ['l1','b']);
   c.nudgeLayer('ArrowRight', true, false); c.openLayer('b'); c.recompute(); c.undo();
   assert.deepEqual(plain([c.layerRecord('l1').x, textOf(c,'l1')]), [0,'typed later']);

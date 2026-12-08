@@ -38,15 +38,6 @@ function fieldPoint(x, y){
   var w = shownPoint(warpedPoint((x-geo.bb.x)/geo.bb.w, y));
   return canvasToScreen(w.x, w.y);
 }
-function boxPoints(b, point){
-  var pts = [], n = 16, i;
-  function lerp(a, z, t){ return a + (z-a)*t; }
-  for(i=0;i<n;i++) pts.push(point(lerp(b.x0,b.x1,i/n), b.top));
-  for(i=0;i<n;i++) pts.push(point(b.x1, lerp(b.top,b.bottom,i/n)));
-  for(i=0;i<n;i++) pts.push(point(lerp(b.x1,b.x0,i/n), b.bottom));
-  for(i=0;i<n;i++) pts.push(point(b.x0, lerp(b.bottom,b.top,i/n)));
-  return pts;
-}
 function boxOutline(b){ return boxPoints(b, fieldPoint); }
 /* отступ 12px отделяет маркеры от точек искажения */
 function currentBox(li, padPx){
@@ -81,7 +72,7 @@ function deselectField(){
   selectedField = null; drawOverlay();
   return true;
 }
-function sizeSession(corner, ev){
+function sizeSession(ev){
   var li = selectedIndex(), L = S.lines[li];
   var before = undoSnapshot({li:li, prop:'scale'});
   var startScale = L.scale, startCap = lineCapExact(L), b = currentBox(li, 12);
@@ -124,7 +115,7 @@ overlayTool(90, function(p){
   var n = nearestSizeCorner(p);
   if(!n || n.d > HIT_RADIUS) return null;
   var hit = n.c;
-  return {key:'size-'+hit.id, cursor:hit.cursor, start:function(ev){ return sizeSession(hit.id, ev); }};
+  return {key:'size-'+hit.id, cursor:hit.cursor, start:function(ev){ return sizeSession(ev); }};
 }, 'text');
 overlayLayer(70, function(g){
   var li = selectedIndex(), b = currentBox(li, 12); if(!b) return;

@@ -9,7 +9,7 @@ var GRIP_PX = 120;
 function rayById(g, id){ return (g.rays || []).filter(function(r){ return r.id === id; })[0] || null; }
 function setCenter(g){ var z = rulerZero(); return {x:z.x+g.x, y:z.y+g.y}; }
 function addGuideSet(){
-  if(typeof finishTyping === 'function') finishTyping();
+  finishTyping();
   closeGuidePopup(true);
   pushUndo(guideSnapshot());
   if(!S.rulers){                               /* без линеек направляющих не видно */

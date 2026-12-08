@@ -36,6 +36,18 @@ canvasOn('wheel', function(ev){
   }
   render(false);
 }, {passive:false});
+/* Safari не превращает щипок на трекпаде в колесо с ctrl, а шлёт свои события; без них
+   масштабировалась бы вся страница */
+var pinched = 1;
+canvasOn('gesturestart', function(ev){ ev.preventDefault(); pinched = 1; });
+canvasOn('gesturechange', function(ev){
+  ev.preventDefault();
+  var p = isFinite(ev.clientX) ? toSvg(ev) : viewCenter();
+  zoomAt(p.x, p.y, ev.scale/pinched);
+  pinched = ev.scale;
+  render(false);
+});
+
 /* у каждой половины свои кнопки; нажатие делает её активной */
 [['main',''],['bent','Bent']].forEach(function(pair){
   function on(id, fn){

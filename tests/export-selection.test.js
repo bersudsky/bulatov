@@ -1,7 +1,6 @@
 const test = require('node:test'), assert = require('node:assert/strict');
 const {setup, two, plain} = require('./layers-setup');
-const EXTRA = ['js/layers-view.js','js/field-fonts.js','js/block-panel.js','js/layers-panel.js','js/export.js','js/presets.js'];
-const view = () => { const c = two(setup(EXTRA)); c.SEL = []; return c; };
+const view = () => { const c = two(setup()); c.SEL = []; return c; };
 const fills = svg => [...svg.matchAll(/fill="(#[0-9a-f]{6})"/g)].map(m => m[1]);
 const box = svg => /viewBox="([^"]+)"/.exec(svg)[1];
 const rect = b => [b.x, b.y, b.w, b.h].map(v => v.toFixed(2)).join(' ');

@@ -50,7 +50,7 @@ test('loading a saved composition checks out its selected layer', () => {
   assert.deepEqual(plain([d.S.layer, d.S.x, d.S.ink, d.S.lines[0].text]), ['b',300,'#ff0000','BBBBBB']);
 });
 test('fonts of every layer and of layered states count as in use', () => {
-  const c = two(setup(['js/font-store.js']));
+  const c = two(setup());
   c.layerRecord('b').lines[0].font = 'z';
   const ids = c.referencedFontIds(c.allLines(), [{state:{layers:[{lines:[{font:'b'}]}]}}]);
   assert.deepEqual(plain(ids.sort()), ['b','z']);

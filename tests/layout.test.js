@@ -3,7 +3,7 @@ const {load} = require('./load');
 const {fakeFont} = require('./fakes');
 
 function setup(){
-  const c = load(['js/state.js','js/font-library.js','js/metrics.js','js/layout.js']);
+  const c = load(['js/state.js','js/util.js','js/font-library.js','js/metrics.js','js/layout.js']);
   const fonts = {A:fakeFont(1000,700), B:fakeFont(2048,1000)};
   c.opentype = {parse(buf){ const f = fonts[Buffer.from(buf).toString()]; if(!f) throw new Error('bad'); return f; }};
   const bytes = s => new TextEncoder().encode(s).buffer;

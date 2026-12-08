@@ -55,6 +55,8 @@ def main():
             's': [s for s in f.get('subsets', []) if s != 'menu'],
         })
     out.sort(key=lambda x: x['p'])
+    for x in out:
+        del x['p']                          # only the order was needed
     with open(OUT, 'w', encoding='utf-8') as fh:
         json.dump({'sha': sha, 'cats': cats, 'fonts': out}, fh, ensure_ascii=False, separators=(',', ':'))
     print('%d families, commit %s' % (len(out), sha[:10]))

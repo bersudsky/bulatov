@@ -1,4 +1,4 @@
-/* Default font in the Document inspector: family menu, style list and axes. The library list lives in font-menu.js. */
+/* Default font in the Document inspector: family menu, style list and axes. */
 "use strict";
 
 /* ---------- общий шрифт ---------- */
@@ -6,7 +6,7 @@ var fontPickHost = document.getElementById('docDefaultFont');
 
 function defaultPickHTML(){
   var fe = FONTS[DEFAULT_FONT_ID];
-  return familyRowHTML(fe ? fe.family : emptyState(), 'data-act="fontmenu"', 'data-act="fontadd"')+
+  return familyRowHTML(fe ? fe.family : (allFamilies().length ? 'Choose a font' : 'Add a font'), 'data-act="fontmenu"', 'data-act="fontadd"')+
     (fe ? styleSelectHTML(fe.id, DEFAULT_AXES, 'class="fsel" data-pick="style"')+
           axisChipsHTML(fe, DEFAULT_AXES, 'data-pick="axis"') : '');
 }
@@ -26,17 +26,16 @@ function removeFamily(key){
 }
 function chooseDefault(value){
   if(value === '__custom') return;
-  var v = parseStyleValue(value);
-  ensureFont(v.id).then(function(e){
-    if(!e){ renderFontsPanel(); return; }
-    useAsDefault(e, v.axes);
+  return resolveStyle(value).then(function(r){
+    if(!r){ renderFontsPanel(); return; }
+    useAsDefault(FONTS[r.id], r.axes);
     settle(); renderFontsPanel();
   });
 }
+/* смена семейства: тот же вес и наклон, а если такого нет — ближайшие */
 function chooseDefaultFamily(key){
-  var fe = FONTS[DEFAULT_FONT_ID];
-  var fam = groupFamilies(LIB).filter(function(f){ return f.key === key; })[0];
-  if(fam) chooseDefault(pickStyle(fam.styles, fe ? {weight:fe.weight, italic:fe.italic} : {weight:400, italic:false}));
+  var fam = allFamilies().filter(function(f){ return f.key === key; })[0], fe = FONTS[DEFAULT_FONT_ID];
+  if(fam) return chooseDefault(pickStyle(fam.styles, fe ? {weight:fe.weight, italic:fe.italic} : {weight:400, italic:false}));
 }
 fontPickHost.addEventListener('change', function(ev){
   var sel = ev.target;
@@ -47,7 +46,7 @@ fontPickHost.addEventListener('change', function(ev){
 fontPickHost.addEventListener('click', function(ev){
   var b = ev.target.closest('button'); if(!b) return;
   var fe = FONTS[DEFAULT_FONT_ID];
-  if(b.dataset.act === 'fontmenu') openFontMenu(b, chooseDefaultFamily, {currentKey: fe ? familyKey(fe.family) : ''});
+  if(b.dataset.act === 'fontmenu') openFontMenu(b, {current:fe ? familyKey(fe.family) : null, onPick:chooseDefaultFamily});
   if(b.dataset.act === 'fontadd') openAddMenu(b, null);
 });
 /* ввод закончен: списки начертаний, карточка и блоки полей, наследующих общий шрифт, догоняют значение */

@@ -1,7 +1,7 @@
 const test = require('node:test'), assert = require('node:assert/strict');
 const {setup, plain} = require('./layers-setup');
 function one(extra){
-  const c = setup(['js/layers-view.js'].concat(extra || []));
+  const c = setup();
   c.ensureLayers(); c.S.layers[0].uid = c.S.layer = 'l1'; c.recompute();
   return c;
 }

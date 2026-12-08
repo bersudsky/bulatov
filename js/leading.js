@@ -38,14 +38,6 @@ function leadingZone(rows, lower, minH){
   if(b - a < minH) return {top:mid-minH/2, bottom:mid+minH/2, mid:mid};
   return {top:a, bottom:b, mid:mid};
 }
-function pointInPolygon(p, poly){
-  var inside = false;
-  for(var i=0, j=poly.length-1; i<poly.length; j=i++){
-    var a=poly[i], b=poly[j];
-    if((a.y>p.y) !== (b.y>p.y) && p.x < (b.x-a.x)*(p.y-a.y)/(b.y-a.y)+a.x) inside = !inside;
-  }
-  return inside;
-}
 
 /* ---------- на холсте ---------- */
 var leadingActive = null;      /* номер нижнего ряда стыка под курсором */
@@ -66,9 +58,6 @@ function warpedLine(y){
     pts.push(canvasToScreen(w.x, w.y));
   }
   return pts;
-}
-function pathOf(pts){
-  return pts.map(function(p,i){ return (i?'L':'M')+p.x.toFixed(1)+' '+p.y.toFixed(1); }).join('');
 }
 /* во сколько раз искажение растягивает вертикаль в этой точке */
 function localStretch(u, v){

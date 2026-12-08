@@ -1,8 +1,7 @@
 const test = require('node:test'), assert = require('node:assert/strict');
 const {setup, two, plain} = require('./layers-setup');
-const EXTRA = ['js/field-fonts.js','js/layers-panel.js'];
 
-const view = () => { const c = two(setup(EXTRA)); c.SEL = []; c.S.snap = false; c.fitView(); return c; };
+const view = () => { const c = two(setup()); c.SEL = []; c.S.snap = false; c.fitView(); return c; };
 const ev = (p, keys) => Object.assign({clientX:p.x, clientY:p.y, button:0, pointerId:1, preventDefault(){}}, keys);
 const middle = (c, uid) => {
   const poly = c.layerShape(uid).boxes[0];

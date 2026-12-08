@@ -38,6 +38,12 @@ function load(files, globals){
   });
   return ctx;
 }
+/* все скрипты приложения в порядке index.html, без запуска (main.js): список не расходится со страницей */
+function appFiles(){
+  const html = fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
+  return Array.from(html.matchAll(/<script defer src="(js\/[a-z-]+\.js)[?"]/g), m => m[1])
+    .filter(f => f !== 'js/main.js');
+}
 /* объекты из vm имеют чужие прототипы — для deepStrictEqual переносим их в свой мир */
 function plain(x){ return x === undefined ? x : JSON.parse(JSON.stringify(x)); }
-module.exports = {load, plain};
+module.exports = {load, plain, appFiles};

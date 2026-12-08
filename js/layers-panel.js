@@ -38,7 +38,7 @@ function layerRowsHTML(){
 function buildLayerRows(){
   var html = layerRowsHTML();
   if(html !== layerHTML){ layerHost.innerHTML = html; layerHTML = html; }
-  if(typeof syncBlockUI === 'function') syncBlockUI();
+  syncBlockUI();
 }
 /* новый слой — под выбранным, с зазором в треть высоты своих прописных */
 function newLayerY(){
@@ -119,10 +119,6 @@ function dragRows(from, to){
   pruneBlocks();
   pushUndo(step);
   pruneSelection(); syncUI(); render();
-}
-function orderLayerAction(from, to){
-  ensureLayers();
-  dragRows({uid:S.layers[from].uid}, {uid:S.layers[to].uid});
 }
 layerHost.addEventListener('click', function(ev){
   var row = ev.target.closest('.lyr'); if(!row) return;

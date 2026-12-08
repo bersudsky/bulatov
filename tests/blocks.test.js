@@ -1,11 +1,10 @@
 const test = require('node:test'), assert = require('node:assert/strict');
 const {setup, two, plain} = require('./layers-setup');
-const EXTRA = ['js/layers-view.js','js/field-fonts.js','js/block-panel.js','js/layers-panel.js'];
 const close = (a, b) => assert.ok(Math.abs(a - b) < 0.01, a + ' vs ' + b);
 
 /* l1 — «A» в начале координат, b — «BBBBBB» ниже и правее */
 const three = () => {
-  const c = two(setup(EXTRA)); c.SEL = [];
+  const c = two(setup()); c.SEL = [];
   c.S.layers.push(Object.assign(JSON.parse(JSON.stringify(c.S.layers[1])), {uid:'c', x:-200, y:-300}));
   c.recompute();
   return c;

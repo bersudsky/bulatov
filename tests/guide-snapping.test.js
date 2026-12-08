@@ -6,7 +6,7 @@ const old = [{id:1, axis:'x', pos:400}, {id:2, axis:'y', pos:300}];
 const slant = {id:3, x:0, y:0, angle:45};
 
 function app(guides){
-  const c = setup(['js/layers-view.js']);
+  const c = setup();
   c.S.rulerGuides = guides;
   return c;
 }

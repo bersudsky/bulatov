@@ -5,9 +5,6 @@
 var fieldFileInput = document.getElementById('fieldFile');
 var fieldFileTarget = null;     /* само поле, а не номер: пока читается файл, порядок может измениться */
 
-function escHtml(s){
-  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
-}
 function opt(value, label, selected){
   return '<option value="'+escHtml(value)+'"'+(selected ? ' selected' : '')+'>'+escHtml(label)+'</option>';
 }
@@ -16,7 +13,7 @@ function opt(value, label, selected){
 function styleSelectHTML(id, axes, attrs){
   var m = LIB.filter(function(x){ return x.id === id; })[0];
   if(!m) return '';
-  var fam = groupFamilies(LIB).filter(function(f){ return f.key === familyKey(m.family); })[0];
+  var fam = allFamilies().filter(function(f){ return f.key === familyKey(m.family); })[0];
   if(!fam || fam.styles.length < 2) return '';
   var cur = effectiveCoords(FONTS[id], axes), found = false;
   var options = fam.styles.map(function(s){
@@ -36,13 +33,10 @@ function axisChipsHTML(entry, axes, attrs){
   var cur = effectiveCoords(entry, axes);
   return '<div class="lax">'+axesInOrder(entry).slice(0, 6).map(function(a){
     var label = a.name || AXIS_NAMES[a.tag] || a.tag;
-    return '<label class="lchip" title="'+escHtml(label)+' ('+a.tag+')"><span>'+escHtml(label)+'</span>'+
-      '<input class="num" '+attrs+' data-tag="'+a.tag+'" type="number" step="1" min="'+a.min+'" max="'+a.max+
+    return '<label class="lchip" title="'+escHtml(label)+' ('+escHtml(a.tag)+')"><span>'+escHtml(label)+'</span>'+
+      '<input class="num" '+attrs+' data-tag="'+escHtml(a.tag)+'" type="number" step="1" min="'+a.min+'" max="'+a.max+
       '" value="'+(Math.round(cur[a.tag]*100)/100)+'"></label>';
   }).join('')+'</div>';
-}
-function familyOptionsHTML(selectedKey){
-  return groupFamilies(LIB).map(function(f){ return opt(f.key, f.family, f.key === selectedKey); }).join('');
 }
 /* family button (opens the font menu) with the plus button beside it (opens the add menu) */
 function familyRowHTML(label, triggerAttrs, addAttrs){
@@ -81,12 +75,23 @@ function setFieldFont(L, id, axes){
   withLayer(uid, function(){ putLineFont(L, id, axes); });
   render();
 }
+/* значение пункта списка начертаний -> разобранный шрифт и координаты; установленный
+   на компьютере при этом читается и попадает в библиотеку */
+function resolveStyle(value){
+  if(value.indexOf('local:') === 0) return useLocalFace(value.slice(6));
+  var v = parseStyleValue(value);
+  return ensureFont(v.id).then(function(e){ return e ? {id:e.id, axes:v.axes} : null; });
+}
 /* значение из списка начертаний -> шрифт поля */
 function applyFieldStyle(L, value){
   if(value === '__custom') return;
-  var v = parseStyleValue(value);
-  ensureFont(v.id).then(function(e){
-    if(e) setFieldFont(L, e.id, v.axes); else syncFieldFont(true);
+  return resolveStyle(value).then(function(r){
+    if(!r){ syncFieldFont(true); return; }
+    /* without a default font the canvas is empty: the first one chosen becomes it too */
+    var first = !DEFAULT_FONT_ID;
+    if(first) useAsDefault(FONTS[r.id], r.axes);
+    setFieldFont(L, r.id, r.axes);
+    if(first) renderFontsPanel();
   });
 }
 function showFieldFontError(L, failed){
@@ -97,12 +102,11 @@ function showFieldFontError(L, failed){
 }
 /* смена семейства: тот же вес и наклон, а если такого нет — ближайшие */
 function chooseFieldFamily(L, key){
-  if(key === '__missing') return;
   if(key === ''){ setFieldFont(L, null); return; }
-  var fam = groupFamilies(LIB).filter(function(f){ return f.key === key; })[0];
+  var fam = allFamilies().filter(function(f){ return f.key === key; })[0];
   if(!fam) return;
   var cur = fontFor(L);
-  applyFieldStyle(L, pickStyle(fam.styles, cur ? {weight:cur.weight, italic:cur.italic} : {weight:400, italic:false}));
+  return applyFieldStyle(L, pickStyle(fam.styles, cur ? {weight:cur.weight, italic:cur.italic} : {weight:400, italic:false}));
 }
 /* the font row of the selected field lives in the inspector; it is drawn again only when it changed */
 var fieldFontHost = document.getElementById('fieldFontHost');
@@ -136,10 +140,13 @@ fieldFontHost.addEventListener('click', function(ev){
   var b = ev.target.closest('button'), L = S.lines[0];
   if(!b || !L || (b.dataset.act !== 'fontmenu' && b.dataset.act !== 'fontadd')) return;
   if(b.dataset.act === 'fontadd'){ openAddMenu(b, L); return; }
-  var cur = fontFor(L), own = !!L.font && !isFontMissing(L);
-  openFontMenu(b, function(key){ chooseFieldFamily(L, key); },
-    {currentKey: own && cur ? familyKey(cur.family) : '', allowDefault: true, field: L});
+  openFieldFontMenu(b, L);
 });
+function openFieldFontMenu(button, L){
+  var fe = fontFor(L);
+  openFontMenu(button, {current:!L.font ? '' : (isFontMissing(L) || !fe ? null : familyKey(fe.family)),
+    extra:[{value:'', label:'Default font'}], onPick:function(key){ chooseFieldFamily(L, key); }});
+}
 function addFieldFonts(L, files){
   return addFontFiles(files, {field:L}).then(function(r){ showFieldFontError(L, r.failed); });
 }

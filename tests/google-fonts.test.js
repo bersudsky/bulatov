@@ -1,6 +1,6 @@
 const test = require('node:test'), assert = require('node:assert/strict');
-const {load, plain} = require('./load');
-const FILES = ['js/state.js','js/layers.js','js/bend.js','js/editor.js','js/font-library.js','js/block-math.js','js/carry-over.js','js/storage.js','js/fonts-panel.js','js/google-catalog.js'];
+const {load, plain, appFiles} = require('./load');
+const FILES = appFiles();
 
 const FONTS = [
   {n:'Roboto', c:3, p:2, d:'ofl/roboto', f:['Roboto-Italic[wdth,wght].ttf','Roboto[wdth,wght].ttf'], z:1019528, v:1, s:['cyrillic','latin']},

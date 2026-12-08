@@ -85,6 +85,21 @@ function shiftToCrossing(points, targets, tol){
   });
   return best;
 }
+/* ближайшая направляющая в пределах tol, по каждой оси отдельно */
+function snapPointToGuides(pt, guides, zero, tol, allow){
+  var out = {x:pt.x, y:pt.y, sx:false, sy:false};
+  ['x','y'].forEach(function(axis){
+    if(!allow[axis]) return;
+    var best = null;
+    guides.forEach(function(g){
+      if(g.axis !== axis) return;
+      var at = zero[axis] + g.pos, d = Math.abs(pt[axis]-at);
+      if(d <= tol && (best===null || d < best.d)) best = {d:d, at:at};
+    });
+    if(best){ out[axis] = best.at; out['s'+axis] = true; }
+  });
+  return out;
+}
 /* точка искажения: сперва пересечение, затем ближайшее из наклонной линии и обычных направляющих */
 function snapToGuides(pt, guides, zero, tol, allow){
   var lines = guideLines(guides, zero);

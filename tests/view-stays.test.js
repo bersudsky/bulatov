@@ -1,9 +1,8 @@
 const test = require('node:test'), assert = require('node:assert/strict');
 const {setup, two, plain} = require('./layers-setup');
-const EXTRA = ['js/layers-view.js','js/field-fonts.js','js/layers-panel.js','js/block-panel.js','js/inspector-model.js','js/inspector.js','js/multi-edit.js'];
 
 const watched = () => {
-  const c = two(setup(EXTRA)); let fits = 0;
+  const c = two(setup()); let fits = 0;
   c.FITTED = true; c.refit = () => { fits++; c.recompute(); };
   c.fits = () => fits; return c;
 };

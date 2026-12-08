@@ -122,7 +122,7 @@ function buildPath(){
       if(ch !== ' '){
         var cs = charCommands(d.ln.fe, ch, x, d.ln.y, d.ln.size, d.ln.axes);
         if(d.ln.vs !== 1) cs = squashY(cs, d.ln.y, d.ln.vs);
-        cmds = cmds.concat(cs);
+        for(var c=0;c<cs.length;c++) cmds.push(cs[c]);     /* concat копировал бы весь список на каждой букве */
       }
       GLYPH_HIT.push({li:d.ln.li, j:d.ln.off+j, last:(j===d.chars.length-1), x0:x, x1:x+d.adv[j],
                       yTop:d.ln.y-d.ln.size, yBot:d.ln.y+d.ln.size*0.3,

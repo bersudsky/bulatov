@@ -13,7 +13,6 @@ var CURRENT = 'main';      /* на ком сейчас работают инст
 var ACTIVE = 'main';       /* где нажимали или крутили последним: клавиши идут туда */
 
 function currentPane(){ return CURRENT; }
-function activePane(){ return ACTIVE; }
 function paneIds(){ return editorOpen() ? ['main','bent'] : ['main']; }
 function setPane(id){
   if(id === CURRENT) return;
@@ -31,7 +30,7 @@ function withPane(id, fn){
 function eachPane(fn){ paneIds().forEach(function(id){ withPane(id, fn); }); }
 /* событие холста идёт в своей половине, после него текущей снова становится активная */
 function paneEvent(id, ev, fn){
-  if(ev.type === 'pointerdown' || ev.type === 'wheel') usePane(id);
+  if(ev.type === 'pointerdown' || ev.type === 'wheel' || ev.type === 'gesturestart') usePane(id);
   try{ withPane(id, function(){ fn(ev); }); } finally{ setPane(ACTIVE); }
 }
 

@@ -13,7 +13,7 @@ function panelBlock(){ return blockById(currentBlock()); }
 function syncBlockUI(){
   syncPlaneButton();
   syncModeUI();
-  if(typeof syncExportButtons === 'function') syncExportButtons();
+  syncExportButtons();
   var b = panelBlock();
   groupBtn.disabled = !canGroup(selected());
   if(b){

@@ -1,7 +1,6 @@
 const test = require('node:test'), assert = require('node:assert/strict');
 const {setup, two, plain} = require('./layers-setup');
-const EXTRA = ['js/layers-view.js','js/field-fonts.js','js/layers-panel.js','js/export.js','js/presets.js','js/block-panel.js'];
-const one = () => { const c = two(setup(EXTRA)); c.S.mode = 'mesh'; c.recompute(); return c; };
+const one = () => { const c = two(setup()); c.S.mode = 'mesh'; c.recompute(); return c; };
 const deg = r => r*180/Math.PI;
 const close = (a, b, eps) => assert.ok(Math.abs(a-b) < (eps || 1e-6), a+' != '+b);
 /* углы на экране: стойка от вертикали, базовая от горизонтали */

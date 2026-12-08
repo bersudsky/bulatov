@@ -1,13 +1,12 @@
 const test = require('node:test'), assert = require('node:assert/strict');
 const {setup, two, plain} = require('./layers-setup');
-const EXTRA = ['js/layers-view.js','js/field-fonts.js','js/layers-panel.js'];
 
-const none = () => { const c = two(setup(EXTRA)); c.SEL = []; return c; };
+const none = () => { const c = two(setup()); c.SEL = []; return c; };
 const block = () => { const c = none(); c.id = c.groupItems(['l1','b']); c.setSelection([]); return c; };
 
 test('the page starts with nothing selected', () => {
-  const c = setup(EXTRA); c.SEL = [];
-  const fresh = require('./load').load(['js/state.js','js/layers.js','js/selection.js']);
+  const c = setup(); c.SEL = [];
+  const fresh = require('./load').load(['js/state.js','js/util.js','js/layers.js','js/undo.js','js/selection.js']);
   assert.deepEqual(plain(fresh.selected()), []);
 });
 test('without a focused layer there are no points, size markers or leading', () => {

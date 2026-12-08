@@ -69,10 +69,11 @@ function syncExportButtons(){
   document.getElementById('exSvg').textContent = 'Download ' + part + 'SVG';
   document.getElementById('exPng').textContent = 'Download ' + part + 'PNG ×2';
 }
-document.getElementById('exSvg').addEventListener('click',function(){
-  if(!exportUids().length || !svgString()) return;
-  download(new Blob([svgString()],{type:'image/svg+xml'}), baseName()+'.svg');
-});
+function exportSvg(){
+  var s = exportUids().length ? svgString() : '';
+  if(s) download(new Blob([s],{type:'image/svg+xml'}), baseName()+'.svg');
+}
+document.getElementById('exSvg').addEventListener('click', exportSvg);
 function showCode(s){
   document.getElementById('dlgTxt').value=s;
   document.getElementById('dlg').showModal();
@@ -80,8 +81,9 @@ function showCode(s){
 document.getElementById('dlgClose').addEventListener('click',function(){document.getElementById('dlg').close();});
 
 document.getElementById('exPng').addEventListener('click',function(){
-  if(!exportUids().length || !svgString()) return;
-  var s=svgString(2), img=new Image();
+  var s = exportUids().length ? svgString(2) : '';
+  if(!s) return;
+  var img=new Image();
   img.onload=function(){
     var c=document.createElement('canvas');
     c.width=img.width||1000; c.height=img.height||600;

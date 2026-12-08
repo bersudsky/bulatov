@@ -1,7 +1,7 @@
 const test = require('node:test'), assert = require('node:assert/strict');
 const {load, plain} = require('./load');
 const {fakeFont, variableFont} = require('./fakes');
-const FILES = ['js/state.js','js/geometry.js','js/font-library.js','js/metrics.js','js/layout.js','js/reorder.js','js/lines-panel.js','js/field-fonts.js'];
+const FILES = ['js/state.js','js/util.js','js/geometry.js','js/font-library.js','js/metrics.js','js/layout.js','js/reorder.js','js/lines-panel.js','js/field-fonts.js'];
 
 const AXES = [{tag:'wght', name:'Weight', min:100, def:400, max:900}, {tag:'wdth', name:'Width', min:75, def:100, max:125}];
 const INSTANCES = [{name:'Light', coords:{wght:300, wdth:100}}, {name:'Regular', coords:{wght:400, wdth:100}},
@@ -105,7 +105,7 @@ const memoryStorage = () => { const m = new Map(); return {m, getItem:k => m.has
 function stored(extra){
   const ls = memoryStorage();
   Object.entries(extra||{}).forEach(([k,v]) => ls.m.set(k,v));
-  const c = load([...FILES, 'js/layers.js','js/bend.js','js/editor.js', 'js/block-math.js','js/carry-over.js','js/storage.js', 'js/font-store.js', 'js/font.js', 'js/fonts-panel.js'], {localStorage:ls, atob, btoa});
+  const c = load([...FILES, 'js/layers.js','js/undo.js','js/bend.js','js/editor.js', 'js/block-math.js','js/carry-over.js','js/storage.js', 'js/font-store.js', 'js/font.js', 'js/fonts-panel.js'], {localStorage:ls, atob, btoa});
   c.opentype = {parse: buf => {
     const t = Buffer.from(buf).toString();
     if(t.startsWith('VAR')) return variableFont({family:'Flex', style:'Regular', weight:400}, {axes:AXES, instances:INSTANCES});

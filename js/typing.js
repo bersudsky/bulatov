@@ -75,6 +75,7 @@ function finishTyping(){
 function endTyping(){
   var t = typing;
   typing = null;
+  clearTimeout(refineTimer); roughTyping = false;
   typeProxy.blur();
   dropEmptyAdded(t.added);
   render();
@@ -146,7 +147,18 @@ function typingKey(ev){
 function typingInput(){
   if(!typing) return;
   typing.field.text = typeProxy.value;
+  roughTyping = true;
+  clearTimeout(refineTimer);
   redrawInPlace();
+  refineTimer = setTimeout(refineTyping, 150);
+}
+/* набор приостановился: кривые */
+var refineTimer = null;
+function refineTyping(){
+  clearTimeout(refineTimer); refineTimer = null;
+  if(!roughTyping) return;
+  roughTyping = false;
+  if(typing) redrawInPlace();
 }
 typeProxy.addEventListener('input', typingInput);
 typeProxy.addEventListener('keyup', function(){ if(typing) drawOverlay(); });
