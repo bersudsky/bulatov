@@ -13,7 +13,7 @@ test('every field with text gets one box, cap height to last baseline, blank fie
   assert.deepEqual(plain(c.textBoxes(rows, xs, 3)),
     [{x0:0, x1:80, top:-70, bottom:0}, {x0:0, x1:60, top:130, bottom:300}]);
 });
-test('with both layers on, the canvas itself holds the letters, the area outline and the 4 points', () => {
+test('with both layers on, the canvas itself holds the letters, the area outline and the 4 points, each a ring with a hit circle', () => {
   const c = load(FILES);
   const made = [];
   c.document.createElementNS = (ns, tag) => {
@@ -26,7 +26,7 @@ test('with both layers on, the canvas itself holds the letters, the area outline
   c.font = {}; c.ensureLayers(); c.SEL = [c.S.layer]; c.S.mesh = true; c.S.guides = true; c.S.kernMode = false;
   c.geo = {bb:{x:0,y:0,w:100,h:50}, d:'M0 0Z', warped:[]};
   c.render(false);
-  assert.deepEqual(made.sort(), ['g','g','path','path','rect','rect','rect','rect'].sort());
+  assert.deepEqual(made.sort(), ['g','g','path','path'].concat(Array(8).fill('circle')).sort());
 });
 test('the area outline follows the warp all the way round and closes', () => {
   const c = load(FILES);

@@ -109,22 +109,34 @@ function sizeSession(corner, ev){
     }
   };
 }
-overlayTool(90, function(p){
-  if(typingActive()) return null;               /* во время набора размер не тянут */
+/* ближайший угловой маркер выделенного поля: {c, d} с d в пикселях экрана; null — маркеров нет */
+function nearestSizeCorner(p){
+  if(typingActive() || !textHere()) return null;    /* во время набора размер не тянут */
   var b = currentBox(selectedIndex(), 12); if(!b) return null;
-  var hit = sizeCorners(b).filter(function(c){ return Math.hypot(c.p.x-p.x, c.p.y-p.y) <= 8; })[0];
-  if(!hit) return null;
+  var best = null;
+  sizeCorners(b).forEach(function(c){
+    var d = Math.hypot(c.p.x-p.x, c.p.y-p.y);
+    if(!best || d < best.d) best = {c:c, d:d};
+  });
+  return best;
+}
+overlayTool(90, function(p){
+  var n = nearestSizeCorner(p);
+  if(!n || n.d > HIT_RADIUS) return null;
+  var hit = n.c;
   return {key:'size-'+hit.id, cursor:hit.cursor, start:function(ev){ return sizeSession(hit.id, ev); }};
 }, 'text');
 overlayLayer(70, function(g){
   var li = selectedIndex(), b = currentBox(li, 12); if(!b) return;
   var pts = boxOutline(b);
-  svgEl('path', {d:pathOf(pts)+'Z', fill:'none', stroke:'#ea4119', 'stroke-width':0.75, 'data-field':li}, g);
+  var pal = chrome();
+  svgEl('path', {d:pathOf(pts)+'Z', fill:'none', stroke:pal.frame, 'stroke-width':1, 'data-field':li}, g);
   if(typingActive()) return;                    /* при наборе остаётся только рамка */
   var corners = sizeCorners(b);
+  var sh = sizeHandleStyle();
   corners.forEach(function(c){
-    svgEl('rect', {x:c.p.x-4, y:c.p.y-4, width:8, height:8, fill:'#ffffff', stroke:'#ea4119',
-                   'stroke-width':1, 'data-size':c.id}, g);
+    svgEl('rect', {x:c.p.x-sh.size/2, y:c.p.y-sh.size/2, width:sh.size, height:sh.size, fill:sh.fill,
+                   stroke:sh.stroke, 'stroke-width':sh.strokeWidth, 'data-size':c.id}, g);
   });
-  drawBadge(g, corners[2].p.x+10, corners[2].p.y+14, lineCapPx(S.lines[li])+' px', chrome());
+  drawBadge(g, corners[2].p.x+10, corners[2].p.y+14, lineCapPx(S.lines[li])+' px', pal);
 }, 'text');

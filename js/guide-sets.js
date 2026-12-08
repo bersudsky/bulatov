@@ -102,14 +102,14 @@ function setMarkAt(p){
 }
 function drawSetMarks(grp, g, pal){
   var c = setCenter(g), s = canvasToScreen(c.x, c.y), own = selectionHere() && g.id === guideSel;
-  function color(ray){ return own && (guideRay === null || guideRay === ray) ? '#ff3b15' : pal.guide; }
+  function color(ray){ return own && (guideRay === null || guideRay === ray) ? pal.handle : pal.guide; }
   g.rays.forEach(function(r){
     var m = markerPoint(g, r);
     if(m) svgEl('circle', {cx:m.x, cy:m.y, r:5, fill:pal.handleFill, stroke:color(r.id),
                            'stroke-width':1.5, 'data-marker':g.id+'-'+r.id}, grp);
   });
   svgEl('path', {d:'M'+s.x+' '+(s.y-7)+'L'+(s.x+7)+' '+s.y+'L'+s.x+' '+(s.y+7)+'L'+(s.x-7)+' '+s.y+'Z',
-                 fill: own && guideRay === null ? '#ff3b15' : pal.guide, 'data-meet':g.id}, grp);
+                 fill: own && guideRay === null ? pal.handle : pal.guide, 'data-meet':g.id}, grp);
 }
 
 /* ---------- поворот линии ---------- */

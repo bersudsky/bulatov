@@ -76,7 +76,9 @@ function overlayPointerDown(ev, minPriority){
 function overlayPointerMove(ev, busy){
   if(overlaySession){ overlaySession.move(ev); return true; }
   if(busy) return false;                    /* идёт чужое перетаскивание — без подсказок */
-  var overPoint = ev.target.getAttribute && ev.target.getAttribute('data-key');
+  var overKey = ev.target.getAttribute && ev.target.getAttribute('data-key');
+  var overPoint = overKey && pointOwnsPress(ev, overKey);
+  hoverPoint(overPoint ? overKey : null);
   setHover(overlayHit(overlayPoint(ev), overPoint ? 100 : 0));
   return false;
 }

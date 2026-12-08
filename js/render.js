@@ -134,7 +134,7 @@ function drawPane(flat, pal){
       cur.setAttribute('y1',a.y.toFixed(1));
       cur.setAttribute('x2',z.x.toFixed(1));
       cur.setAttribute('y2',z.y.toFixed(1));
-      cur.setAttribute('stroke','#2545f5');
+      cur.setAttribute('stroke',pal.handle);
       cur.setAttribute('stroke-width', 2.5*(view.w/Math.max(svg.clientWidth,1)));
       svg.appendChild(cur);
       var kv=(S.lines[kernSel.li].kern && S.lines[kernSel.li].kern[kernSel.j])||0;
@@ -151,39 +151,37 @@ function drawPane(flat, pal){
 
   svg.appendChild(svgEl('path', {d:framePath(env.box), fill:'none', stroke:pal.frame,
                                  'stroke-width':1*k, 'data-frame':'', 'pointer-events':'none'}));
-  // точки
+  // точки: видимый кружок и под курсором невидимый круг в HIT_RADIUS, он и ловит нажатие
   var hg = document.createElementNS(NS,'g');
   KEYS.forEach(function(key){
-    var p=hPos(key), e=document.createElementNS(NS,'rect');
-    e.setAttribute('x',p[0]-5*k); e.setAttribute('y',p[1]-5*k);
-    e.setAttribute('width',10*k); e.setAttribute('height',10*k);
-    e.setAttribute('fill', key===drag.key ? '#ff3b15' : '#2545f5');
-    e.setAttribute('stroke', key===drag.key ? '#ff3b15' : '#2545f5');
-    e.setAttribute('stroke-width', 1.5*k);
-    e.setAttribute('data-key', key);
-    e.style.cursor='grab';
-    hg.appendChild(e);
+    var p = hPos(key);
+    var vis = svgEl('circle', {cx:p[0], cy:p[1], 'data-vis':key, 'pointer-events':'none'}, hg);
+    applyPointStyle(vis, key===drag.key ? 'drag' : 'rest', k);
+    var hit = svgEl('circle', {cx:p[0], cy:p[1], r:HIT_RADIUS*k, fill:'transparent', 'data-key':key}, hg);
+    hit.style.cursor = 'grab';
   });
   svg.appendChild(hg);
 
   if(drag.key){
     var A = cornerAngles(drag.key), p0 = hPos(drag.key);
     var right = env.h[drag.key][0] > 0.5, below = env.h[drag.key][1] > 0.5;
-    var lab = document.createElementNS(NS,'g');
-    lab.setAttribute('fill','#ff3b15');
-    lab.setAttribute('stroke','none');
+    var ls = labelStyle(), lab = svgEl('g', {'pointer-events':'none'});
     ['horiz '+A.h.toFixed(0)+'°', 'vert '+A.v.toFixed(0)+'°'].forEach(function(t,i){
-      var e=document.createElementNS(NS,'text');
-      e.setAttribute('x', p0[0] + (right?-14:14)*k);
-      e.setAttribute('y', p0[1] + (below ? 20+i*15 : -22+i*15)*k);
-      e.setAttribute('text-anchor', right?'end':'start');
-      e.setAttribute('font-size', 13*k);
-      e.setAttribute('font-family','ui-monospace,Menlo,monospace');
+      var w = (t.length*7 + 12)*k, h = 20*k;
+      var x = p0[0] + (right ? -14*k - w : 14*k), y = p0[1] + (below ? 14+i*24 : -34+i*24)*k;
+      svgEl('rect', {x:x, y:y, width:w, height:h, rx:ls.radius*k, fill:ls.fill}, lab);
+      var e = svgEl('text', {x:x+w/2, y:y+h/2+4*k, 'text-anchor':'middle', 'font-size':ls.fontSize*k,
+                             'font-weight':ls.fontWeight, fill:ls.color, 'font-family':'var(--ui)'}, lab);
       e.textContent = t;
-      lab.appendChild(e);
     });
     svg.appendChild(lab);
   }
+}
+/* вид точки по её состоянию; k — единиц холста на пиксель */
+function applyPointStyle(el, state, k){
+  var st = pointStyle(state);
+  el.setAttribute('r', st.r*k); el.setAttribute('fill', st.fill);
+  el.setAttribute('stroke', st.stroke); el.setAttribute('stroke-width', st.strokeWidth*k);
 }
 
 /* граница всей области: четыре ребра огибающей по кругу */

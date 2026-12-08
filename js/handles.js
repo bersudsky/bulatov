@@ -140,8 +140,17 @@ function toSvg(ev){
   return pt.matrixTransform(svg.getScreenCTM().inverse());
 }
 var pan = {on:false, x:0, y:0, vx:0, vy:0};
+/* нажатие рядом с точкой искажения: точка берёт его, если рядом нет маркера размера */
+function pointOwnsPress(ev, key){
+  if(!key) return false;
+  var p = overlayPoint(ev), h = hPos(key), s = canvasToScreen(h[0], h[1]);
+  var cands = [{kind:'point', d:Math.hypot(s.x-p.x, s.y-p.y)}], n = nearestSizeCorner(p);
+  if(n) cands.push({kind:'size', d:n.d});
+  return pickMarker(cands) === 0;
+}
 canvasOn('pointerdown', function(ev){
   var key = ev.target.getAttribute && ev.target.getAttribute('data-key');
+  if(key && !pointOwnsPress(ev, key)) key = null;       /* маркер размера рядом важнее */
   /* порядок: линейки, точки искажения, остальные инструменты слоя, кернинг, сдвиг холста */
   /* средняя кнопка и пробел двигают холст откуда угодно, кроме линеек */
   if(ev.button === 1 || (spaceHeld() && !ev.button)){
@@ -215,6 +224,17 @@ function glyphAt(p){
   }
   if(best && best.d < geo.bb.h*0.6) return best.g;
   return null;
+}
+/* точка под курсором крупнее и закрашена; сама перерисовка холста не нужна */
+var pointHover = null;
+function hoverPoint(key){
+  if(key === pointHover) return;
+  var k = unitsPerPx();
+  [[pointHover, 'rest'], [key, 'hover']].forEach(function(it){
+    var el = it[0] && it[0] !== drag.key && svg.querySelector('[data-vis="'+it[0]+'"]');
+    if(el) applyPointStyle(el, it[1], k);
+  });
+  pointHover = key;
 }
 canvasOn('pointermove', function(ev){
   if(overlayPointerMove(ev, !!(drag.key || pan.on || kernDrag))) return;

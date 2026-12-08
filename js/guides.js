@@ -252,7 +252,7 @@ overlayLayer(50, function(grp){
   paneGuides().forEach(function(g){
     guideLines([g], rulerZero()).forEach(function(l){
       var sel = selectionHere() && g.id === guideSel && (guideRay === null || guideRay === l.ray);
-      svgEl('path', {d:guidePath(g, l, cw, ch), stroke: sel ? '#ff3b15' : pal.guide, 'stroke-width': 0.5,
+      svgEl('path', {d:guidePath(g, l, cw, ch), stroke: sel ? pal.handle : pal.guide, 'stroke-width': 0.5,
                      fill:'none', 'data-guide':g.id}, grp);
     });
     if(g.rays) drawSetMarks(grp, g, pal);

@@ -26,6 +26,7 @@ Open only the file for the mechanic you are changing.
 | `js/layout.js` | Text fields and wrapped rows, Line height, Leading, kerning, glyph outlines (`charCommands`). |
 | `js/curves.js` | Refits warped polylines into Bezier curves for display and export. |
 | `js/render.js` | `recompute()`, `render()`, `refit()`, `fitView()`. Letters, kerning cursor, area outline, envelope points (`hPos()`). |
+| `js/markers.js` | Canvas marker styles (bend points, size handles, readout pill), `HIT_RADIUS`, `pickMarker()`. Pure. |
 | `js/overlay.js` | `#overlay` above the canvas: screen coordinates, layers, pointer tools by priority. |
 | `js/panes.js` | Flat and bent panes while the editor is open: current and active pane, markup, divider. |
 | `js/rulers.js` | Rulers, their zero point, `fitViewBox()`. |

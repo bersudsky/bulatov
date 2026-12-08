@@ -136,9 +136,10 @@ overlayTool(60, function(p){
 
 function drawBadge(g, x, y, text, pal){
   var w = text.length*7 + 16;
-  svgEl('rect', {x:x, y:y-11, width:w, height:22, rx:8, fill:pal.leading}, g);
-  svgEl('text', {x:x+w/2, y:y+4, 'text-anchor':'middle', 'font-size':12, 'font-weight':600,
-                 fill: pal.onAccent}, g).textContent = text;
+  var ls = labelStyle();
+  svgEl('rect', {x:x, y:y-11, width:w, height:22, rx:ls.radius, fill:ls.fill}, g);
+  svgEl('text', {x:x+w/2, y:y+4, 'text-anchor':'middle', 'font-size':ls.fontSize, 'font-weight':ls.fontWeight,
+                 fill:ls.color}, g).textContent = text;
   return w;
 }
 overlayLayer(60, function(g){
