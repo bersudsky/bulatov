@@ -23,7 +23,7 @@ function syncBlockUI(){
     [].forEach.call(blockAlign.children, function(c){ c.classList.toggle('on', c.dataset.a === b.align); });
   }
   syncSkewUI();
-  syncBlockScale();
+  syncScaleButton();
   syncInspector();
 }
 function setBlockGap(v, done){

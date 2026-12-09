@@ -23,6 +23,9 @@
  "converge": {
   "lucide": "merge"
  },
+ "copy": {
+  "lucide": "copy"
+ },
  "eye": {
   "lucide": "eye"
  },
@@ -64,6 +67,9 @@
  },
  "reset": {
   "lucide": "rotate-ccw"
+ },
+ "scale": {
+  "lucide": "scaling"
  },
  "size": {
   "lucide": "a-large-small"

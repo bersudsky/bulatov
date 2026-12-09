@@ -94,3 +94,36 @@ document.getElementById('exPng').addEventListener('click',function(){
   img.onerror=function(){ showCode(svgString()); };
   img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s);
 });
+
+/* ---------- copy as vector ---------- */
+/* the SVG text goes to the clipboard: Figma, Illustrator and Affinity paste it as vector shapes */
+function copyText(s){
+  function fallback(){
+    var t = document.createElement('textarea');
+    t.value = s; t.style.position = 'fixed'; t.style.opacity = '0';
+    document.body.appendChild(t); t.select();
+    var ok = false;
+    try{ ok = document.execCommand('copy'); } catch(e){}
+    t.remove();
+    return ok;
+  }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    return navigator.clipboard.writeText(s).then(function(){ return true; }, function(){ return fallback(); });
+  }
+  return Promise.resolve(fallback());
+}
+function copySvg(){
+  var s = exportUids().length ? svgString() : '';
+  if(!s) return;
+  var hud = document.getElementById('hudDrag');
+  copyText(s).then(function(ok){
+    hud.innerHTML = ok ? 'SVG <b>COPIED</b>' : 'COPY <b>FAILED</b>';
+    setTimeout(function(){ if(/COPIED|FAILED/.test(hud.textContent)) hud.textContent = ''; }, 1600);
+  });
+}
+document.getElementById('btnCopySvg').addEventListener('click', copySvg);
+document.addEventListener('keydown', function(ev){
+  if((ev.metaKey || ev.ctrlKey) && ev.shiftKey && ev.code === 'KeyC' && !(ev.target.closest && ev.target.closest('input,textarea,dialog'))){
+    ev.preventDefault(); copySvg();
+  }
+});

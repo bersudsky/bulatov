@@ -98,8 +98,8 @@ function undoLayerStep(u){
     if(layerRecord(u.prev)) openLayer(u.prev);
   } else if(u.op === 'blocks'){
     restoreBlocks(u);
-  } else if(u.op === 'blockscale'){
-    restoreBlockScale(u);
+  } else if(u.op === 'itemscale'){
+    restoreItemScale(u);
   } else if(u.op === 'move'){
     (u.places||[]).forEach(function(w){
       var r = w.uid === S.layer ? S : layerRecord(w.uid);
