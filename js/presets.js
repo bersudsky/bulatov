@@ -62,7 +62,7 @@ function mirrorItems(){
   var boxes = layerBoxes(), ar = (geo.bb ? geo.bb.w/geo.bb.h : 4);
   return [['Original',false,false], ['Mirrored',true,false], ['Flipped',false,true], ['Flipped mirrored',true,true]]
     .map(function(v){
-      var st = presetSnapshot(), moved = {};
+      var st = scopedSnapshot(selected()), moved = {};
       var layers = mirrorLayers(st.layers, boxes, v[1], v[2], st.blocks);
       layers.forEach(function(r, i){
         var b = boxes[r.uid];
@@ -190,6 +190,12 @@ function applyPreset(i, j){
   finishTyping();
   /* состояние заменяет слои целиком — отмена возвращает прежнюю композицию тоже целиком */
   pushUndo(JSON.stringify({op:'state', state:presetSnapshot()}));
+  if(st.part){                              /* снимок части: остальное на холсте не трогаем */
+    applyPartialState(st);
+    PREV = null; pruneSelection(); checkOutSelection(); resetSelection();
+    syncUI(); refit();
+    return;
+  }
   Object.keys(st).forEach(function(k){ if(k in S && k !== 'editor') S[k]=JSON.parse(JSON.stringify(st[k])); });
   if(st.layers) adoptLayers();
   PREV = null; SEL = []; INSIDE = ''; resetSelection();
@@ -222,7 +228,7 @@ document.getElementById('presetSave').addEventListener('click',function(){
   var nm=(presetName.value||'').trim() || ('state '+(PRESETS.length+1));
   var ex=-1;
   PRESETS.forEach(function(p,i){ if(p.name===nm && !p.items) ex=i; });
-  var rec={name:nm, state:presetSnapshot(), ar:(geo.bb ? geo.bb.w/geo.bb.h : 4), boxes:layerBoxes()};
+  var rec={name:nm, state:scopedSnapshot(selected()), ar:(geo.bb ? geo.bb.w/geo.bb.h : 4), boxes:layerBoxes()};
   if(ex>=0) PRESETS[ex]=rec; else PRESETS.push(rec);
   CURRENT_PRESET = rec;
   presetName.value='';

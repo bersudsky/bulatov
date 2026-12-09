@@ -82,6 +82,36 @@ function presetSnapshot(){
   delete o.rulers; delete o.rulerGuides; delete o.editor;   /* общие для холста, а не часть композиции */
   return o;
 }
+/* снимок выделенного: только слои выбранных предметов (у блока — все участники) и блоки, на которые они ссылаются.
+   Без выделения — вся композиция. Частичный снимок помечен part: применяя, он заменяет лишь эти слои и блоки */
+function scopedSnapshot(ids){
+  var st = presetSnapshot();
+  if(!ids || !ids.length) return st;
+  var uids = scaleLayers(ids);
+  if(!uids.length) return st;
+  st.layers = st.layers.filter(function(r){ return uids.indexOf(r.uid) >= 0; });
+  var used = {};
+  st.layers.forEach(function(r){ if(r.blk) used[r.blk] = true; });
+  st.blocks = (st.blocks || []).filter(function(b){ return used[b.id]; });
+  if(!st.layers.some(function(r){ return r.uid === st.layer; })) st.layer = st.layers[0].uid;
+  st.part = true;
+  return st;
+}
+/* частичный снимок встаёт на место одноимённых слоёв и блоков; чего на холсте уже нет, добавляется */
+function applyPartialState(st){
+  ensureLayers(); stowLayer();
+  var copy = JSON.parse(JSON.stringify(st));
+  S.blocks = S.blocks || [];
+  (copy.blocks || []).forEach(function(b){
+    var i = S.blocks.map(function(x){ return x.id; }).indexOf(b.id);
+    if(i >= 0) S.blocks[i] = b; else S.blocks.push(b);
+  });
+  copy.layers.forEach(function(r){
+    var i = layerIndex(r.uid);
+    if(i >= 0) S.layers[i] = r; else S.layers.push(r);
+  });
+  adoptLayers();
+}
 /* слой снимка, который был выбран при сохранении */
 function stateLayer(st){
   if(!st || !st.layers) return st;

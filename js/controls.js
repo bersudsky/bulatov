@@ -119,6 +119,11 @@ fieldInput('fLead', 'gap');
 fieldInput('fTrack', 'track');
 fieldInput('fStretch', 'vscale', function(v){ return Math.max(80, Math.min(120, Math.abs(v-100) <= 2 ? 100 : v)); });
 
+document.getElementById('fAlign').addEventListener('click', function(ev){
+  var b = ev.target.closest('button'); if(!b || !selectedUids().length) return;
+  editSelected('align', b.dataset.a, false);
+  syncUI();
+});
 
 document.getElementById('mode').addEventListener('click',function(ev){
   var b=ev.target.closest('button'); if(!b) return;

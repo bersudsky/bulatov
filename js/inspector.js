@@ -60,6 +60,10 @@ function syncFieldCtl(){
   showShared('fLead', sharedFieldValue('gap'));
   showShared('fTrack', sharedFieldValue('track'));
   showShared('fStretch', sharedFieldValue('vscale'));
+  var al = sharedFieldValue('align');
+  [].forEach.call(document.getElementById('fAlign').children, function(b){
+    b.classList.toggle('on', !al.mixed && b.dataset.a === al.value);
+  });
 }
 document.getElementById('selectBlock').addEventListener('click', function(){
   var id = entered(); if(id) setSelection([id], '');

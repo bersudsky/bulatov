@@ -64,7 +64,7 @@ test('mirroring reflects layer positions about the composition and leaves a sing
   assert.deepEqual(plain(c.mirrorLayers([A], rects, true, true).map(l => [l.x, l.y])), [[10,5]]);
 });
 test('a set holds four whole compositions with their silhouettes', () => {
-  const c = view();
+  const c = view(); c.SEL = [];                 /* nothing selected: everything on the canvas */
   const items = c.mirrorItems();
   assert.equal(items.length, 4);
   assert.deepEqual(plain(items.map(i => i.state.layers.length)), [2,2,2,2]);
