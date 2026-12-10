@@ -90,6 +90,7 @@ function render(recalc){
   var typingNow = typing;
   var shapes = font ? visibleShapes() : [];
   empty.style.display = (font && (shapes.length || typingNow)) ? 'none' : 'flex';
+  empty.classList.toggle('nofont', !font);
   var stage = document.querySelector('.stage');
   var pal = chrome();
   stage.style.background = S.bg;

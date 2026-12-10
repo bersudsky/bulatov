@@ -8,6 +8,11 @@
   position:absolute;inset:0;display:flex;flex-direction:column;
   align-items:center;justify-content:center;gap:var(--s2);color:var(--stage-text);text-align:center;padding:var(--s5);
 }
+.empty{pointer-events:none}
+.empty .emptybtns{display:flex;gap:var(--s2);justify-content:center;margin-top:var(--s2);pointer-events:auto}
+.empty>div{display:flex;flex-direction:column;align-items:center;gap:var(--s2)}
+.empty .empty-font,.empty.nofont .empty-text{display:none}
+.empty.nofont .empty-font{display:flex}
 .empty b{color:var(--stage-text-strong);font-size:var(--fs);font-weight:500}
 .empty p{margin:0;font-size:var(--fs);line-height:1.6;max-width:320px}
 /* the dock: message line, contextual bar and the island, stacked at the bottom centre of the stage */

@@ -4,7 +4,11 @@
 /* ---------- размер поля мышью ---------- */
 var selectedField = null;      /* само поле, а не номер: переживает перестановку */
 
-function selectedIndex(){ return selectedField ? S.lines.indexOf(selectedField) : -1; }
+/* the field picked on the canvas; a layer picked any other way (the list, Select all, a new layer) shows its one field */
+function selectedIndex(){
+  if(selectedField) return S.lines.indexOf(selectedField);
+  return layerFocused() ? 0 : -1;
+}
 
 /* прямоугольник поля в неискажённой раскладке: от прописных первого ряда до базовой последнего */
 function fieldBox(rows, xs, li, pad){

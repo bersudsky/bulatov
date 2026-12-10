@@ -183,8 +183,13 @@ function selectAll(){
 }
 function groupSelection(){
   finishTyping();
+  var bent = selected().some(function(id){
+    var r = !blockById(id) && layerRecord(id);
+    return r && !isUnbent(id === S.layer ? S : r);
+  });
   var id = groupItems(selected()); if(!id) return false;
   setSelection([id]); settle();
+  if(bent) showMessage('Members are flat inside a block. Ungroup restores their shape.', 'info', 6000);
   return true;
 }
 /* блок под рукой: выделенный или тот, внутри которого стоят */

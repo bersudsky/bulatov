@@ -104,8 +104,8 @@ overlayLayer(20, function(g){
     svgEl('path', {d:pathOf(pts)+'Z', fill:'none', stroke:stroke, 'stroke-width':1.5,
                    'stroke-dasharray':dash, 'data-item':id}, g);
   }
-  /* у одного выделенного слоя уже есть свои точки и рамки */
-  if(MARQUEE || !layerFocused()) ids.forEach(function(id){ outline(id, 'none'); });
+  /* у одного выделенного слоя уже есть свои точки и рамки; участник вошедшего блока обведён сплошной */
+  if(MARQUEE || !layerFocused() || entered()) ids.forEach(function(id){ outline(id, 'none'); });
   if(entered()) outline(entered(), '4 4');
   if(MARQUEE){
     var r = MARQUEE.rect;

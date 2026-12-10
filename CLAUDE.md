@@ -43,13 +43,13 @@ Open only the file for the mechanic you are changing.
 | `js/guide-popup.js` | The window of a guide: its angle, adding and deleting lines. |
 | `js/guide-sets.js` | Converging sets: guides through one point, markers, the Converge button. |
 | `js/leading.js` | On-canvas leading: junction zones, indicator, dragging. |
-| `js/resize.js` | Selecting a field on the canvas and scaling its type size by a corner marker. |
+| `js/resize.js` | Size handles of the focused layer's field (however it was selected) and scaling its type size by a corner marker. |
 | `js/boxes.js` | Boxes layer: one warped outline per text field. |
 | `js/caret.js` | Cursor math for typing on the canvas (pure functions). |
 | `js/typing.js` | Typing on the canvas: hidden textarea, caret and selection along the warp. |
 | `js/layers-view.js` | Shapes of all visible layers (others cached), hit testing and moving the selection on the canvas. |
 | `js/item-ops.js` | Move, copy, paste, duplicate, delete, select all, group keys, and their undo. |
-| `js/marquee.js` | Selection rectangle, Space panning, outlines of selected items. |
+| `js/marquee.js` | Selection rectangle, Space panning, outlines of selected items (an entered block dashed, its selected member solid). |
 | `js/view-toggles.js` | Points (`S.mesh`) and Boxes (`S.guides`) rows of the View menu, Shift+G, the island's Canvas / Split switch. |
 | `js/view-menu.js` | The island's View menu: Points, Boxes, Rulers, Snapping, Move points vertically only. |
 | `js/viewport.js` | Zoom and each pane's zoom menu, pan, keyboard shortcuts (`onKey()`), Escape (`pressEscape()`), resize. |
