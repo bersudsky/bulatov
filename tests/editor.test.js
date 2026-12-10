@@ -166,3 +166,30 @@ test('with manual kerning on, a press on the right pane still takes the selected
   const c = open(free()); c.S.kernMode = true; c.svg.getBoundingClientRect = () => ({left:0, top:0});
   c.withPane('bent', () => { const hit = c.overlayHit(c.canvasToScreen(0, -35)); assert.equal(hit && hit.key, 'move-l1'); });
 });
+
+const page = require('fs').readFileSync(__dirname + '/../index.html', 'utf8');
+const paneHtml = id => { const a = page.indexOf('id="'+id+'"'); return page.slice(a, page.indexOf('\n    </div>', a)); };
+test('pane headers name Flat and Result, the close button is on the right one', () => {
+  assert.match(paneHtml('paneMain'), /class="panehead"[^>]*>\s*<span>Flat<\/span>/);
+  assert.match(paneHtml('paneBent'), /class="panehead"[^>]*>\s*<span>Result<\/span>/);
+  assert.ok(paneHtml('paneBent').includes('id="splitClose"'));
+  assert.equal(paneHtml('paneMain').includes('splitClose'), false);
+});
+test('the close button and Escape close the split view', () => {
+  const c = open(free());
+  assert.equal(c.editorOpen(), true);
+  c.closeSplit();
+  assert.equal(c.editorOpen(), false);
+  open(c);
+  c.pressEscape();
+  assert.equal(c.editorOpen(), false);
+  assert.deepEqual(plain(c.selected()), ['l1']);
+});
+test("each pane's zoom corner reads its own zoom", () => {
+  const c = open(free());
+  c.withPane('main', () => { c.view.w = 1000; c.view.h = 600; });
+  c.withPane('bent', () => { c.view.w = 2000; c.view.h = 1200; });
+  c.eachPane(c.updateZoomLabel);
+  assert.equal(c.document.getElementById('zoomVal').textContent, '100%');
+  assert.equal(c.document.getElementById('zoomValBent').textContent, '50%');
+});

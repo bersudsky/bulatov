@@ -2,6 +2,14 @@
 .pane{position:absolute;inset:0}
 .canvas{width:100%;height:100%;display:block;touch-action:none}
 #paneBent,#paneDivider{display:none}
+/* split view: each pane has a 32px header above its canvas, Flat and Result, the close button on the right */
+.panehead{display:none}
+.stage.split .pane{top:var(--pitch)}
+.stage.split .panehead{display:flex;position:absolute;left:0;right:0;top:calc(var(--pitch) * -1);height:var(--pitch);z-index:2;
+  align-items:center;justify-content:space-between;gap:var(--s2);padding:0 var(--s1) 0 var(--s3);
+  background:var(--bg-panel);border-bottom:1px solid var(--border);color:var(--text-2);font-weight:500}
+.stage.split #paneMain .panehead{border-right:1px solid var(--border)}
+.stage.split .pane.active .panehead{color:var(--text)}
 
 .stage.split #paneMain{right:calc(100% - var(--split))}
 .stage.split #paneBent{display:block;left:var(--split)}
@@ -14,7 +22,7 @@
 .stage.split.panning #paneBent{cursor:grabbing}
 
 .stage.split.stacked #paneMain{right:0;bottom:calc(100% - var(--split))}
-.stage.split.stacked #paneBent{left:0;top:var(--split)}
+.stage.split.stacked #paneBent{left:0;top:calc(var(--split) + var(--pitch))}
 .stage.split.stacked #paneDivider{top:calc(var(--split) - 4px);bottom:auto;left:0;right:0;width:auto;height:8px;cursor:row-resize}
 .stage.split.stacked #paneDivider::after{top:4px;bottom:auto;left:0;right:0;width:auto;height:1px}
 /* stacked, the island sits over the lower pane's corner: its zoom stands above the island */

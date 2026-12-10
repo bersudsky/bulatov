@@ -51,6 +51,8 @@ function applyPanes(){
 }
 
 attachCanvas(PANES.bent.svg, 'bent');
+function closeSplit(){ closeEditor(); }
+document.getElementById('splitClose').addEventListener('click', closeSplit);
 (function(){
   var divider = document.getElementById('paneDivider'), held = false;
   divider.addEventListener('pointerdown', function(ev){

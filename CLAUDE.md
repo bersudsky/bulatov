@@ -35,7 +35,7 @@ Open only the file for the mechanic you are changing.
 | `js/markers.js` | Canvas marker styles (bend points, size handles, readout pill), `HIT_RADIUS`, `pickMarker()`. Pure. |
 | `js/overlay.js` | `#overlay` above the canvas: screen coordinates, layers, pointer tools by priority. |
 | `js/tools.js` | Island tools Select V, Text T, Scale K, Hand H (`TOOL`, `setTool()`): the Text tool is how a layer is added (click empty canvas) or typed in. |
-| `js/panes.js` | Flat and bent panes while the editor is open: current and active pane, markup, divider. |
+| `js/panes.js` | Flat and bent panes while the editor is open (headers Flat and Result, close button): current and active pane, markup, divider. |
 | `js/rulers.js` | Rulers, their zero point, `fitViewBox()`. |
 | `js/letter-points.js` | Nodes and curve tips of the warped letters that guides stick to. |
 | `js/guide-math.js` | Every guide record as a line; angles, projection, crossings, snapping of points and shifts to any guide. Pure. |
