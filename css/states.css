@@ -8,7 +8,7 @@
   display:flex;align-items:center;justify-content:center;
   cursor:pointer;color:var(--text);transition:background .12s,color .12s;
 }
-.papply:hover{background:var(--bg-selected);color:var(--accent)}
+.papply:hover{background:var(--bg-hover)}
 .prow .pname,.psetname{flex:1;min-width:0;height:var(--control);padding:0 var(--s1);
   border:0;border-radius:var(--r1);background:none;color:var(--text);
   font-family:var(--ui);font-size:12px;text-overflow:ellipsis;transition:background .12s}
@@ -20,7 +20,7 @@
   cursor:pointer;color:var(--icon);transition:background .12s,color .12s;
 }
 .prow:hover .pdel,.psethead:hover .pdel,.pdel:focus-visible{display:flex}
-.prow .pdel:hover,.psethead .pdel:hover{background:var(--border);color:var(--danger)}
+.prow .pdel:hover,.psethead .pdel:hover{background:var(--bg-hover);color:var(--danger)}
 
 /* набор из четырёх вариантов — одна карточка */
 .pset{border-radius:var(--r2);padding:var(--s2) 0;margin-bottom:var(--s2)}
@@ -33,5 +33,5 @@
   display:flex;align-items:center;justify-content:center;
   cursor:pointer;color:var(--text);transition:background .12s,color .12s;
 }
-.pvar:hover{background:var(--bg-selected);color:var(--accent)}
+.pvar:hover{background:var(--bg-hover)}
 .pvar .picon{width:100%;height:20px}

@@ -7,17 +7,17 @@
 .seg.mini{height:40px;min-width:0;padding:2px;background:var(--bg-field);border-radius:var(--r3);gap:2px}
 .seg.mini button{flex:1;border:0;border-radius:10px;background:none;cursor:pointer;
   display:flex;align-items:center;justify-content:center;transition:background .1s}
-.seg.mini button.on{background:var(--text)}
+.seg.mini button.on{background:var(--bg-selected)}
 .seg.align i{display:block;position:relative;width:16px;height:12px}
 .seg.align i::before,.seg.align i::after{content:"";position:absolute;height:2px;
   background:var(--text-2);border-radius:2px;transition:background .1s}
 .seg.align i::before{top:2px;width:16px}
 .seg.align i::after{bottom:2px;width:9px}
-.seg.align button.on i::before,.seg.align button.on i::after{background:var(--on-accent)}
+.seg.align button.on i::before,.seg.align button.on i::after{background:var(--text)}
 .ico-l::before,.ico-l::after{left:0}
 .ico-c::before{left:0}.ico-c::after{left:3.5px}
 .ico-r::before,.ico-r::after{right:0}
 /* шрифт поля */
 .lfont{display:flex;gap:var(--s2);margin-top:var(--s2)}
-.lfont.missing .ftrig{color:var(--accent);font-weight:600}
-.lfont-err{margin:var(--s2) 0 0;color:var(--accent)}
+.lfont.missing .ftrig{color:var(--danger)}
+.lfont-err{margin:var(--s2) 0 0;color:var(--danger)}

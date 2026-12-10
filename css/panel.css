@@ -15,7 +15,6 @@
   height:var(--bar);flex:0 0 var(--bar);display:flex;align-items:center;gap:var(--s2);
   padding:0 var(--s3);border-bottom:1px solid var(--border);font-size:12px;font-weight:600;
 }
-.brandbar{border-bottom:0}
 .brand-ico{width:20px;height:20px;border-radius:5px;display:block;flex:0 0 auto}
 .tabs{display:flex;align-items:center;gap:var(--s1);height:32px;flex:0 0 32px;padding:0 var(--s3);border-bottom:1px solid var(--border)}
 .tab{
@@ -86,7 +85,7 @@ textarea{
 textarea:focus,input:focus,select:focus{outline:none}
 .ltextrow:has(.ltext:focus),
 .memrow:has(.tinput:focus),
-.lchip:has(.num:focus){box-shadow:inset 0 0 0 2px var(--text)}
+.lchip:has(.num:focus){box-shadow:inset 0 0 0 1px var(--accent)}
 
 /* поле с числом: значок слева, им же можно тянуть значение */
 .ctl{
@@ -113,6 +112,6 @@ textarea:focus,input:focus,select:focus{outline:none}
   color:var(--text-2);cursor:pointer;transition:background .12s,color .12s;
 }
 .seg button:hover{color:var(--text)}
-.seg button.on{background:var(--bg-panel);color:var(--text);font-weight:600;box-shadow:0 0 0 1px var(--border)}
+.seg button.on{background:var(--bg-selected);color:var(--text)}
 .seg button.on:hover{color:var(--text)}
 .drop:hover,.drop.over{background:var(--bg-hover)}

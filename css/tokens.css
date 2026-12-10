@@ -1,28 +1,34 @@
-/* Design tokens of UI 3.0: palette, sizes, spacing, radii. The only place for raw colours. */
+/* Design tokens of UI 4.0: dark neutral panels, palette, sizes, spacing, radii. The only place for raw colours. */
 :root{
-  /* text */
-  --text:#000000; --text-2:#6E6E73; --text-3:#A1A1A6; --on-accent:#FFFFFF;
-  --accent:#0A66FF; --accent-hover:#0052CC; --danger:#D93036;
+  color-scheme:dark;
+  /* text: each at least 4.5:1 on the panel */
+  --text:#ECECEE; --text-2:#B4B4BA; --text-3:#8B8B92; --on-accent:#FFFFFF;
+  --accent:#2F7CF6; --accent-hover:#4A8EF8; --accent-text:#6EA8FF; --danger:#F2555A;
   /* icons */
-  --icon:#6E6E73; --icon-strong:#000000; --icon-accent:#0A66FF;
-  /* backgrounds */
-  --bg-panel:#FFFFFF; --bg-field:#F2F2F4; --bg-hover:#EBEBEE; --bg-selected:#EBF2FF; --bg-raised:#FFFFFF;
-  /* borders */
-  --border:#E8E8EB; --border-strong:#C7C7CC;
+  --icon:#9C9CA3; --icon-strong:#ECECEE; --icon-accent:#6EA8FF;
+  /* backgrounds: panel, island and popover share one surface; fills are white over it */
+  --bg-panel:#1B1B1D; --bg-field:rgba(255,255,255,.06); --bg-hover:rgba(255,255,255,.09);
+  --bg-selected:rgba(255,255,255,.12); --bg-raised:#1B1B1D; --bg-accent:rgba(47,124,246,.18);
+  /* lines */
+  --border:rgba(255,255,255,.08); --border-strong:rgba(255,255,255,.16); --control-edge:rgba(255,255,255,.36);
   /* canvas chrome */
-  --ruler-bg:#FAFAFA; --ruler-tick:#D1D1D6; --ruler-text:#8E8E93;
+  --ruler-bg:#1B1B1D; --ruler-tick:#3A3A3E; --ruler-text:#8B8B92;
   --handle-fill:#FFFFFF; --handle:#0A66FF; --box:#5B9BFF; --guide:#E0218A; --label-bg:#0A66FF;
   /* sizes */
-  --icon-size:16px; --control:24px; --row:28px; --bar:40px; --panel-w:264px; --col:116px;
-  /* floating surfaces only */
-  --shadow-float:0 8px 24px rgba(0,0,0,.12),0 1px 2px rgba(0,0,0,.06);
+  --icon-size:16px; --icon-nav:18px; --control:24px; --row:28px; --pitch:32px; --tool:32px; --bar:40px; --panel-w:280px;
+  /* elevation: a 0.5px ring, plus a small shadow on floating surfaces only */
+  --ring:0 0 0 .5px rgba(255,255,255,.14);
+  --shadow-float:0 0 0 .5px rgba(255,255,255,.14),0 8px 24px rgba(0,0,0,.45),0 1px 2px rgba(0,0,0,.3);
   /* type, canvas stage and its overlays */
   --fs:12px;
-  --canvas:#16161A; --canvas-light:#F2F1EC; --stage-text:#6B6C75; --stage-text-strong:#DCDCE2; --stage-hud:#B9BAC2;
+  --canvas:#16161A; --canvas-light:#F2F1EC; --stage-text:#8A8B94; --stage-text-strong:#DCDCE2; --stage-hud:#B9BAC2;
+  --stage-text-light:#5E5F66;
   --divider-dark:rgba(255,255,255,.18); --divider-light:rgba(0,0,0,.18);
-  --shadow-pop:0 8px 24px rgba(0,0,0,.28); --scrim:rgba(20,20,24,.5);
-  /* radii */
-  --r1:4px; --r2:6px; --r3:8px;
+  --scrim:rgba(8,8,10,.6);
+  /* radii: tags, fields and rows, tool buttons, floating surfaces */
+  --r1:4px; --r2:6px; --r3:8px; --r4:12px;
   /* spacing: 4 / 8 / 12 / 16 / 24 */
   --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:24px;
+  /* motion */
+  --ease-out:cubic-bezier(.16,1,.3,1); --fast:.12s;
 }

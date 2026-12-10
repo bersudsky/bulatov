@@ -14,9 +14,9 @@ test('isLightColor tells light backgrounds from dark ones', () => {
 });
 test('chrome() gives the ruler, handle, guide and label tokens without a stylesheet', () => {
   const p = c.chrome();
-  assert.equal(p.rulerBg, '#FAFAFA');
-  assert.equal(p.rulerLine, '#D1D1D6');
-  assert.equal(p.rulerText, '#8E8E93');
+  assert.equal(p.rulerBg, '#1B1B1D');
+  assert.equal(p.rulerLine, '#3A3A3E');
+  assert.equal(p.rulerText, '#8B8B92');
   assert.equal(p.handle, '#0A66FF');
   assert.equal(p.handleFill, '#FFFFFF');
   assert.equal(p.guide, '#E0218A');

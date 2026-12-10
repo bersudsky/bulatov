@@ -19,7 +19,7 @@
 /* плавающая панель на холсте: светлая, по центру внизу над строкой подсказки */
 .nav{
   position:absolute;bottom:var(--s5);left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:var(--s1);
-  padding:var(--s1);background:var(--bg-raised);border:1px solid var(--border);border-radius:var(--r3);
+  padding:var(--s1);background:var(--bg-raised);border-radius:var(--r4);
   box-shadow:var(--shadow-float);
 }
 .navbtn{
@@ -29,16 +29,18 @@
   display:flex;align-items:center;justify-content:center;transition:background .12s,color .12s;
 }
 .navbtn:hover{background:var(--bg-hover);color:var(--icon-strong)}
-.navbtn:active{background:var(--border)}
+.navbtn:active{background:var(--bg-selected)}
 .navbtn.wide{min-width:var(--row)}
 .navbtn:disabled{opacity:.4;pointer-events:none}
 .navgap{width:var(--s1)}
-.navbtn.on,.navbtn.on:hover{background:var(--bg-selected);color:var(--icon-accent)}
+.navbtn.on,.navbtn.on:hover{background:var(--bg-selected);color:var(--icon-strong)}
 
-.stage.light .hud b{color:var(--text-2)}
-.stage.light .empty b{color:var(--text)}
+.stage.light .hud{color:var(--stage-text-light)}
+.stage.light .hud b{color:var(--canvas)}
+.stage.light .empty{color:var(--stage-text-light)}
+.stage.light .empty b{color:var(--canvas)}
 
-dialog{border:0;border-radius:var(--r3);background:var(--bg-panel);padding:0;max-width:min(680px,92vw);width:100%}
+dialog{border:0;border-radius:var(--r4);background:var(--bg-raised);color:var(--text);box-shadow:var(--shadow-float);padding:0;max-width:min(680px,92vw);width:100%}
 dialog::backdrop{background:var(--scrim)}
 dialog .dh{padding:14px 16px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;font-size:12px;letter-spacing:.12em;color:var(--text-2)}
 dialog textarea{border-radius:0;min-height:300px;font-size:12px}
