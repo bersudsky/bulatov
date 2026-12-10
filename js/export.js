@@ -126,7 +126,6 @@ function copySvg(){
     showMessage(ok ? 'SVG copied' : 'Copy failed', ok ? 'info' : 'error', 1600);
   });
 }
-document.getElementById('btnCopySvg').addEventListener('click', copySvg);
 document.addEventListener('keydown', function(ev){
   if((ev.metaKey || ev.ctrlKey) && ev.shiftKey && ev.code === 'KeyC' && !(ev.target.closest && ev.target.closest('input,textarea,dialog'))){
     ev.preventDefault(); copySvg();

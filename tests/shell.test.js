@@ -99,3 +99,12 @@ test('one row class for list rows: layers, states and the font menu', () => {
   assert.ok(/class="row fm-row/.test(js), 'font menu');
   assert.ok(/\.row\s*\{[^}]*height:\s*var\(--row\)/.test(css('controls.css')));
 });
+test('every element a script asks for by a fixed id is in index.html', () => {
+  const ids = new Set([...html.matchAll(/\bid="([^"]+)"/g)].map(m => m[1]));
+  const missing = [];
+  fs.readdirSync(path.join(root, 'js')).forEach(f => {
+    const src = fs.readFileSync(path.join(root, 'js', f), 'utf8');
+    [...src.matchAll(/getElementById\('([A-Za-z0-9_-]+)'\)/g)].forEach(m => { if(!ids.has(m[1])) missing.push(f + ': ' + m[1]); });
+  });
+  assert.deepEqual(missing, []);
+});
