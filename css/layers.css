@@ -17,8 +17,7 @@
 /* Blocks: a block row over its indented members; Group, then the settings of the block. */
 .lyr.grp .lyrname{font-weight:500}
 .lyr.member{padding-left:calc(var(--s2) + var(--s4))}
-.layerbtns{display:flex;gap:var(--s2);margin-top:var(--s2)}
-.layerbtns .btn{flex:1}
+.lyrhint{margin:var(--s2) 0 0;padding:0 var(--s2);color:var(--text-3)}
 .blockrow{display:grid;grid-template-columns:1fr 1fr;gap:var(--s2)}
 .blockrow[hidden]{display:none}
 .blockrow .ctl,.blockrow .seg{margin:0}

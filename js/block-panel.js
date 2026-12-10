@@ -1,11 +1,10 @@
-/* The block in the panels: Group in the layers list, the Block section (auto layout, gap, alignment, ungroup) in the inspector. */
+/* The block in the inspector: the Block section (auto layout, gap, alignment, ungroup). Group is on the contextual bar. */
 "use strict";
 
 /* ---------- блок в панели ---------- */
 var blockGap = document.getElementById('blockGap');
 var blockAlign = document.getElementById('blockAlign');
 var blockAuto = document.getElementById('blockAuto');
-var groupBtn = document.getElementById('layerGroup');
 
 /* блок, чьи настройки в панели: выделенный или тот, внутри которого стоят */
 function panelBlock(){ return blockById(currentBlock()); }
@@ -15,7 +14,6 @@ function syncBlockUI(){
   syncModeUI();
   syncExportButtons();
   var b = panelBlock();
-  groupBtn.disabled = !canGroup(selected());
   if(b){
     blockAuto.checked = b.auto;
     document.getElementById('blockTune').hidden = !b.auto;
@@ -53,5 +51,4 @@ blockAuto.addEventListener('change', function(){
   finishTyping(); setAuto(b.id, blockAuto.checked);
   syncUI(); settle();
 });
-groupBtn.addEventListener('click', function(){ groupSelection(); });
 document.getElementById('blockUngroup').addEventListener('click', function(){ ungroupSelection(); });

@@ -27,3 +27,21 @@ test('a member row is marked as a member and a block row carries the block id', 
   const html = c.layerRowsHTML();
   assert.ok(html.includes('data-blk="b1"') && html.includes('class="row lyr member') && html.includes('href="#i-block"'));
 });
+
+const page = require('fs').readFileSync(__dirname + '/../index.html', 'utf8');
+const left = page.slice(page.indexOf('id="leftPanel"'), page.indexOf('<main'));
+test('the left panel has no add layer button and no Group button', () => {
+  assert.equal(left.includes('id="layerAdd"'), false);
+  assert.equal(/>\s*Add layer\s*</.test(left), false);
+  assert.equal(left.includes('id="layerGroup"'), false);
+  assert.equal(/>\s*Group\s*</.test(left), false);
+});
+test('with one layer the list says how to add text: the Text tool, T', () => {
+  const c = setup(['js/icons.js','js/field-fonts.js','js/layers-panel.js']);
+  assert.match(c.layerRowsHTML(), /Text tool.*\bT\b/);
+  c.addLayer(400);
+  assert.equal(/Text tool/.test(c.layerRowsHTML()), false);
+});
+test('the set button reads Mirrored set', () => {
+  assert.match(left, /id="presetMirror"[^>]*>Mirrored set</);
+});

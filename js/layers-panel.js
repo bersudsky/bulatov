@@ -1,4 +1,4 @@
-/* Layers list in the panel: blocks with their members; select, show or hide, duplicate, delete, add, drag. */
+/* Layers list in the panel: blocks with their members; select, show or hide, duplicate, delete, drag. Layers are added with the Text tool. */
 "use strict";
 
 /* ---------- список слоёв ---------- */
@@ -32,7 +32,7 @@ function layerRowsHTML(){
       '<span class="lyrtype">'+icon('type')+'</span>'+
       '<button type="button" class="lyrname" data-act="pick">'+escHtml(layerName(r))+'</button>'+
       rowButtons(shown, 'layer', last)+'</div>';
-  }).join('');
+  }).join('') + (last ? '<p class="hint lyrhint">To add text, choose the Text tool (T) and click the canvas.</p>' : '');
 }
 /* перестраивается, только когда что-то в списке изменилось: вызывается на каждой отрисовке */
 function buildLayerRows(){
@@ -47,7 +47,7 @@ function newLayerY(){
 }
 function layersChanged(){ pruneSelection(); resetSelection(); syncUI(); settle(); }
 function pushLayerStep(step){ pushUndo(JSON.stringify(step)); }
-/* Единый путь рождения слоя: «+» в списке и Enter при наборе. keepBlock — остаться в блоке выбранного
+/* Единый путь рождения слоя: инструмент Text и Enter при наборе. keepBlock — остаться в блоке выбранного
    слоя, даже если выбран не вход в него. Возвращает запись; выделение уже на ней. */
 function addLayerBelow(keepBlock, text){
   ensureLayers();
@@ -139,4 +139,4 @@ layerHost.addEventListener('click', function(ev){
 });
 function rowRef(row){ return row.dataset.blk ? {blk:row.dataset.blk} : {uid:row.dataset.uid}; }
 reorderable(layerHost, {row:'.lyr', skip:'.lyrbtn', move:function(from, to){ dragRows(rowRef(from), rowRef(to)); }});
-document.getElementById('layerAdd').addEventListener('click', function(){ addLayerAction(); });
+
