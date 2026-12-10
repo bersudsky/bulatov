@@ -3,3 +3,4 @@
   border-radius:var(--r4);background:var(--bg-raised);color:var(--text);box-shadow:var(--shadow-float);cursor:default}
 .gpop[hidden],.gpop [hidden]{display:none}
 .gpop .btn{flex:0 0 auto}
+.gpop .ctl{margin:0}

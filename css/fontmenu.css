@@ -15,6 +15,8 @@
 .row.fm-row:hover,.row.fm-row.active{background:var(--bg-hover)}
 .row.fm-row.on{background:none;color:var(--accent-text)}
 .row.fm-row.on.active,.row.fm-row.on:hover{background:var(--bg-hover)}
+.row.fm-cmd{display:flex;align-items:center;gap:var(--s2)}
+.fm-cmd .ico{color:var(--icon)}
 .fm-row:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 .fm-rm{position:absolute;right:0;top:0;display:none;align-items:center;justify-content:center;min-width:var(--control);height:100%;
   border:0;border-radius:var(--r2);background:none;color:var(--icon);padding:0 var(--s1);cursor:pointer;font-family:var(--ui);font-size:12px}

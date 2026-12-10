@@ -177,8 +177,8 @@ function openAddMenu(anchor, target){
   if(again) return;
   var el = addMenuEl = document.createElement('div');
   el.className = 'fmenu-pop small';
-  el.innerHTML = '<button type="button" class="fm-row" data-add="file">From file</button>'+
-    '<button type="button" class="fm-row" data-add="google">From Google Fonts</button>';
+  el.innerHTML = '<button type="button" class="row fm-row fm-cmd" data-add="file">'+icon('upload')+'From file</button>'+
+    '<button type="button" class="row fm-row fm-cmd" data-add="google">'+icon('globe')+'From Google Fonts</button>';
   el.addEventListener('click', function(ev){
     var row = ev.target.closest('.fm-row'); if(!row) return;
     closeAddMenu(); addFontFrom(row.dataset.add, target);

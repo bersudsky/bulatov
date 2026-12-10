@@ -2,7 +2,7 @@
 .pane{position:absolute;inset:0}
 .canvas{width:100%;height:100%;display:block;touch-action:none}
 #paneBent,#paneDivider{display:none}
-.zoomgrp{display:flex;gap:5px}
+.zoomgrp{display:flex;align-items:center;gap:var(--s1)}
 
 .stage.split #paneMain{right:calc(100% - var(--split))}
 .stage.split #paneBent{display:block;left:var(--split)}
@@ -11,7 +11,8 @@
 #paneDivider::after{content:'';position:absolute;top:0;bottom:0;left:4px;width:1px;background:var(--divider-dark)}
 .stage.light #paneDivider::after{background:var(--divider-light)}
 .stage.split .pane.active::after{content:'';position:absolute;inset:0;border:1px solid var(--accent);pointer-events:none}
-.stage.split .pane>.zoomgrp{position:absolute;right:var(--s2);bottom:var(--s2)}
+.stage.split .pane>.zoomgrp{position:absolute;right:var(--s2);bottom:var(--s2);padding:var(--s1);
+  background:var(--bg-raised);border-radius:var(--r4);box-shadow:var(--shadow-float)}
 .stage.split .navgap{display:none}
 /* над кнопками масштаба: в узкой половине строка подсказки легла бы на них */
 .stage.split .hud{justify-content:flex-start;bottom:44px}
@@ -22,3 +23,5 @@
 .stage.split.stacked #paneBent{left:0;top:var(--split)}
 .stage.split.stacked #paneDivider{top:calc(var(--split) - 4px);bottom:auto;left:0;right:0;width:auto;height:8px;cursor:row-resize}
 .stage.split.stacked #paneDivider::after{top:4px;bottom:auto;left:0;right:0;width:auto;height:1px}
+/* stacked, the island sits over the lower pane's corner: its zoom buttons stand above the island */
+.stage.split.stacked #paneBent>.zoomgrp{bottom:calc(var(--s5) + var(--bar) + var(--s3))}

@@ -131,3 +131,6 @@
 .swatch::-webkit-color-swatch-wrapper{padding:0}
 .swatch::-webkit-color-swatch{border:1px solid var(--border-strong);border-radius:var(--r1)}
 .swatch::-moz-color-swatch{border:1px solid var(--border-strong);border-radius:var(--r1)}
+/* neighbouring selected rows read as one band */
+.row.on:has(+ .row.on){border-bottom-left-radius:0;border-bottom-right-radius:0}
+.row.on + .row.on{border-top-left-radius:0;border-top-right-radius:0}
