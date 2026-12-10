@@ -26,16 +26,25 @@ function syncBlockUI(){
   syncScaleButton();
   syncInspector();
 }
+/* a scrub of the gap is one undo step */
 function setBlockGap(v, done){
   var b = panelBlock(); v = parseFloat(v); if(!b || isNaN(v)) return;
-  b.gap = v;
+  valueEdit('gap|' + b.id, [{blk:b.id, prop:'gap'}], function(){ b.gap = v; }, !done);
   if(done) settle(); else render();
+}
+/* alignment moves the block's line and sets every member's text: one undo step for all of it */
+function blockAlignStep(id, align){
+  var b = blockById(id); if(!b) return;
+  var targets = [{blk:id, prop:'align'}, {blk:id, prop:'x'}].concat(blockMembers(id).map(function(r){
+    return {uid:r.uid, prop:'align'};
+  }));
+  valueEdit('blockalign', targets, function(){ setBlockAlign(id, align); });
 }
 blockGap.addEventListener('input', function(){ setBlockGap(blockGap.value, false); });
 blockGap.addEventListener('change', function(){ setBlockGap(blockGap.value, true); });
 blockAlign.addEventListener('click', function(ev){
   var c = ev.target.closest('button'), b = panelBlock(); if(!c || !b) return;
-  finishTyping(); setBlockAlign(b.id, c.dataset.a);
+  finishTyping(); blockAlignStep(b.id, c.dataset.a);
   syncUI(); settle();
 });
 blockAuto.addEventListener('change', function(){

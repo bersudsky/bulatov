@@ -118,3 +118,27 @@ test('kerning Reset clears pairs of every selected layer, one undo restores them
   c.undo();
   assert.deepEqual(plain(['l1', 'b'].map(uid => field(c, uid).kern)), [{0:12}, {2:-5}]);
 });
+
+test('a block gap scrub is one step', () => {
+  const c = view(), id = block(c);
+  c.setAuto(id, true);
+  const gap = c.blockById(id).gap, steps = c.UNDO.length;
+  for(let i = 1; i <= 10; i++) c.setBlockGap(gap + i, false);
+  c.setBlockGap(gap + 12, true);
+  assert.equal(c.UNDO.length, steps + 1);
+  c.undo();
+  assert.equal(c.blockById(id).gap, gap);
+  c.redo();
+  assert.equal(c.blockById(id).gap, gap + 12);
+});
+test("block alignment undoes the block's and the members' alignment", () => {
+  const c = view(), id = block(c);
+  c.setAuto(id, true); c.recompute();
+  const b = c.blockById(id), was = [b.align, b.x, field(c, 'l1').align, field(c, 'b').align];
+  const to = b.align === 'left' ? 'right' : 'left';
+  c.blockAlignStep(id, to);
+  assert.deepEqual([b.align, field(c, 'l1').align, field(c, 'b').align], [to, to, to]);
+  c.undo();
+  const nb = c.blockById(id);
+  assert.deepEqual(plain([nb.align, nb.x, field(c, 'l1').align, field(c, 'b').align]), plain(was));
+});
