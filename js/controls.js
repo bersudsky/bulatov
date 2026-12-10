@@ -219,12 +219,19 @@ function syncBoxUI(){
   row.style.pointerEvents = on ? '' : 'none';
 }
 document.getElementById('resetHandles').addEventListener('click', resetDistortion);
-document.getElementById('kernReset').addEventListener('click',function(){
-  pushUndo();
-  S.lines.forEach(function(L){ L.kern = {}; });
-  kernSel = null; render();
-});
-['kern','kernMode','snap','vlock','expFrame','rulers'].forEach(function(id){
+/* font kerning and the manual pairs belong to every selected layer */
+function setFontKerning(on){
+  if(selectedUids().length) editSelected('kern', !!on);
+  else { S.kern = !!on; render(); }
+}
+function resetKerning(){
+  kernSel = null;
+  if(selectedUids().length) editSelected('pairs', {});
+  else render();
+}
+document.getElementById('kern').addEventListener('change', function(){ setFontKerning(this.checked); });
+document.getElementById('kernReset').addEventListener('click', resetKerning);
+['kernMode','snap','vlock','expFrame','rulers'].forEach(function(id){
   document.getElementById(id).addEventListener('change',function(){
     S[id]=this.checked;
     if(id==='kernMode' && !this.checked) kernSel=null;

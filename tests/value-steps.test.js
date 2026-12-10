@@ -97,3 +97,24 @@ test('Converging/Uniform undoes for a layer and for a block', () => {
     assert.deepEqual(['l1', 'b'].map(uid => rec(c, uid)[prop]), [on, on]);
   });
 });
+
+test('Font kerning with two layers selected changes both, one undo', () => {
+  const c = view(); c.SEL = ['l1', 'b'];
+  ['l1', 'b'].forEach(uid => { rec(c, uid).kern = true; });
+  const steps = c.UNDO.length;
+  c.setFontKerning(false);
+  assert.deepEqual(['l1', 'b'].map(uid => rec(c, uid).kern), [false, false]);
+  assert.equal(c.UNDO.length, steps + 1);
+  c.undo();
+  assert.deepEqual(['l1', 'b'].map(uid => rec(c, uid).kern), [true, true]);
+});
+test('kerning Reset clears pairs of every selected layer, one undo restores them', () => {
+  const c = view(); c.SEL = ['l1', 'b'];
+  field(c, 'l1').kern = {0:12}; field(c, 'b').kern = {2:-5};
+  const steps = c.UNDO.length;
+  c.resetKerning();
+  assert.deepEqual(plain(['l1', 'b'].map(uid => field(c, uid).kern)), [{}, {}]);
+  assert.equal(c.UNDO.length, steps + 1);
+  c.undo();
+  assert.deepEqual(plain(['l1', 'b'].map(uid => field(c, uid).kern)), [{0:12}, {2:-5}]);
+});

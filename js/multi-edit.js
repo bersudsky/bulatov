@@ -8,6 +8,7 @@ function fieldRead(prop){
   var L = S.lines[0];
   if(LAYER_PROPS.indexOf(prop) >= 0) return S[prop];
   if(prop === 'cap') return L.scale;
+  if(prop === 'pairs') return L.kern || {};          /* manual kerning */
   return L[prop];
 }
 function fieldWrite(prop, value){
@@ -15,6 +16,7 @@ function fieldWrite(prop, value){
   if(prop === 'kern') S.kern = !!value;
   else if(LAYER_PROPS.indexOf(prop) >= 0) S[prop] = value;
   else if(prop === 'cap') L.scale = value;
+  else if(prop === 'pairs') L.kern = JSON.parse(JSON.stringify(value || {}));   /* never shared between layers */
   else L[prop] = value;
 }
 /* a drag sends many live values and then one commit: one undo step (valueEdit in undo.js) */
