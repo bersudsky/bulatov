@@ -65,12 +65,12 @@ Open only the file for the mechanic you are changing.
 | `js/font-store.js` | Font bytes in IndexedDB (old storage as fallback), the library index, `ensureFont()`, legacy migration, startup. |
 | `js/tabs.js` | Tabs of the left panel (Layers, States). |
 | `js/layers-panel.js` | Layers list: select, show or hide, duplicate, delete, add (`addLayerBelow()`), reorder. |
-| `js/inspector-model.js` | What the right inspector shows for a selection: mode, shared or Mixed values, title, the contextual bar's verbs. Pure. |
+| `js/inspector-model.js` | What the right inspector shows for a selection: mode, its sections, shared or Mixed values, title, the contextual bar's verbs. Pure. |
 | `js/inspector.js` | Right inspector: header title (a member's block name selects the block), sections by mode, shared values, Mixed placeholders. |
 | `js/context-bar.js` | The contextual bar above the island: Edit text, Kern, Select block, Group, Ungroup, Copy SVG by selection. |
 | `js/multi-edit.js` | Editing the field of every selected layer at once, as one undo step. |
 | `js/block-panel.js` | Group button, the Block section (auto layout, gap, alignment, ungroup), greyed-out parts. |
-| `js/field-fonts.js` | Family and style pickers of a text field, shared list builders, file dialog, file drop. |
+| `js/field-fonts.js` | Family and style pickers of a text field (one family row with Mixed for a block or several layers), shared list builders, file dialog, file drop. |
 | `js/font-menu.js` | The searchable family dropdown of both font pickers (Library and Installed sections, remove from library), and the plus button's add menu. |
 | `js/presets.js` | Saved states and sets of four mirrored variations. |
 | `js/font.js` | Adding font files (several at once) to the library. |

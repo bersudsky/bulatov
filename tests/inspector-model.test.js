@@ -44,3 +44,10 @@ test('contextual bar actions for each kind of selection', () => {
   assert.deepEqual(plain(c.contextActions('many')), ['group','copy']);
   assert.deepEqual(plain(c.contextActions('document')), []);
 });
+test('inspector sections for each kind of selection', () => {
+  assert.deepEqual(plain(c.inspectorSections('field')), ['text','fill','distortion']);
+  assert.deepEqual(plain(c.inspectorSections('member')), ['text','fill','distortion']);
+  assert.deepEqual(plain(c.inspectorSections('block')), ['text','fill','block','distortion']);
+  assert.deepEqual(plain(c.inspectorSections('many')), ['text','fill']);
+  assert.deepEqual(plain(c.inspectorSections('document')), ['defaultFont','canvas','storage']);
+});

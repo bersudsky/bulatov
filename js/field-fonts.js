@@ -109,12 +109,54 @@ function chooseFieldFamily(L, key){
   var cur = fontFor(L);
   return applyFieldStyle(L, pickStyle(fam.styles, cur ? {weight:cur.weight, italic:cur.italic} : {weight:400, italic:false}));
 }
+/* ---------- the font of several layers (a block or a multiple selection) ---------- */
+/* one family key over every selected layer: '' the default font, Mixed when they differ */
+function selectionFamily(){
+  return sharedValue(selectedUids().map(function(uid){
+    var L = layerLines(layerRecord(uid))[0]; if(!L || !L.font) return '';
+    var fe = fontFor(L);
+    return fe ? familyKey(fe.family) : '?' + L.font;
+  }));
+}
+function selectionFontHTML(){
+  var shared = selectionFamily(), label = 'Mixed';
+  if(!shared.mixed){
+    var fam = allFamilies().filter(function(f){ return f.key === shared.value; })[0];
+    label = shared.value === '' ? 'Default font' : (fam ? fam.family : 'Missing font');
+  }
+  return '<div class="lfont">'+familyRowHTML(label, 'data-act="fontmenu"', 'data-act="fontadd"')+'</div>';
+}
+/* every selected layer gets the font, its own cap height kept: one undo step */
+function setSelectionFont(id, axes){
+  var uids = selectedUids(); if(!uids.length) return;
+  valueEdit('font|' + uids.join(','), uids.map(function(uid){ return {uid:uid, prop:'font'}; }), function(){
+    uids.forEach(function(uid){ withLayer(uid, function(){ putLineFont(S.lines[0], id, axes); }); });
+  });
+  kernSel = null;
+  settle(); syncFieldFont(true);
+}
+function chooseSelectionFamily(key){
+  if(key === ''){ setSelectionFont(null, null); return; }
+  var fam = allFamilies().filter(function(f){ return f.key === key; })[0]; if(!fam) return;
+  var cur = fontFor(S.lines[0]);
+  return resolveStyle(pickStyle(fam.styles, cur ? {weight:cur.weight, italic:cur.italic} : {weight:400, italic:false})).then(function(r){
+    if(!r) return;
+    var first = !DEFAULT_FONT_ID;
+    if(first) useAsDefault(FONTS[r.id], r.axes);
+    setSelectionFont(r.id, r.axes);
+    if(first) renderFontsPanel();
+  });
+}
+/* the inspector says whether its Text group is for several layers (many, block); one layer otherwise */
+var fontRowMany = false;
+function selectionFontMode(){ return fontRowMany; }
+
 /* the font row of the selected field lives in the inspector; it is drawn again only when it changed */
 var fieldFontHost = document.getElementById('fieldFontHost');
 var fieldFontHTMLNow = null;
 function syncFieldFont(force){
   if(force) fieldFontHTMLNow = null;
-  var L = S.lines[0], html = L ? fieldFontHTML(L) : '';
+  var L = S.lines[0], html = selectionFontMode() ? selectionFontHTML() : (L ? fieldFontHTML(L) : '');
   if(html === fieldFontHTMLNow || fieldFontHost.contains(document.activeElement)) return;
   fieldFontHTMLNow = html; fieldFontHost.innerHTML = html;
 }
@@ -147,7 +189,14 @@ fieldFontHost.addEventListener('change', function(ev){
 fieldFontHost.addEventListener('click', function(ev){
   var b = ev.target.closest('button'), L = S.lines[0];
   if(!b || !L || (b.dataset.act !== 'fontmenu' && b.dataset.act !== 'fontadd')) return;
-  if(b.dataset.act === 'fontadd'){ openAddMenu(b, L); return; }
+  var many = selectionFontMode();
+  if(b.dataset.act === 'fontadd'){ openAddMenu(b, many ? null : L); return; }
+  if(many){
+    var shared = selectionFamily();
+    openFontMenu(b, {current:shared.mixed ? null : shared.value, extra:[{value:'', label:'Default font'}],
+                     onPick:function(key){ chooseSelectionFamily(key); }});
+    return;
+  }
   openFieldFontMenu(b, L);
 });
 function openFieldFontMenu(button, L){

@@ -68,6 +68,7 @@
 .trow{display:flex;align-items:center;gap:var(--s2);margin:0 0 var(--s2)}
 .trow:last-child{margin-bottom:0}
 .trow .toggle{flex:1;margin:0}
+.trow .tlabel{flex:1;min-height:var(--control);display:flex;align-items:center}
 
 /* icon button: in section titles and at the end of rows */
 .hbtn{flex:0 0 auto;display:flex;align-items:center;justify-content:center;width:var(--control);height:var(--control);

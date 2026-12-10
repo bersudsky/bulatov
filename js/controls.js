@@ -249,7 +249,6 @@ function setKernMode(on){
   if(!on){ kernSel = null; clearReadout(); }
   syncUI(); render();
 }
-document.getElementById('kernMode').addEventListener('change', function(){ setKernMode(this.checked); });
 ['snap','vlock','expFrame','rulers'].forEach(function(id){
   document.getElementById(id).addEventListener('change',function(){
     S[id]=this.checked;
@@ -259,7 +258,7 @@ document.getElementById('kernMode').addEventListener('change', function(){ setKe
 
 /* ---------- сброс ---------- */
 function syncUI(){
-  ['kern','kernMode','snap','vlock','expFrame','rulers','remember'].forEach(function(id){ document.getElementById(id).checked=S[id]; });
+  ['kern','snap','vlock','expFrame','rulers','remember'].forEach(function(id){ document.getElementById(id).checked=S[id]; });
   buildLayerRows();
   syncModeUI();
   syncSkewUI();

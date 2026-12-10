@@ -28,3 +28,8 @@ function inspectorTitle(mode, names, blockName){
 var CONTEXT_ACTIONS = {field:['edit','kern','copy'], member:['edit','kern','block','copy'], block:['ungroup','copy'],
                        many:['group','copy'], document:[]};
 function contextActions(mode){ return (CONTEXT_ACTIONS[mode] || []).slice(); }
+/* sections of the right panel, by inspectorMode() */
+var INSPECTOR_SECTIONS = {field:['text','fill','distortion'], member:['text','fill','distortion'],
+                          block:['text','fill','block','distortion'], many:['text','fill'],
+                          document:['defaultFont','canvas','storage']};
+function inspectorSections(mode){ return (INSPECTOR_SECTIONS[mode] || []).slice(); }

@@ -9,8 +9,6 @@ function setTab(name){
   TABS.forEach(function(t){
     document.getElementById('tab'+t.charAt(0).toUpperCase()+t.slice(1)).hidden = (t !== name);
   });
-  /* Reset all settings живёт внизу вкладки States */
-  document.getElementById('leftFoot').hidden = (name !== 'states');
   document.querySelectorAll('#tabs .tab').forEach(function(b){ b.classList.toggle('on', b.dataset.tab === name); });
 }
 function initTabs(){

@@ -38,20 +38,28 @@ function showShared(id, shared){
 function syncInspector(){
   var mode = inspectorModeNow();
   syncInspectorTitle(mode);
-  [].forEach.call(document.querySelectorAll('[data-modes]'), function(el){
-    el.hidden = el.dataset.modes.split(' ').indexOf(mode) < 0;
+  var shown = inspectorSections(mode);
+  [].forEach.call(document.querySelectorAll('[data-sect]'), function(el){
+    el.hidden = shown.indexOf(el.dataset.sect) < 0;
   });
-  fieldFontHost.hidden = mode === 'many';
-  if(mode !== 'many') syncFieldFont();
+  fontRowMany = mode === 'many' || mode === 'block';
+  if(shown.indexOf('text') >= 0) syncFieldFont();
   /* Distortion: a member is flat and bends with its block, so only a pointer to the block is left */
   document.getElementById('distBody').hidden = mode === 'member';
   document.getElementById('memberHint').hidden = mode !== 'member';
   var owner = bendOwner();
   document.getElementById('resetHandles').disabled = !owner;
-  document.getElementById('swapColors').classList.toggle('idle', !layerFocused());
-  document.getElementById('swapColors').disabled = !layerFocused();
+  /* the colour swap touches the background too: one layer only */
+  document.getElementById('swapColors').hidden = !(mode === 'field' || mode === 'member');
+  /* in a block with auto layout the block's alignment is the one control */
+  document.getElementById('fAlign').hidden = textAlignHidden(mode);
   syncFieldCtl();
-  if(mode === 'many') showShared('inkHex', sharedFieldValue('ink'));
+  if(mode === 'many' || mode === 'block') showShared('inkHex', sharedFieldValue('ink'));
+}
+function textAlignHidden(mode){
+  var id = mode === 'block' ? focusBlock() : (mode === 'member' ? entered() : '');
+  var b = id && blockById(id);
+  return !!(b && b.auto);
 }
 /* the four field inputs show the value of the selection, or Mixed */
 function syncFieldCtl(){

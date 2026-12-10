@@ -24,10 +24,8 @@ test('setTab shows one tab body and hides the other', () => {
   assert.equal(c.currentTab(), 'states');
   assert.equal(el('tabStates').hidden, false);
   assert.equal(el('tabLayers').hidden, true);
-  assert.equal(el('leftFoot').hidden, false);
   c.setTab('layers');
   assert.equal(el('tabStates').hidden, true);
-  assert.equal(el('leftFoot').hidden, true);
 });
 test('setTab ignores a tab that does not exist', () => {
   const c = load(['js/tabs.js']);

@@ -25,8 +25,6 @@
 }
 .tab:hover{color:var(--text)}
 .tab.on{background:var(--bg-selected);color:var(--text)}
-.leftfoot{flex:0 0 auto;padding:var(--s2) var(--s3);border-top:1px solid var(--border)}
-.leftfoot[hidden]{display:none}
 /* right panel header: what is selected, and Export */
 .insphead{position:relative;overflow:visible;justify-content:space-between}
 .insptitle{flex:1;min-width:0;display:flex;align-items:center;gap:var(--s1);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -50,6 +48,8 @@
 }
 .sep{height:var(--s2)}
 .btn.full{width:100%}
+#docStorage .hint:empty{display:none}
+#resetAll{margin-top:var(--s2)}
 
 textarea{
   width:100%;min-height:62px;resize:vertical;

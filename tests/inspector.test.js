@@ -58,6 +58,56 @@ test('Swap colors lives in a section that is shown while a layer is selected', (
   const html = require('fs').readFileSync(__dirname + '/../index.html', 'utf8');
   const at = html.indexOf('id="swapColors"');
   const group = html.lastIndexOf('<div class="sect"', at);
-  const modes = html.slice(group, html.indexOf('>', group)).match(/data-modes="([^"]+)"/)[1].split(' ');
-  assert.ok(modes.includes('field'), modes.join(' '));
+  const sect = html.slice(group, html.indexOf('>', group)).match(/data-sect="([^"]+)"/)[1];
+  assert.equal(sect, 'fill');
+  const c = require('./load').load(['js/inspector-model.js']);
+  assert.ok(c.inspectorSections('field').includes('fill') && c.inspectorSections('member').includes('fill'));
+});
+
+const fs = require('fs');
+const page = fs.readFileSync(__dirname + '/../index.html', 'utf8');
+const sectOf = id => { const at = page.indexOf('id="'+id+'"'); const g = page.lastIndexOf('<div class="sect"', at);
+  return page.slice(g, page.indexOf('>', g)).match(/data-sect="([^"]+)"/)[1]; };
+test('Vertical trim and Cap to baseline live in Text; Reset all in Storage, not in States', () => {
+  assert.equal(sectOf('boxMetrics'), 'text');
+  assert.equal(sectOf('capBox'), 'text');
+  assert.equal(sectOf('resetAll'), 'storage');
+  const states = page.slice(page.indexOf('id="tabStates"'), page.indexOf('</aside>'));
+  assert.equal(states.includes('resetAll'), false);
+  assert.equal(page.includes('id="leftFoot"'), false);
+});
+test('the swap reads Swap with background and shows for one layer only', () => {
+  const {c, back, front} = two();
+  assert.ok(page.includes('>Swap with background<'));
+  c.setSelection([back]); c.syncInspector();
+  assert.equal(c.document.getElementById('swapColors').hidden, false);
+  c.setSelection([back, front]); c.syncInspector();
+  assert.equal(c.document.getElementById('swapColors').hidden, true);
+});
+test('Text alignment is hidden for an auto layout block and its members, shown without auto layout', () => {
+  const {c, back, front} = two();
+  const id = c.groupItems([back, front]);
+  c.setSelection([id]); c.syncInspector();
+  assert.equal(c.document.getElementById('fAlign').hidden, false);
+  c.setAuto(id, true);
+  c.syncInspector();
+  assert.equal(c.document.getElementById('fAlign').hidden, true);
+  c.selectLayer(front); c.syncInspector();
+  assert.equal(c.document.getElementById('fAlign').hidden, true);
+});
+test('a block shows Mixed fonts when members differ, and choosing one sets every member in one undo step', () => {
+  const {c, back, front} = two();
+  const narrow = c.DEFAULT_FONT_ID;
+  c.useWideFont(); const wide = c.DEFAULT_FONT_ID; c.setDefaultFont(narrow);
+  c.withLayer(back, () => { c.S.lines[0].font = wide; });
+  const id = c.groupItems([back, front]);
+  c.setSelection([id]); c.syncInspector();
+  assert.equal(c.selectionFamily().mixed, true);
+  assert.match(c.document.getElementById('fieldFontHost').innerHTML, />Mixed</);
+  const n = c.UNDO.length;
+  c.setSelectionFont(wide, null);
+  assert.equal(c.UNDO.length, n + 1);
+  assert.deepEqual([back, front].map(u => c.layerLines(c.layerRecord(u))[0].font), [wide, wide]);
+  c.undo();
+  assert.deepEqual([back, front].map(u => c.layerLines(c.layerRecord(u))[0].font), [wide, null]);
 });
