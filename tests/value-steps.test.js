@@ -142,3 +142,30 @@ test("block alignment undoes the block's and the members' alignment", () => {
   const nb = c.blockById(id);
   assert.deepEqual(plain([nb.align, nb.x, field(c, 'l1').align, field(c, 'b').align]), plain(was));
 });
+
+const wideId = c => c.registerFont(new TextEncoder().encode('W').buffer, 'w').id;
+test("choosing a layer's font undoes to the previous font and cap height", () => {
+  const c = view(); c.SEL = ['l1'];
+  const L = c.S.lines[0], was = plain([L.font || null, L.axes || null, L.scale]);
+  const w = wideId(c), steps = c.UNDO.length;
+  c.setFieldFont(L, w, null);
+  assert.equal(L.font, w);
+  assert.equal(c.UNDO.length, steps + 1);
+  c.undo();
+  assert.deepEqual(plain([c.S.lines[0].font || null, c.S.lines[0].axes || null, c.S.lines[0].scale]), was);
+  c.redo();
+  assert.equal(c.S.lines[0].font, w);
+});
+test("a layer's axis scrub is one step", () => {
+  const c = view(); c.SEL = ['l1'];
+  const L = c.S.lines[0], fe = c.fontFor(L);
+  fe.axes = [{tag:'wght', min:100, max:900, def:400}];
+  c.settle = c.render = () => {};                 /* the fake font cannot draw a variable instance */
+  const steps = c.UNDO.length;
+  for(let v = 410; v <= 500; v += 10) c.setFieldAxis(L, 'wght', v, true);
+  c.setFieldAxis(L, 'wght', 520, false);
+  assert.equal(c.UNDO.length, steps + 1);
+  assert.equal(L.axes.wght, 520);
+  c.undo();
+  assert.equal(c.S.lines[0].font || null, null);
+});

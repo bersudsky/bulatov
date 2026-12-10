@@ -9,6 +9,7 @@ function fieldRead(prop){
   if(LAYER_PROPS.indexOf(prop) >= 0) return S[prop];
   if(prop === 'cap') return L.scale;
   if(prop === 'pairs') return L.kern || {};          /* manual kerning */
+  if(prop === 'font') return {font:L.font || null, axes:L.axes || null, fontName:L.fontName || '', scale:L.scale};
   return L[prop];
 }
 function fieldWrite(prop, value){
@@ -16,6 +17,9 @@ function fieldWrite(prop, value){
   if(prop === 'kern') S.kern = !!value;
   else if(LAYER_PROPS.indexOf(prop) >= 0) S[prop] = value;
   else if(prop === 'cap') L.scale = value;
+  else if(prop === 'font'){
+    L.font = value.font; L.axes = value.axes; L.fontName = value.fontName; L.scale = value.scale;
+  }
   else if(prop === 'pairs') L.kern = JSON.parse(JSON.stringify(value || {}));   /* never shared between layers */
   else L[prop] = value;
 }

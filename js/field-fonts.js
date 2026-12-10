@@ -71,9 +71,10 @@ function setLineFont(i, id, axes){
 /* то же поле после ожидания: его могли переставить или удалить, а выбрать — уже другой слой */
 function setFieldFont(L, id, axes){
   var uid = fieldLayer(L); if(uid === null) return;
-  if(uid === S.layer){ setLineFont(S.lines.indexOf(L), id, axes); return; }
-  withLayer(uid, function(){ putLineFont(L, id, axes); });
-  render();
+  valueEdit('font|' + uid, [{uid:uid, prop:'font'}], function(){
+    if(uid === S.layer) setLineFont(S.lines.indexOf(L), id, axes);
+    else { withLayer(uid, function(){ putLineFont(L, id, axes); }); render(); }
+  });
 }
 /* значение пункта списка начертаний -> разобранный шрифт и координаты; установленный
    на компьютере при этом читается и попадает в библиотеку */
@@ -120,20 +121,27 @@ function syncFieldFont(force){
 fieldFontHost.addEventListener('input', function(ev){
   var inp = ev.target, v = parseFloat(inp.value);
   if(inp.dataset.f !== 'axis' || isNaN(v) || !S.lines[0]) return;
-  setFieldAxis(S.lines[0], inp.dataset.tag, v);
+  setFieldAxis(S.lines[0], inp.dataset.tag, v, true);
 });
-/* значение оси: поле «Default font» при правке получает свой шрифт, равный общему */
-function setFieldAxis(L, tag, value){
+/* значение оси: поле «Default font» при правке получает свой шрифт, равный общему.
+   live — идёт протяжка: она вся один шаг отмены, его закрывает change */
+function setFieldAxis(L, tag, value, live){
   var fe = fontFor(L); if(!fe) return;
-  if(!L.font){ L.font = fe.id; L.fontName = fontLabel(fe); L.axes = DEFAULT_AXES; }
-  L.axes = withAxis(fe, L.axes, tag, value);
+  valueEdit('axis|' + S.layer, [{uid:S.layer, prop:'font'}], function(){
+    if(!L.font){ L.font = fe.id; L.fontName = fontLabel(fe); L.axes = DEFAULT_AXES; }
+    L.axes = withAxis(fe, L.axes, tag, value);
+  }, live);
   settle();
 }
 fieldFontHost.addEventListener('change', function(ev){
   var el = ev.target, L = S.lines[0];
   if(!L) return;
   if(el.tagName === 'SELECT' && el.dataset.f === 'fontStyle') applyFieldStyle(L, el.value);
-  else if(el.tagName === 'INPUT'){ settle(); if(el.dataset.f === 'axis') syncFieldFont(true); }
+  else if(el.tagName === 'INPUT'){
+    if(el.dataset.f === 'axis' && !isNaN(parseFloat(el.value))) setFieldAxis(L, el.dataset.tag, parseFloat(el.value), false);
+    else settle();
+    if(el.dataset.f === 'axis') syncFieldFont(true);
+  }
 });
 /* the menus open from a click; the file dialog opens from a menu click, which the browser also allows */
 fieldFontHost.addEventListener('click', function(ev){
