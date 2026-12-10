@@ -4,7 +4,7 @@ const {load, plain} = require('./load');
 const {fakeFont} = require('./fakes');
 const FILES = ['js/state.js','js/util.js','js/layers.js','js/undo.js','js/selection-math.js','js/selection.js','js/block-math.js','js/block.js','js/bend.js','js/editor.js','js/colors.js','js/geometry.js','js/font-library.js','js/metrics.js','js/layout.js',
   'js/curves.js','js/render.js','js/overlay.js','js/panes.js','js/rulers.js','js/guide-math.js','js/guides.js','js/guide-popup.js','js/guide-sets.js','js/handles.js',
-  'js/reorder.js','js/lines-panel.js','js/field-fonts.js','js/leading.js','js/resize.js','js/boxes.js','js/caret.js','js/layers-view.js','js/layers-panel.js'];
+  'js/reorder.js','js/lines-panel.js','js/field-fonts.js','js/leading.js','js/resize.js','js/boxes.js','js/caret.js','js/layers-view.js','js/layers-panel.js','js/multi-edit.js'];
 
 function setup(){
   const c = load(FILES);
@@ -180,4 +180,38 @@ test('typing is off in Manual kerning', () => {
   c.S.kernMode = true;
   c.startTyping(c.S.lines[0]);
   assert.equal(c.typingActive(), false);
+});
+
+test('typed text is one undo step, and redo puts it back', () => {
+  const {c, key, type} = setup();
+  const steps = c.UNDO.length;
+  c.startTyping(c.S.lines[0]);
+  type('ABCDE'); type('ABCDEF'); type('ABCDEFG');
+  key('Escape');
+  assert.equal(c.UNDO.length, steps + 1);
+  c.undo();
+  assert.equal(c.S.lines[0].text, 'ABCD');
+  c.redo();
+  assert.equal(c.S.lines[0].text, 'ABCDEFG');
+});
+test('Enter then typing: undo takes back the new text, the new layer, then the first text', () => {
+  const {c, key, type} = setup();
+  const first = c.S.layer;
+  c.startTyping(c.S.lines[0]);
+  type('ABCDX'); key('Enter'); type('NEW'); key('Escape');
+  const added = c.S.layer;
+  assert.notEqual(added, first);
+  c.undo();
+  assert.equal(c.layerRecord(added) && (added === c.S.layer ? c.S.lines : c.layerRecord(added).lines)[0].text, '');
+  c.undo();
+  assert.equal(c.layerRecord(added), null);
+  c.undo();
+  assert.equal((first === c.S.layer ? c.S.lines : c.layerRecord(first).lines)[0].text, 'ABCD');
+});
+test('typing that changes nothing adds no step', () => {
+  const {c, key, type} = setup();
+  const steps = c.UNDO.length;
+  c.startTyping(c.S.lines[0]);
+  type('ABCDE'); type('ABCD'); key('Escape');
+  assert.equal(c.UNDO.length, steps);
 });

@@ -54,8 +54,18 @@ function selectTyped(anchor, head){
 }
 
 /* ---------- начало и конец ---------- */
+/* what was typed into one field in one session is one undo step: the text it started with is kept
+   until the session leaves that field */
+function flushTypedText(t){
+  var w = t && t.was; if(!w) return;
+  t.was = null;
+  if(t.field.text === w.text || !layerRecord(w.uid)) return;
+  pushUndo(JSON.stringify({op:'fields', entries:[{uid:w.uid, prop:'text', was:w.text}]}));
+}
 function editField(L){
+  flushTypedText(typing);
   typing.field = L; typing.wantX = null;
+  typing.was = {uid:S.layer, text:L.text};
   typeProxy.value = L.text;
   typeProxy.focus({preventScroll:true});
 }
@@ -77,6 +87,7 @@ function endTyping(){
   typing = null;
   clearTimeout(refineTimer); roughTyping = false;
   typeProxy.blur();
+  flushTypedText(t);
   dropEmptyAdded(t.added);
   render();
   return true;
@@ -114,6 +125,7 @@ function typingDoubleClick(p){
    набор переходит в него. selectLayer кончает набор, поэтому на время он снимается */
 function typeNewField(){
   var t = typing, prev = S.layer;
+  flushTypedText(t);
   typing = null;
   var r = addLayerBelow(true, '');
   typing = t;
