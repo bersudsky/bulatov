@@ -33,6 +33,11 @@
 .navbtn:disabled:hover{background:none;color:var(--icon)}
 .navbtn.open{background:var(--bg-hover);color:var(--icon-strong)}
 .navbtn:focus-visible,.zoomval:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+/* contextual bar: verbs for the selection, icon plus word */
+.ctxbar .navbtn{padding:0 var(--s3) 0 var(--s2);color:var(--text-2)}
+.ctxbar .navbtn .ico{width:var(--icon-size);height:var(--icon-size)}
+.ctxbar .navbtn:hover{color:var(--text)}
+.ctxbar .navbtn.on{color:var(--text)}
 /* Canvas / Split: a well of its own */
 .well{display:flex;gap:2px;padding:2px;background:var(--bg-field);border-radius:var(--r3)}
 .well .navbtn{height:calc(var(--tool) - 4px);border-radius:var(--r2);color:var(--text-2)}

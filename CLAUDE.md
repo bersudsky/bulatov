@@ -64,8 +64,9 @@ Open only the file for the mechanic you are changing.
 | `js/font-store.js` | Font bytes in IndexedDB (old storage as fallback), the library index, `ensureFont()`, legacy migration, startup. |
 | `js/tabs.js` | Tabs of the left panel (Layers, States). |
 | `js/layers-panel.js` | Layers list: select, show or hide, duplicate, delete, add (`addLayerBelow()`), reorder. |
-| `js/inspector-model.js` | What the right inspector shows for a selection: mode, shared or Mixed values, title. Pure. |
+| `js/inspector-model.js` | What the right inspector shows for a selection: mode, shared or Mixed values, title, the contextual bar's verbs. Pure. |
 | `js/inspector.js` | Right inspector: sections by mode, shared values, Mixed placeholders. |
+| `js/context-bar.js` | The contextual bar above the island: Edit text, Kern, Select block, Group, Ungroup, Copy SVG by selection. |
 | `js/multi-edit.js` | Editing the field of every selected layer at once, as one undo step. |
 | `js/block-panel.js` | Group button, the Block section (auto layout, gap, alignment, ungroup), greyed-out parts. |
 | `js/field-fonts.js` | Family and style pickers of a text field, shared list builders, file dialog, file drop. |

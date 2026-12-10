@@ -25,6 +25,7 @@ function syncBlockUI(){
   syncSkewUI();
   syncToolButtons();
   syncInspector();
+  syncContextBar();
 }
 /* a scrub of the gap is one undo step */
 function setBlockGap(v, done){

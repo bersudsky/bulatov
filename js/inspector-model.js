@@ -24,3 +24,7 @@ function inspectorTitle(mode, names, blockName){
   if(mode === 'member') return blockName + ' / ' + names[0];
   return names[0];
 }
+/* verbs of the contextual bar above the island, by inspectorMode() */
+var CONTEXT_ACTIONS = {field:['edit','kern','copy'], member:['edit','kern','block','copy'], block:['ungroup','copy'],
+                       many:['group','copy'], document:[]};
+function contextActions(mode){ return (CONTEXT_ACTIONS[mode] || []).slice(); }

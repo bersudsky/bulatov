@@ -37,3 +37,10 @@ test('titles: Document, N layers, block breadcrumb', () => {
   assert.equal(c.inspectorTitle('field', ['Kazan'], ''), 'Kazan');
   assert.equal(c.inspectorTitle('block', [], 'Block 1'), 'Block 1');
 });
+test('contextual bar actions for each kind of selection', () => {
+  assert.deepEqual(plain(c.contextActions('field')), ['edit','kern','copy']);
+  assert.deepEqual(plain(c.contextActions('member')), ['edit','kern','block','copy']);
+  assert.deepEqual(plain(c.contextActions('block')), ['ungroup','copy']);
+  assert.deepEqual(plain(c.contextActions('many')), ['group','copy']);
+  assert.deepEqual(plain(c.contextActions('document')), []);
+});
