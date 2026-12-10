@@ -148,7 +148,7 @@ function wireRename(el, pr){
 }
 function singleRow(pr,i){
   var r=document.createElement('div');
-  r.className='prow';
+  r.className='row prow';
   r.innerHTML='<button class="papply" title="Apply state">'+presetIcon(pr.state, pr.ar, pr.boxes)+'</button>'+
     '<input class="pname" spellcheck="false" title="Rename state">'+
     '<button class="pdel" title="Delete state" aria-label="Delete state">'+icon('trash')+'</button>';

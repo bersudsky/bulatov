@@ -15,7 +15,7 @@ function blockShown(id){
 }
 function blockRowHTML(id){
   var shown = blockShown(id);
-  return '<div class="lyr grp'+(selected().indexOf(id) >= 0 ? ' on' : '')+(shown ? '' : ' off')+'" data-blk="'+escHtml(id)+'">'+
+  return '<div class="row lyr grp'+(selected().indexOf(id) >= 0 ? ' on' : '')+(shown ? '' : ' off')+'" data-blk="'+escHtml(id)+'">'+
     '<span class="lyrtype">'+icon('block')+'</span>'+
     '<button type="button" class="lyrname" data-act="pick">'+blockLabel(id)+'</button>'+
     rowButtons(shown, 'block', blockMembers(id).length === S.layers.length)+'</div>';
@@ -28,7 +28,7 @@ function layerRowsHTML(){
     var out = r.uid === S.layer, shown = out || r.visible, uid = escHtml(r.uid), blk = blkOf(r);
     var head = blk && blk !== block ? blockRowHTML(blk) : '';
     block = blk;
-    return head+'<div class="lyr'+(blk ? ' member' : '')+(selected().indexOf(r.uid) >= 0 ? ' on' : '')+(shown ? '' : ' off')+'" data-uid="'+uid+'">'+
+    return head+'<div class="row lyr'+(blk ? ' member' : '')+(selected().indexOf(r.uid) >= 0 ? ' on' : '')+(shown ? '' : ' off')+'" data-uid="'+uid+'">'+
       '<span class="lyrtype">'+icon('type')+'</span>'+
       '<button type="button" class="lyrname" data-act="pick">'+escHtml(layerName(r))+'</button>'+
       rowButtons(shown, 'layer', last)+'</div>';

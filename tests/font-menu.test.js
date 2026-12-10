@@ -28,6 +28,6 @@ test('search ignores case and outer spaces, and finds Cyrillic names', () => {
 });
 test('the current family is marked, names are escaped', () => {
   const h = html({});
-  assert.match(h, /class="fm-row on"[^>]*aria-selected="true"[^>]*data-value="zed"/);
+  assert.match(h, /class="row fm-row on"[^>]*aria-selected="true"[^>]*data-value="zed"/);
   assert.ok(h.includes('Zed &quot;Q&quot; &lt;i>'));
 });

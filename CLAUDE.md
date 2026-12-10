@@ -189,3 +189,7 @@ load `appFiles()` from `tests/load.js`, which reads the script list from `index.
 - Colours come from tokens (`css/tokens.css`) or `chrome()`; no raw hex or `rgb()` in other stylesheets. Panels, island
   and popovers are dark (`--bg-panel`); fills and lines are white at low alpha over it. Blue only for selection, focus,
   checked and the one primary button; active tools, segments and list rows use the neutral `--bg-selected`.
+- One control kit (`css/controls.css`): `.ctl` number field (24px, icon or short label left that scrubs, unit right,
+  `.ctlgrid` puts two to a row), `.seg` segmented (words or icons), `.row` list row (28px), `.toggle` checkbox row,
+  `.hbtn` icon button, `.btn` (primary, `ghost`, `danger`). Panel sections are `.sect` with an `h2.sect-h` 32px title row,
+  icon actions on its right. Number fields are text inputs (`inputmode="decimal"`): decimals always with a dot.

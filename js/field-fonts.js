@@ -31,10 +31,10 @@ var AXIS_NAMES = {wght:'Weight', wdth:'Width', slnt:'Slant', ital:'Italic', opsz
 function axisChipsHTML(entry, axes, attrs){
   if(!entry || !entry.axes || !entry.axes.length) return '';
   var cur = effectiveCoords(entry, axes);
-  return '<div class="lax">'+axesInOrder(entry).slice(0, 6).map(function(a){
+  return '<div class="ctlgrid lax">'+axesInOrder(entry).slice(0, 6).map(function(a){
     var label = a.name || AXIS_NAMES[a.tag] || a.tag;
-    return '<label class="lchip" title="'+escHtml(label)+' ('+escHtml(a.tag)+')"><span>'+escHtml(label)+'</span>'+
-      '<input class="num" '+attrs+' data-tag="'+escHtml(a.tag)+'" type="number" step="1" min="'+a.min+'" max="'+a.max+
+    return '<label class="ctl" title="'+escHtml(label)+' ('+escHtml(a.tag)+'), '+a.min+' to '+a.max+'"><span class="cico clabel">'+escHtml(label)+'</span>'+
+      '<input class="num" '+attrs+' data-tag="'+escHtml(a.tag)+'" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" step="1" min="'+a.min+'" max="'+a.max+
       '" value="'+(Math.round(cur[a.tag]*100)/100)+'"></label>';
   }).join('')+'</div>';
 }

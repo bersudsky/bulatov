@@ -1,5 +1,4 @@
-/* Side panel, sections, font card, Advanced, sliders, segmented controls. */
-/* ---------- панели: слева Layers и States, справа инспектор ---------- */
+/* Side panels: bars, tabs, sections with a 32px title row, scrollbars. */
 .panel{
   width:var(--panel-w);flex:0 0 var(--panel-w);
   background:var(--bg-panel);color:var(--text);
@@ -7,89 +6,44 @@
 }
 .panel.left{border-right:1px solid var(--border)}
 .panel.inspector{border-left:1px solid var(--border)}
-.tabbody,.inspbody{flex:1;min-height:0;overflow-y:auto;padding:0 var(--s3)}
+.tabbody,.inspbody{flex:1;min-height:0;overflow-y:auto;padding:0 var(--s3);scrollbar-width:thin;scrollbar-color:var(--border-strong) transparent}
 .tabbody[hidden]{display:none}
 .tabbody::-webkit-scrollbar,.inspbody::-webkit-scrollbar{width:8px}
-.tabbody::-webkit-scrollbar-thumb,.inspbody::-webkit-scrollbar-thumb{background:var(--border-strong);border-radius:var(--r3)}
+.tabbody::-webkit-scrollbar-thumb,.inspbody::-webkit-scrollbar-thumb{background:var(--border-strong);border-radius:var(--r3);
+  border:2px solid var(--bg-panel)}
 .bar{
   height:var(--bar);flex:0 0 var(--bar);display:flex;align-items:center;gap:var(--s2);
-  padding:0 var(--s3);border-bottom:1px solid var(--border);font-size:12px;font-weight:500;
+  padding:0 var(--s3);border-bottom:1px solid var(--border);font-size:var(--fs);font-weight:500;color:var(--text);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }
-.brand-ico{width:20px;height:20px;border-radius:5px;display:block;flex:0 0 auto}
-.tabs{display:flex;align-items:center;gap:var(--s1);height:32px;flex:0 0 32px;padding:0 var(--s3);border-bottom:1px solid var(--border)}
+.brand-ico{width:20px;height:20px;border-radius:var(--r2);display:block;flex:0 0 auto}
+.tabs{display:flex;align-items:center;gap:var(--s1);height:var(--bar);flex:0 0 var(--bar);padding:0 var(--s2);border-bottom:1px solid var(--border)}
 .tab{
-  height:var(--control);padding:0 var(--s2);border:0;border-radius:var(--r1);background:none;
-  font-family:var(--ui);font-size:12px;font-weight:400;color:var(--text-2);cursor:pointer;
+  height:var(--control);padding:0 var(--s2);border:0;border-radius:var(--r2);background:none;
+  font-family:var(--ui);font-size:var(--fs);font-weight:500;color:var(--text-3);cursor:pointer;
+  transition:background var(--fast),color var(--fast);
 }
 .tab:hover{color:var(--text)}
-.tab.on{background:var(--bg-field);color:var(--text);font-weight:500}
-.leftfoot{flex:0 0 auto;padding:var(--s3);border-top:1px solid var(--border)}
+.tab.on{background:var(--bg-selected);color:var(--text)}
+.leftfoot{flex:0 0 auto;padding:var(--s2) var(--s3);border-top:1px solid var(--border)}
 .leftfoot[hidden]{display:none}
 .inspexport{flex:0 0 auto;border-top:1px solid var(--border);padding:0 var(--s3) var(--s3)}
-.inspexport .group{padding-bottom:var(--s2)}
+.inspexport .sect{padding-bottom:var(--s2)}
 
-/* раздел: 8 сверху, 16 снизу, линия во всю ширину между разделами */
-.group{margin:0 calc(var(--s3) * -1);padding:var(--s2) var(--s3) var(--s4)}
-.group + .group{border-top:1px solid var(--border)}
-.group > h2{
-  margin:0 0 var(--s2);min-height:var(--control);font-size:12px;font-weight:500;color:var(--text);
-  display:flex;justify-content:space-between;align-items:center;
+/* section: full-width hairlines, 12px sides, a 32px title row with icon actions on the right */
+.sect{margin:0 calc(var(--s3) * -1);padding:var(--s1) var(--s3) var(--s3)}
+.sect + .sect{border-top:1px solid var(--border)}
+.sect-h{
+  margin:0;height:var(--pitch);font-size:var(--fs);font-weight:500;color:var(--text);
+  display:flex;justify-content:space-between;align-items:center;gap:var(--s2);
 }
-
-.adv{margin-top:var(--s2)}
-.adv > *:last-child{margin-bottom:0}
 .sep{height:var(--s2)}
 .btn.full{width:100%}
-.adv > summary{
-  list-style:none;cursor:pointer;display:flex;align-items:center;gap:6px;
-  height:40px;padding:0 12px;border-radius:var(--r3);
-  font-size:14px;color:var(--text-2);user-select:none;
-}
-.adv > summary::-webkit-details-marker{display:none}
-.adv > summary::after{
-  content:"";width:7px;height:7px;margin-top:-3px;
-  border-right:1.8px solid currentColor;border-bottom:1.8px solid currentColor;
-  transform:rotate(45deg);transition:transform .15s;
-}
-.adv > summary:hover{background:var(--bg-field);color:var(--text)}
-.adv[open] > summary{color:var(--text)}
-.adv[open] > summary::after{transform:rotate(-135deg);margin-top:2px}
-.adv > .toggle{margin-top:var(--s2)}
 
 textarea{
   width:100%;min-height:62px;resize:vertical;
-  font-family:var(--ui);font-size:12px;line-height:1.45;
-  padding:var(--s2) var(--s3);border:0;border-radius:var(--r3);background:var(--bg-field);color:var(--text);
+  font-family:var(--ui);font-size:var(--fs);line-height:1.45;
+  padding:var(--s2) var(--s3);border:0;border-radius:var(--r2);background:var(--bg-field);color:var(--text);
 }
-/* фокус подсвечивает саму плашку, а не поле внутри неё, и повторяет её скругление */
 textarea:focus,input:focus,select:focus{outline:none}
-.memrow:has(.tinput:focus),
-.lchip:has(.num:focus){box-shadow:inset 0 0 0 1px var(--accent)}
-
-/* поле с числом: значок слева, им же можно тянуть значение */
-.ctl{
-  display:flex;align-items:center;gap:var(--s2);height:var(--control);margin:0 0 var(--s2);
-  padding:0 var(--s2);background:var(--bg-field);border-radius:var(--r1);cursor:default;
-}
-.ctl:last-child{margin-bottom:0}
-.ctl:has(.num:focus){box-shadow:inset 0 0 0 1px var(--accent)}
-.cico{display:flex;align-items:center;flex:0 0 auto;color:var(--icon);cursor:ew-resize}
-.ico{width:var(--icon-size);height:var(--icon-size);flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:1;
-  stroke-linecap:round;stroke-linejoin:round}
-.num{
-  flex:1;min-width:0;width:auto;text-align:left;font-family:var(--ui);font-size:12px;font-weight:400;
-  border:0;background:none;padding:0;color:var(--text);
-  font-variant-numeric:tabular-nums;-moz-appearance:textfield;appearance:textfield;cursor:ew-resize;
-}
-.num::-webkit-outer-spin-button,.num::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
-.num:focus{cursor:text;outline:none}
-
-.seg{display:flex;height:var(--control);background:var(--bg-field);border-radius:var(--r2);padding:2px;gap:2px}
-.seg button{
-  flex:1;padding:0;border:0;border-radius:var(--r1);
-  background:none;font-family:var(--ui);font-size:12px;font-weight:400;
-  color:var(--text-2);cursor:pointer;transition:background .12s,color .12s;
-}
-.seg button:hover{color:var(--text)}
-.seg button.on{background:var(--bg-selected);color:var(--text)}
-.seg button.on:hover{color:var(--text)}
+::selection{background:var(--bg-accent);color:var(--text)}

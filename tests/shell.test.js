@@ -50,7 +50,7 @@ test('no text-transform:uppercase and no tracked caps in the stylesheets', () =>
   });
 });
 test('number inputs use tabular figures', () => {
-  assert.ok(/\.num\s*\{[^}]*font-variant-numeric:\s*tabular-nums/.test(allCss().map(x => x[1]).join('\n')));
+  assert.ok(/\.num[^{]*\{[^}]*font-variant-numeric:\s*tabular-nums/.test(allCss().map(x => x[1]).join('\n')));
 });
 test('section titles are sentence case in index.html', () => {
   const titles = [...html.matchAll(/<h2[^>]*>([^<]+)</g)].map(m => m[1].trim());
@@ -61,4 +61,42 @@ test('no all-caps words in the interface text of index.html', () => {
   const body = html.split('<!-- icons:end -->')[1].replace(/<[^>]+>/g, ' ');
   const caps = (body.match(/\b[A-Z]{3,}\b/g) || []).filter(w => !['SVG','PNG','OFL','UFL'].includes(w));
   assert.deepEqual(caps, []);
+});
+
+const allJs = () => fs.readdirSync(path.join(root, 'js')).map(f => fs.readFileSync(path.join(root, 'js', f), 'utf8')).join('\n');
+test('no .lchip, .adv, .seg.mini or 40px rows in markup, scripts or stylesheets', () => {
+  const src = html + allJs() + allCss().map(x => x[1]).join('\n');
+  ['lchip', 'class="adv"', '<details', 'seg mini', '.seg.mini', '.adv{', '.adv >', 'gprow', 'height:40px'].forEach(w =>
+    assert.equal(src.includes(w), false, w));
+});
+test('every .num input has a title or its label has one', () => {
+  const nums = [...html.matchAll(/<input[^>]*class="num"[^>]*>/g)];
+  assert.ok(nums.length >= 7);
+  nums.forEach(m => {
+    if(/title="/.test(m[0])) return;
+    const label = html.lastIndexOf('<label', m.index), close = html.lastIndexOf('</label>', m.index);
+    assert.ok(label > close && /title="[^"]+"/.test(html.slice(label, html.indexOf('>', label))), m[0]);
+  });
+  const axis = fs.readFileSync(path.join(root, 'js/field-fonts.js'), 'utf8');
+  assert.ok(/<label class="ctl[^"]*" title=/.test(axis));
+});
+test('alignment segments use the Lucide align icons', () => {
+  ['fAlign', 'blockAlign'].forEach(id => {
+    const at = html.indexOf('id="'+id+'"'), seg = html.slice(at, html.indexOf('</span>', at));
+    ['left', 'center', 'right'].forEach(a => assert.ok(seg.includes('#i-align-'+a), id+' '+a));
+    assert.equal(/<i class/.test(seg), false, id);
+  });
+});
+test('sections are .sect with a .sect-h title row', () => {
+  const sects = (html.match(/<div class="sect"/g) || []).length;
+  assert.ok(sects >= 8);
+  assert.equal(html.includes('class="group"'), false);
+  assert.equal((html.match(/<h2 class="sect-h">/g) || []).length, (html.match(/<h2/g) || []).length);
+});
+test('one row class for list rows: layers, states and the font menu', () => {
+  const js = allJs();
+  assert.ok(/class="row lyr/.test(js) || /'row lyr/.test(js), 'layers');
+  assert.ok(/className\s*=\s*'row prow/.test(js), 'states');
+  assert.ok(/class="row fm-row/.test(js), 'font menu');
+  assert.ok(/\.row\s*\{[^}]*height:\s*var\(--row\)/.test(css('controls.css')));
 });

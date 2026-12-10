@@ -14,3 +14,6 @@ body{
   overflow:hidden;
 }
 .app{display:flex;height:100dvh}
+/* Lucide icons from the inline sprite: 16px in panels and rows */
+.ico{width:var(--icon-size);height:var(--icon-size);flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:1;
+  stroke-linecap:round;stroke-linejoin:round}

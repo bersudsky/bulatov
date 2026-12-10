@@ -25,5 +25,5 @@ test('a member row is marked as a member and a block row carries the block id', 
   c.S.blocks = [{id:'b1', auto:false}];
   c.S.layers.forEach(r => { r.blk = 'b1'; });
   const html = c.layerRowsHTML();
-  assert.ok(html.includes('data-blk="b1"') && html.includes('class="lyr member') && html.includes('href="#i-block"'));
+  assert.ok(html.includes('data-blk="b1"') && html.includes('class="row lyr member') && html.includes('href="#i-block"'));
 });

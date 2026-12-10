@@ -46,3 +46,11 @@ test('pairNum works without a range', () => {
 test('the markup has no slider left', () => {
   assert.equal(/type="range"/.test(html), false);
 });
+test('number fields are text fields: a typed comma becomes a dot', () => {
+  const c = app();
+  const t = {classList:{contains: k => k === 'num'}, value:'12,5', selectionStart:3, setSelectionRange(a){ this.at = a; }};
+  c.dotDecimal({target:t});
+  assert.equal(t.value, '12.5');
+  assert.equal(t.at, 3);
+  assert.equal(/class="num"[^>]*type="number"/.test(html), false);
+});

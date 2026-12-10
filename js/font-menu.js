@@ -9,7 +9,7 @@ function fontMenuHTML(o){
   function hit(name){ return !q || familyKey(name).indexOf(q) >= 0; }
   function row(value, label){
     var on = value === o.current;
-    return '<button type="button" tabindex="-1" role="option" class="fm-row'+(on ? ' on' : '')+'" aria-selected="'+on+
+    return '<button type="button" tabindex="-1" role="option" class="row fm-row'+(on ? ' on' : '')+'" aria-selected="'+on+
       '" data-value="'+escHtml(value)+'">'+escHtml(label)+'</button>';
   }
   function trash(f){

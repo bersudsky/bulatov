@@ -1,26 +1,25 @@
 /* Font controls: family button with plus, style list, axes. */
-.frow{display:flex;gap:var(--s2);align-items:center}
+.frow{flex:1;min-width:0;display:flex;gap:var(--s2);align-items:center}
 .ftrig{flex:1;min-width:0;display:flex;align-items:center;gap:var(--s2);height:var(--control);padding:0 var(--s2);border:0;
-  border-radius:var(--r1);background:var(--bg-field);color:var(--text);font-family:var(--ui);font-size:12px;cursor:pointer;text-align:left}
+  border-radius:var(--r2);background:var(--bg-field);color:var(--text);font-family:var(--ui);font-size:12px;cursor:pointer;text-align:left}
 .ftrig:hover{background:var(--bg-hover)}
 .ftlabel{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ftrig .ico{color:var(--icon)}
 .ficon{flex:0 0 auto;display:flex;align-items:center;justify-content:center;width:var(--control);height:var(--control);border:0;
-  border-radius:var(--r1);background:none;color:var(--icon);cursor:pointer}
+  border-radius:var(--r2);background:none;color:var(--icon);cursor:pointer}
 .ficon:hover{background:var(--bg-hover);color:var(--icon-strong)}
-.ftrig:focus-visible,.ficon:focus-visible,.fsel:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.fsel,.lstyle select{flex:1;min-width:0;height:var(--control);border:0;border-radius:var(--r1);background:var(--bg-field);color:var(--text);
+.ftrig:focus-visible,.ficon:focus-visible,.fsel:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.fsel,.lstyle select{flex:1;min-width:0;height:var(--control);border:0;border-radius:var(--r2);background:var(--bg-field);color:var(--text);
   font-family:var(--ui);font-size:12px;padding:0 var(--s2);cursor:pointer;text-overflow:ellipsis;margin-top:var(--s2);width:100%}
 .lstyle{display:flex}
 .lstyle select{margin-top:var(--s2)}
-/* оси вариативного шрифта: плашки по две в ряд */
-.lax{display:grid;grid-template-columns:1fr 1fr;gap:var(--s2);margin-top:var(--s2);flex:0 0 100%}
-.lax .lchip{height:40px}
+/* axes of a variable font: fields two to a row */
+.lax{margin-top:var(--s2);flex:0 0 100%}
 /* Google Fonts dialog */
 .gfdlg{width:min(560px,92vw);height:min(80vh,680px);flex-direction:column}
 .gfdlg[open]{display:flex}
 .gfbar{padding:var(--s3) var(--s4) 0;display:grid;gap:var(--s2)}
-.gfsearch{height:var(--control);border:0;border-radius:var(--r1);background:var(--bg-field);padding:0 var(--s2);
+.gfsearch{height:var(--control);border:0;border-radius:var(--r2);background:var(--bg-field);padding:0 var(--s2);
   font-family:var(--ui);font-size:12px;color:var(--text);width:100%}
 .gfsearch:focus-visible{outline:none;box-shadow:inset 0 0 0 1px var(--accent)}
 .gfrow2{display:flex;gap:var(--s2)}

@@ -1,5 +1,4 @@
 /* Inspector: right panel sections that follow the selection. */
 #inspector [hidden]{display:none !important}
 #memberHint{margin:0}
-#memberHint .linkbtn{margin:0 0 0 var(--s1);padding:0}
-.btn.idle,.colorrow.idle{opacity:.4}
+.inspexport .actions{grid-template-columns:1fr}

@@ -67,6 +67,16 @@ function scrubbable(inp){
   });
 }
 function scrubAll(){ document.querySelectorAll('.num').forEach(scrubbable); }
+/* number fields are text fields, so a decimal is always written with a dot: a typed comma becomes one
+   before any field's own input handler reads the value (capture phase on the document) */
+function dotDecimal(ev){
+  var t = ev.target;
+  if(!t || !t.classList || !t.classList.contains('num') || t.value.indexOf(',') < 0) return;
+  var at = t.selectionStart;
+  t.value = t.value.replace(/,/g, '.');
+  if(at !== null && t.setSelectionRange) t.setSelectionRange(at, at);
+}
+if(typeof document.addEventListener === 'function') document.addEventListener('input', dotDecimal, true);
 
 /* ---------- ввод ---------- */
 /* rangeId может быть null: у поля нет ползунка. Число — единственный ввод */
