@@ -8,7 +8,7 @@ function two(){
 }
 test('rows use icon buttons, no text labels', () => {
   const html = two().layerRowsHTML();
-  assert.ok(html.includes('href="#i-eye"') && html.includes('href="#i-trash"') && html.includes('href="#i-plane"'));
+  assert.ok(html.includes('href="#i-eye"') && html.includes('href="#i-trash"') && html.includes('href="#i-duplicate"'));
   for(const bad of ['>Hide<','>Copy<','>Show<','>×<']) assert.ok(!html.includes(bad), bad);
 });
 test('a hidden layer shows the eye-off icon', () => {

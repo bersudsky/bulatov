@@ -16,23 +16,23 @@
   pointer-events:none;justify-content:space-between;
 }
 .hud b{color:var(--stage-hud);font-weight:500}
-/* плавающая панель на холсте: светлая, по центру внизу над строкой подсказки */
+/* the island: one floating surface, 32px tool buttons, hairlines between groups */
 .nav{
   position:absolute;bottom:var(--s5);left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:var(--s1);
   padding:var(--s1);background:var(--bg-raised);border-radius:var(--r4);
   box-shadow:var(--shadow-float);
 }
 .navbtn{
-  min-width:var(--control);height:var(--control);padding:0 var(--s2);border-radius:var(--r1);
+  min-width:var(--tool);height:var(--tool);padding:0 var(--s2);border-radius:var(--r3);
   border:0;background:none;color:var(--icon);
-  font-family:var(--ui);font-size:12px;font-weight:400;cursor:pointer;
-  display:flex;align-items:center;justify-content:center;transition:background .12s,color .12s;
+  font-family:var(--ui);font-size:var(--fs);font-weight:400;font-variant-numeric:tabular-nums;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;transition:background var(--fast),color var(--fast);
 }
 .navbtn:hover{background:var(--bg-hover);color:var(--icon-strong)}
 .navbtn:active{background:var(--bg-selected)}
-.navbtn.wide{min-width:var(--row)}
+.navbtn.wide{min-width:44px}
 .navbtn:disabled{opacity:.4;pointer-events:none}
-.navgap{width:var(--s1)}
+.navgap{flex:0 0 1px;align-self:stretch;margin:var(--s1) var(--s1);background:var(--border-strong)}
 .navbtn.on,.navbtn.on:hover{background:var(--bg-selected);color:var(--icon-strong)}
 
 .stage.light .hud{color:var(--stage-text-light)}

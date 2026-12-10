@@ -26,6 +26,9 @@
  "copy": {
   "lucide": "copy"
  },
+ "duplicate": {
+  "lucide": "copy-plus"
+ },
  "eye": {
   "lucide": "eye"
  },
@@ -56,9 +59,6 @@
  "mirror": {
   "lucide": "flip-horizontal"
  },
- "plane": {
-  "lucide": "layers"
- },
  "plus": {
   "lucide": "plus"
  },
@@ -82,6 +82,9 @@
  },
  "snap": {
   "lucide": "magnet"
+ },
+ "split": {
+  "lucide": "columns-2"
  },
  "stretch": {
   "lucide": "move-horizontal"

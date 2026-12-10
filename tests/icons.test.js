@@ -29,3 +29,18 @@ test('names in tools/icons.json equal the symbols of the sprite', () => {
 test('the sprite carries the Lucide licence line', () => {
   assert.ok(html.includes('Lucide icons, ISC licence'));
 });
+const css = f => fs.readFileSync(path.join(root, 'css', f), 'utf8');
+test('sprite strokes are 1.25: 16px in panels, 18px on the island', () => {
+  assert.ok(/\.ico\s*\{[^}]*stroke-width:\s*1\.25/.test(css('base.css')));
+  assert.ok(/\.ico\s*\{[^}]*width:\s*var\(--icon-size\)/.test(css('base.css')));
+  assert.ok(/\.nav \.ico\s*\{[^}]*width:\s*var\(--icon-nav\)/.test(css('base.css')));
+  assert.equal(/stroke-width/.test(html.split('<!-- icons:start -->')[1].split('<!-- icons:end -->')[0]), false, 'no symbol sets its own stroke');
+});
+test('split view and duplicate use different symbols', () => {
+  const split = html.match(/id="btnPlane"[^>]*>.*?href="#i-([a-z0-9-]+)"/)[1];
+  const dup = fs.readFileSync(path.join(root, 'js/layers-panel.js'), 'utf8').match(/data-act="dup".*?icon\('([a-z0-9-]+)'\)/)[1];
+  assert.notEqual(split, dup);
+  assert.equal(split, 'split');
+  assert.equal(dup, 'duplicate');
+  assert.notEqual(dup, 'copy', 'Copy SVG keeps copy');
+});

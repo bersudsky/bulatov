@@ -7,7 +7,7 @@ var layerHTML = null;
 
 function rowButtons(shown, what, noDelete){
   return '<button type="button" class="lyrbtn" data-act="eye" title="Show or hide '+what+'" aria-label="Show or hide '+what+'">'+icon(shown ? 'eye' : 'eye-off')+'</button>'+
-    '<button type="button" class="lyrbtn" data-act="dup" title="Duplicate '+what+'" aria-label="Duplicate '+what+'">'+icon('plane')+'</button>'+
+    '<button type="button" class="lyrbtn" data-act="dup" title="Duplicate '+what+'" aria-label="Duplicate '+what+'">'+icon('duplicate')+'</button>'+
     '<button type="button" class="lyrbtn lyrdel" data-act="del" title="Delete '+what+'" aria-label="Delete '+what+'"'+(noDelete ? ' disabled' : '')+'>'+icon('trash')+'</button>';
 }
 function blockShown(id){
