@@ -88,12 +88,14 @@ function restoreSkew(u){
 /* undo and redo move one step between the stacks: before a step is restored, the same kind of
    snapshot is taken of what it is about to change, and that goes to the other stack */
 function undo(){
+  closeValueStep();
   if(!UNDO.length || isInteracting()) return;
   var snap = UNDO.pop();
   REDO.push(counterSnapshot(snap));
   restoreSnapshot(snap);
 }
 function redo(){
+  closeValueStep();
   if(!REDO.length || isInteracting()) return;
   var snap = REDO.pop();
   UNDO.push(counterSnapshot(snap));
@@ -108,12 +110,50 @@ function undoKey(ev){
   if(!ev.shiftKey && (ev.code === 'KeyY' || k === 'y' || k === 'Y')) return 'redo';
   return null;
 }
-/* what a fields step records: a value of a layer (read inside it, see multi-edit.js) */
+/* ---------- value steps ---------- */
+/* a target is one value: of a layer {uid, prop} (read inside it, see fieldRead in multi-edit.js),
+   of a block {blk, prop} or of the document {doc:true, prop} */
+function targetExists(t){ return !!(t.doc || (t.blk ? blockById(t.blk) : layerRecord(t.uid))); }
 function readTarget(t){
+  if(t.doc) return stepValue(S[t.prop]);
+  if(t.blk){ var b = blockById(t.blk); return b ? stepValue(b[t.prop]) : undefined; }
   if(!layerRecord(t.uid)) return undefined;
+  if(t.uid === S.layer) return stepValue(fieldRead(t.prop));
   return withLayer(t.uid, function(){ return stepValue(fieldRead(t.prop)); });
 }
-function stepValue(x){ return JSON.parse(JSON.stringify(x === undefined ? null : x)); }
+function writeTarget(t, v){
+  v = stepValue(v);
+  if(t.doc){ S[t.prop] = v; return; }
+  if(t.blk){ var b = blockById(t.blk); if(b) b[t.prop] = v; return; }
+  if(!layerRecord(t.uid)) return;
+  if(t.uid === S.layer) fieldWrite(t.prop, v);
+  else withLayer(t.uid, function(){ fieldWrite(t.prop, v); });
+}
+/* One undo step per gesture. The first call of a gesture (key) records what every target was, then
+   mutate() changes them; live calls go on, the call without live ends the gesture and pushes one
+   fields step with only what really changed. A gesture left open is closed by the next one */
+var LIVE_STEP = null;
+function valueEdit(key, targets, mutate, live){
+  if(LIVE_STEP && LIVE_STEP.key !== key) closeValueStep();
+  var entries = LIVE_STEP ? LIVE_STEP.entries : targets.map(function(t){
+    var e = stepValue(t); e.was = readTarget(t); return e;
+  });
+  if(mutate) mutate();
+  if(live){ LIVE_STEP = {key:key, entries:entries}; return false; }
+  LIVE_STEP = {key:key, entries:entries};
+  return closeValueStep();
+}
+function closeValueStep(){
+  var open = LIVE_STEP; LIVE_STEP = null;
+  if(!open) return false;
+  var changed = open.entries.filter(function(e){
+    return targetExists(e) && JSON.stringify(readTarget(e)) !== JSON.stringify(e.was);
+  });
+  if(!changed.length) return false;
+  pushUndo(JSON.stringify({op:'fields', entries:changed}));
+  return true;
+}
+function stepValue(x){ return x === undefined ? undefined : JSON.parse(JSON.stringify(x)); }
 /* the same kind of step over the same things, taken now: restoring it undoes restoring snap */
 function counterSnapshot(snap){
   var u = JSON.parse(snap);
@@ -201,7 +241,7 @@ function undoLayerStep(u){
     putBlocks(u.blocks); putLayers(u.entries);
     SEL = u.sel; INSIDE = u.inside;
   } else if(u.op === 'fields'){
-    u.entries.forEach(function(e){ withLayer(e.uid, function(){ fieldWrite(e.prop, e.was); }); });
+    u.entries.forEach(function(e){ writeTarget(e, e.was); });
   } else if(u.op === 'state'){
     Object.keys(u.state).forEach(function(k){ if(k in S && k !== 'editor') S[k] = u.state[k]; });
     adoptLayers();

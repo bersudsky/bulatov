@@ -1,0 +1,44 @@
+/* Settings that are undo steps: one step per gesture, only what changed, on every selected layer. */
+const test = require('node:test'), assert = require('node:assert/strict');
+const {setup, two, plain} = require('./layers-setup');
+const view = () => two(setup());
+const rec = (c, uid) => uid === c.S.layer ? c.S : c.layerRecord(uid);
+const field = (c, uid) => (uid === c.S.layer ? c.S.lines : c.layerRecord(uid).lines)[0];
+
+test('a live gesture is one step and a gesture back to the start is none', () => {
+  const c = view(), start = c.S.bg, steps = c.UNDO.length;
+  const set = (v, live) => c.valueEdit('bg', [{doc:true, prop:'bg'}], () => { c.S.bg = v; }, live);
+  for(let i = 0; i < 20; i++) set('#1010' + (10 + i), true);
+  set('#101040', false);
+  assert.equal(c.UNDO.length, steps + 1);
+  c.undo();
+  assert.equal(c.S.bg, start);
+  set('#202020', true); set(start, false);
+  assert.equal(c.UNDO.length, steps);
+});
+test('block and document targets restore and redo', () => {
+  const c = view();
+  const id = c.groupItems(['l1', 'b']); c.recompute();
+  const gap = c.blockById(id).gap, bg = c.S.bg;
+  c.valueEdit('x', [{blk:id, prop:'gap'}, {doc:true, prop:'bg'}],
+    () => { c.blockById(id).gap = gap + 30; c.S.bg = '#123123'; });
+  c.undo();
+  assert.deepEqual([c.blockById(id).gap, c.S.bg], [gap, bg]);
+  c.redo();
+  assert.deepEqual([c.blockById(id).gap, c.S.bg], [gap + 30, '#123123']);
+});
+test('a step of a deleted layer is skipped without error', () => {
+  const c = view();
+  const ink = c.S.ink;
+  c.valueEdit('ink', [{uid:'b', prop:'ink'}, {uid:'l1', prop:'ink'}],
+    () => { c.withLayer('b', () => { c.S.ink = '#00ff00'; }); c.S.ink = '#0000ff'; });
+  c.deleteLayer('b');
+  c.undo();
+  assert.equal(c.S.ink, ink);
+  assert.equal(c.layerRecord('b'), null);
+});
+test('editSelected pushes no step when nothing changed', () => {
+  const c = view(), steps = c.UNDO.length;
+  c.editSelected('gap', field(c, 'l1').gap);
+  assert.equal(c.UNDO.length, steps);
+});
