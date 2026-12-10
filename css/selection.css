@@ -1,3 +1,5 @@
 /* Selection: panel parts with nothing to act on, and the outlines on the canvas. */
 .idle{opacity:.4;pointer-events:none}
-.stage.spacing .canvas{cursor:grab}
+/* Space held or the Hand tool: the canvas moves wherever it is pressed, whatever is under the pointer */
+.stage.spacing .canvas,.stage.tool-hand .canvas{cursor:grab !important}
+.stage.panning .canvas{cursor:grabbing !important}

@@ -27,6 +27,8 @@ function setTool(name){
   TOOL = name;
   syncToolButtons();
   clearReadout();
+  if(name === 'text') showMessage('Click the canvas to add text, or click a layer to type in it.', 'info', 4000);
+  else if(messageText().indexOf('Click the canvas to add text') === 0) clearMessage();
   drawOverlay();
 }
 /* Hand pans from anywhere, like Space held */

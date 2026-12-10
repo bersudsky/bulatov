@@ -127,3 +127,10 @@ test('Hand drag pans and does not move the selection', () => {
   c.setTool('select');
   assert.equal(c.panHeld(), false);
 });
+test('choosing Text says what to do; leaving it clears that line', () => {
+  const c = setup(); two(c);
+  c.setTool('text');
+  assert.match(c.messageText(), /Click the canvas to add text/);
+  c.setTool('select');
+  assert.equal(c.messageText(), '');
+});

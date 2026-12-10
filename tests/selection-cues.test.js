@@ -49,3 +49,7 @@ test('css/fonts.css styles the Google Fonts rows', () => {
   const css = fs.readFileSync(path.join(root, 'css/fonts.css'), 'utf8');
   ['.lrow', '.lname', '.lnote', '.gfn', '.lrm'].forEach(sel => assert.ok(new RegExp('\\' + sel + '[^{]*\\{').test(css), sel));
 });
+test('the Hand tool shows a grab cursor over the whole canvas', () => {
+  const css = require('fs').readFileSync(require('path').join(__dirname, '..', 'css', 'selection.css'), 'utf8');
+  assert.match(css, /\.stage\.tool-hand \.canvas[^{]*\{cursor:grab/);
+});
