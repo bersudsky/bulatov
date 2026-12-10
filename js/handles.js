@@ -93,7 +93,7 @@ canvasOn('pointerdown', function(ev){
   /* drag.start — видимое место точки: замки осей держат направления экрана */
   drag.key=key; drag.start=skewUV(env0.skew, env0.box, at[0], at[1]); drag.axis=null;
   svg.setPointerCapture(ev.pointerId);
-  document.getElementById('hudDrag').innerHTML = 'POINT <b>'+key.toUpperCase()+'</b>';
+  document.getElementById('hudDrag').innerHTML = 'Point <b>'+key.toUpperCase()+'</b>';
   redrawPoints();
 });
 function startPan(ev){
@@ -178,7 +178,7 @@ canvasOn('pointermove', function(ev){
   if(!drag.key || !env.box) return;
   var h = pointTarget(toSvg(ev), ev.shiftKey);
   document.getElementById('hudDrag').innerHTML =
-    'POINT <b>'+drag.key.toUpperCase()+'</b>' + (drag.axisName ? '&nbsp;&nbsp; AXIS <b>'+drag.axisName+'</b>' : '');
+    'Point <b>'+drag.key.toUpperCase()+'</b>' + (drag.axisName ? '&nbsp;&nbsp; Axis <b>'+drag.axisName+'</b>' : '');
   if(h[0] !== env.h[drag.key][0] || h[1] !== env.h[drag.key][1]) commitStep(drag);
   env.h[drag.key] = h;
   document.getElementById('hudDrag').innerHTML +=

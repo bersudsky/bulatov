@@ -8,14 +8,14 @@
   position:absolute;inset:0;display:flex;flex-direction:column;
   align-items:center;justify-content:center;gap:var(--s2);color:var(--stage-text);text-align:center;padding:var(--s5);
 }
-.empty b{color:var(--stage-text-strong);font-size:14px;letter-spacing:.14em;font-weight:600}
-.empty p{margin:0;font-size:14px;line-height:1.6;max-width:320px}
+.empty b{color:var(--stage-text-strong);font-size:var(--fs);font-weight:500}
+.empty p{margin:0;font-size:var(--fs);line-height:1.6;max-width:320px}
 .hud{
   position:absolute;left:0;right:0;bottom:0;padding:10px 14px;
-  display:flex;gap:var(--s4);color:var(--stage-text);font-size:11px;font-weight:600;letter-spacing:.1em;
+  display:flex;gap:var(--s4);color:var(--stage-text);font-size:var(--fs);font-weight:400;font-variant-numeric:tabular-nums;
   pointer-events:none;justify-content:space-between;
 }
-.hud b{color:var(--stage-hud);font-weight:600}
+.hud b{color:var(--stage-hud);font-weight:500}
 /* плавающая панель на холсте: светлая, по центру внизу над строкой подсказки */
 .nav{
   position:absolute;bottom:var(--s5);left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:var(--s1);
@@ -42,7 +42,7 @@
 
 dialog{border:0;border-radius:var(--r4);background:var(--bg-raised);color:var(--text);box-shadow:var(--shadow-float);padding:0;max-width:min(680px,92vw);width:100%}
 dialog::backdrop{background:var(--scrim)}
-dialog .dh{padding:14px 16px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;font-size:12px;letter-spacing:.12em;color:var(--text-2)}
+dialog .dh{padding:14px 16px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:500;color:var(--text)}
 dialog textarea{border-radius:0;min-height:300px;font-size:12px}
 dialog .df{padding:12px 16px;border-top:1px solid var(--border);display:flex;gap:8px;justify-content:flex-end}
 

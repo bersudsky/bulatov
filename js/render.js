@@ -145,7 +145,7 @@ function drawPane(flat, pal){
       svg.appendChild(cur);
       var kv=(S.lines[kernSel.li].kern && S.lines[kernSel.li].kern[kernSel.j])||0;
       document.getElementById('hudDrag').innerHTML =
-        'KERNING <b>'+(kv>0?'+':'')+kv.toFixed(1)+'%</b>';
+        'Kerning <b>'+(kv>0?'+':'')+kv.toFixed(1)+'%</b>';
     }
   } else if(S.kernMode){
     document.getElementById('hudDrag').textContent='';

@@ -183,6 +183,9 @@ load `appFiles()` from `tests/load.js`, which reads the script list from `index.
 
 - Interface text is English. Never use the middle dot «·» anywhere in the UI.
 - Spacing scale is `--s1..--s5` (4/8/12/16/24); vertical gaps are 8px.
-- Type scale: 12px everywhere (`--fs`), 11px/600 uppercase for section headings, weights 400 and 600 only. Side panels are 264px (`--panel-w`).
-  One exception: ruler numbers are 9px/400.
-- Colours come from tokens (`css/tokens.css`) or `chrome()`; no raw hex or `rgb()` in other stylesheets.
+- Type: Inter (variable, `@fontsource-variable/inter` from jsDelivr, system sans as fallback), 12px everywhere (`--fs`),
+  weights 400 and 500 only. Section titles 12px/500 in sentence case; no uppercase, no tracked caps anywhere.
+  Number fields use tabular figures. Side panels are 280px (`--panel-w`). One exception: ruler numbers are 9px/400.
+- Colours come from tokens (`css/tokens.css`) or `chrome()`; no raw hex or `rgb()` in other stylesheets. Panels, island
+  and popovers are dark (`--bg-panel`); fills and lines are white at low alpha over it. Blue only for selection, focus,
+  checked and the one primary button; active tools, segments and list rows use the neutral `--bg-selected`.

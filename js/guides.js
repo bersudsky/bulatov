@@ -166,7 +166,7 @@ function dragPlain(g, p){
   var placed = placeGuide(g.axis, p);
   g.pos = placed.pos;
   guideTip = {x:p.x, y:p.y, text:guideText(g.pos), point:placed.point};
-  guideReadout('GUIDE <b>'+guideTip.text+'</b>');
+  guideReadout('Guide <b>'+guideTip.text+'</b>');
 }
 /* наклонная едет за курсором, не поворачиваясь; у букв встаёт так, чтобы пройти через точку */
 function dragSlanted(g, start, from, p){
@@ -183,7 +183,7 @@ function dragSlanted(g, start, from, p){
     }
   }
   guideTip = {x:p.x, y:p.y, text:guideText(g.angle)+'°', point:point};
-  guideReadout('GUIDE <b>'+guideText(g.angle)+'°</b>');
+  guideReadout('Guide <b>'+guideText(g.angle)+'°</b>');
 }
 /* отпустили на линейке — удалить: обычную на своей, наклонную на любой */
 function droppedOnRuler(g, ev){
@@ -249,7 +249,7 @@ overlayLayer(50, function(grp){
                      'data-stuck':''}, grp);
   }
   if(guideTip){
-    svgEl('text', {x:guideTip.x+12, y:guideTip.y-10, fill:pal.guide, 'font-size':12, 'font-weight':600}, grp)
+    svgEl('text', {x:guideTip.x+12, y:guideTip.y-10, fill:pal.guide, 'font-size':12, 'font-weight':500}, grp)
       .textContent = guideTip.text;
   }
 });

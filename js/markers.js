@@ -16,7 +16,7 @@ function sizeHandleStyle(){
 /* readout pill: white text on the handle blue */
 function labelStyle(){
   var pal = chrome();
-  return {fill:pal.labelBg, color:pal.onAccent, fontSize:12, fontWeight:600, radius:4};
+  return {fill:pal.labelBg, color:pal.onAccent, fontSize:12, fontWeight:500, radius:4};
 }
 /* index of the marker a press picks: the nearest within HIT_RADIUS, but a size handle beats any bend
    point; -1 when nothing is in reach. candidates: [{kind:'point'|'size', d}] with d in screen px */

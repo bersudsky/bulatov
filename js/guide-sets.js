@@ -137,7 +137,7 @@ function turnSession(g, rayId, ev, byMarker){
       ray.grip = (t < 0 ? -1 : 1) * Math.max(Math.abs(t), 20*unitsPerPx());
     } else if(was.x*d.x + was.y*d.y < 0) ray.grip = -ray.grip;
     guideTip = {x:p.x, y:p.y, text:guideText(ray.angle)+'°', point:to.point};
-    guideReadout('LINE <b>'+guideText(ray.angle)+'°</b>&nbsp;&nbsp; TO NEXT <b>'+guideText(rayGap(g, rayId))+'°</b>');
+    guideReadout('Line <b>'+guideText(ray.angle)+'°</b>&nbsp;&nbsp; To next <b>'+guideText(rayGap(g, rayId))+'°</b>');
   }, null, function(){
     openGuidePopup({gid:g.id, ray:rayId, pivot:null}, from);
   });
@@ -172,7 +172,7 @@ function pointSession(g, ev){
     var placed = placeMeet(g, {x:start.x+c.x-c0.x, y:start.y+c.y-c0.y});
     g.x = placed.at.x-zero.x; g.y = placed.at.y-zero.y;
     guideTip = {x:p.x, y:p.y, text:guideText(g.x)+', '+guideText(g.y), point:placed.point};
-    guideReadout('POINT OF GUIDES <b>'+guideTip.text+'</b>');
+    guideReadout('Point of guides <b>'+guideTip.text+'</b>');
   }, null, function(){
     openGuidePopup({gid:g.id, ray:null, pivot:null}, from);
   });

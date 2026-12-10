@@ -13,7 +13,7 @@
 .tabbody::-webkit-scrollbar-thumb,.inspbody::-webkit-scrollbar-thumb{background:var(--border-strong);border-radius:var(--r3)}
 .bar{
   height:var(--bar);flex:0 0 var(--bar);display:flex;align-items:center;gap:var(--s2);
-  padding:0 var(--s3);border-bottom:1px solid var(--border);font-size:12px;font-weight:600;
+  padding:0 var(--s3);border-bottom:1px solid var(--border);font-size:12px;font-weight:500;
 }
 .brand-ico{width:20px;height:20px;border-radius:5px;display:block;flex:0 0 auto}
 .tabs{display:flex;align-items:center;gap:var(--s1);height:32px;flex:0 0 32px;padding:0 var(--s3);border-bottom:1px solid var(--border)}
@@ -22,7 +22,7 @@
   font-family:var(--ui);font-size:12px;font-weight:400;color:var(--text-2);cursor:pointer;
 }
 .tab:hover{color:var(--text)}
-.tab.on{background:var(--bg-field);color:var(--text);font-weight:600}
+.tab.on{background:var(--bg-field);color:var(--text);font-weight:500}
 .leftfoot{flex:0 0 auto;padding:var(--s3);border-top:1px solid var(--border)}
 .leftfoot[hidden]{display:none}
 .inspexport{flex:0 0 auto;border-top:1px solid var(--border);padding:0 var(--s3) var(--s3)}
@@ -32,28 +32,9 @@
 .group{margin:0 calc(var(--s3) * -1);padding:var(--s2) var(--s3) var(--s4)}
 .group + .group{border-top:1px solid var(--border)}
 .group > h2{
-  margin:0 0 var(--s2);min-height:var(--control);font-size:12px;font-weight:600;color:var(--text);
+  margin:0 0 var(--s2);min-height:var(--control);font-size:12px;font-weight:500;color:var(--text);
   display:flex;justify-content:space-between;align-items:center;
 }
-
-/* загрузка шрифта */
-.drop{
-  border-radius:var(--r3);background:var(--bg-field);
-  padding:var(--s4) var(--s3);text-align:center;cursor:pointer;
-  transition:background .12s;
-}
-
-.drop strong{display:block;font-size:14px;letter-spacing:.02em;font-weight:600}
-.drop small{display:block;margin-top:var(--s2);color:var(--text-2);font-size:12px}
-.fontinfo{margin:var(--s2) 0 0;font-size:12px;line-height:1.5;color:var(--text-2);word-break:break-word}
-.fontinfo:empty{display:none}
-.drop #dropLoaded{display:block}
-.drop #dropLoaded[hidden]{display:none}
-.fsample{display:block;width:100%;height:46px;color:var(--text)}
-.fmeta{display:flex;align-items:baseline;justify-content:space-between;gap:var(--s3);margin-top:var(--s2)}
-.fname{font-size:14px;font-weight:600;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.fswap{font-size:14px;font-weight:600;color:var(--accent);flex:0 0 auto}
-.drop:hover .fswap{color:var(--accent-hover)}
 
 .adv{margin-top:var(--s2)}
 .adv > *:last-child{margin-bottom:0}
@@ -74,7 +55,6 @@
 .adv[open] > summary{color:var(--text)}
 .adv[open] > summary::after{transform:rotate(-135deg);margin-top:2px}
 .adv > .toggle{margin-top:var(--s2)}
-.fontinfo b{color:var(--text);font-weight:600}
 
 textarea{
   width:100%;min-height:62px;resize:vertical;
@@ -83,7 +63,6 @@ textarea{
 }
 /* фокус подсвечивает саму плашку, а не поле внутри неё, и повторяет её скругление */
 textarea:focus,input:focus,select:focus{outline:none}
-.ltextrow:has(.ltext:focus),
 .memrow:has(.tinput:focus),
 .lchip:has(.num:focus){box-shadow:inset 0 0 0 1px var(--accent)}
 
@@ -100,7 +79,7 @@ textarea:focus,input:focus,select:focus{outline:none}
 .num{
   flex:1;min-width:0;width:auto;text-align:left;font-family:var(--ui);font-size:12px;font-weight:400;
   border:0;background:none;padding:0;color:var(--text);
-  -moz-appearance:textfield;appearance:textfield;cursor:ew-resize;
+  font-variant-numeric:tabular-nums;-moz-appearance:textfield;appearance:textfield;cursor:ew-resize;
 }
 .num::-webkit-outer-spin-button,.num::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 .num:focus{cursor:text;outline:none}
@@ -114,4 +93,3 @@ textarea:focus,input:focus,select:focus{outline:none}
 .seg button:hover{color:var(--text)}
 .seg button.on{background:var(--bg-selected);color:var(--text)}
 .seg button.on:hover{color:var(--text)}
-.drop:hover,.drop.over{background:var(--bg-hover)}

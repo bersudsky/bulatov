@@ -117,7 +117,7 @@ function copySvg(){
   if(!s) return;
   var hud = document.getElementById('hudDrag');
   copyText(s).then(function(ok){
-    hud.innerHTML = ok ? 'SVG <b>COPIED</b>' : 'COPY <b>FAILED</b>';
+    hud.innerHTML = ok ? 'SVG <b>copied</b>' : 'Copy <b>failed</b>';
     setTimeout(function(){ if(/COPIED|FAILED/.test(hud.textContent)) hud.textContent = ''; }, 1600);
   });
 }

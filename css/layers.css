@@ -19,7 +19,7 @@
 .lyrbtn[disabled]{opacity:.35;pointer-events:none}
 .lyrname:focus-visible,.lyrbtn:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 /* Blocks: a block row over its indented members; Group, then the settings of the block. */
-.lyr.grp .lyrname{font-weight:600}
+.lyr.grp .lyrname{font-weight:500}
 .lyr.member{margin-left:var(--s3);padding-left:var(--s4)}
 .layerbtns{display:flex;gap:var(--s2)}
 .layerbtns .btn{flex:1}

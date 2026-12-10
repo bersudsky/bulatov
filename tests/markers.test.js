@@ -17,7 +17,7 @@ test('size handle is a 7px square', () => {
     {shape:'rect', size:7, fill:pal.handleFill, stroke:pal.handle, strokeWidth:1.5});
 });
 test('labelStyle is white 12px 600 on blue', () => {
-  assert.deepEqual(plain(c.labelStyle()), {fill:pal.labelBg, color:pal.onAccent, fontSize:12, fontWeight:600, radius:4});
+  assert.deepEqual(plain(c.labelStyle()), {fill:pal.labelBg, color:pal.onAccent, fontSize:12, fontWeight:500, radius:4});
 });
 test('pickMarker picks the nearest within 16', () => {
   assert.equal(c.HIT_RADIUS, 16);
