@@ -37,7 +37,7 @@ function showShared(id, shared){
 }
 function syncInspector(){
   var mode = inspectorModeNow();
-  document.getElementById('inspBar').textContent = inspectorTitleNow(mode);
+  syncInspectorTitle(mode);
   [].forEach.call(document.querySelectorAll('[data-modes]'), function(el){
     el.hidden = el.dataset.modes.split(' ').indexOf(mode) < 0;
   });
@@ -65,6 +65,18 @@ function syncFieldCtl(){
     b.classList.toggle('on', !al.mixed && b.dataset.a === al.value);
   });
 }
+/* a member's title is "Block 1 / LEFT": the block's name selects the block */
+function syncInspectorTitle(mode){
+  var el = document.getElementById('inspBar');
+  if(mode !== 'member'){ el.textContent = inspectorTitleNow(mode); return; }
+  var name = layerName(layerRecord(selectedUids()[0]));
+  el.innerHTML = '<button type="button" class="crumb" data-act="block" title="Select the block">'+escHtml(blockLabelOf(entered()))+'</button>'+
+    '<span class="crumbsep">/</span><span class="crumbname">'+escHtml(name)+'</span>';
+}
+function selectTitleBlock(){ var id = entered(); if(id) setSelection([id], ''); }
+document.getElementById('inspBar').addEventListener('click', function(ev){
+  if(ev.target.closest && ev.target.closest('[data-act="block"]')) selectTitleBlock();
+});
 document.getElementById('selectBlock').addEventListener('click', function(){
   var id = entered(); if(id) setSelection([id], '');
 });

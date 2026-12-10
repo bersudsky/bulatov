@@ -55,7 +55,8 @@ Open only the file for the mechanic you are changing.
 | `js/viewport.js` | Zoom and each pane's zoom menu, pan, keyboard shortcuts (`onKey()`), Escape (`pressEscape()`), resize. |
 | `js/handles.js` | Point dragging, snapping to whole degrees, manual kerning. |
 | `js/scale.js` | The Scale tool: dragging on the canvas scales the selected items around their centre, one undo step. |
-| `js/export.js` | SVG and PNG export of the selection, or of all visible layers. |
+| `js/export.js` | SVG and PNG export of the selection, or of all visible layers; `exportScopeLabel()` says which. |
+| `js/export-popover.js` | The right panel's Export button and its popover (scope, Bounds by frame, Download SVG, PNG ×2, Copy SVG). |
 | `js/controls.js` | Number scrubbing, sliders, toggles, skew, Reset all, `syncUI()`. |
 | `js/reorder.js` | Drag to reorder rows of the layers and text lists, on pointer events (no native drag and drop). |
 | `js/lines-panel.js` | Field size helpers: cap height in px of a field and back to its scale. |
@@ -65,7 +66,7 @@ Open only the file for the mechanic you are changing.
 | `js/tabs.js` | Tabs of the left panel (Layers, States). |
 | `js/layers-panel.js` | Layers list: select, show or hide, duplicate, delete, add (`addLayerBelow()`), reorder. |
 | `js/inspector-model.js` | What the right inspector shows for a selection: mode, shared or Mixed values, title, the contextual bar's verbs. Pure. |
-| `js/inspector.js` | Right inspector: sections by mode, shared values, Mixed placeholders. |
+| `js/inspector.js` | Right inspector: header title (a member's block name selects the block), sections by mode, shared values, Mixed placeholders. |
 | `js/context-bar.js` | The contextual bar above the island: Edit text, Kern, Select block, Group, Ungroup, Copy SVG by selection. |
 | `js/multi-edit.js` | Editing the field of every selected layer at once, as one undo step. |
 | `js/block-panel.js` | Group button, the Block section (auto layout, gap, alignment, ungroup), greyed-out parts. |

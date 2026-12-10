@@ -27,8 +27,19 @@
 .tab.on{background:var(--bg-selected);color:var(--text)}
 .leftfoot{flex:0 0 auto;padding:var(--s2) var(--s3);border-top:1px solid var(--border)}
 .leftfoot[hidden]{display:none}
-.inspexport{flex:0 0 auto;border-top:1px solid var(--border);padding:0 var(--s3) var(--s3)}
-.inspexport .sect{padding-bottom:var(--s2)}
+/* right panel header: what is selected, and Export */
+.insphead{position:relative;overflow:visible;justify-content:space-between}
+.insptitle{flex:1;min-width:0;display:flex;align-items:center;gap:var(--s1);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.crumb{flex:0 0 auto;height:var(--control);margin-left:calc(var(--s1) * -1);padding:0 var(--s1);border:0;border-radius:var(--r2);background:none;
+  color:var(--text-2);font-family:var(--ui);font-size:var(--fs);font-weight:500;cursor:pointer}
+.crumb:hover{background:var(--bg-hover);color:var(--text)}
+.crumbsep{color:var(--text-3)}
+.crumbname{overflow:hidden;text-overflow:ellipsis}
+.insphead .btn{flex:0 0 auto}
+.exportpop{top:calc(100% + var(--s1));right:var(--s2);width:calc(var(--panel-w) - 2*var(--s2));gap:var(--s2);padding:var(--s2);white-space:normal}
+.expscope{padding:var(--s1) var(--s1) 0;color:var(--text-2);font-weight:400}
+.exportpop .toggle{font-weight:400}
+.expbtns{display:grid;gap:var(--s2)}
 
 /* section: full-width hairlines, 12px sides, a 32px title row with icon actions on the right */
 .sect{margin:0 calc(var(--s3) * -1);padding:var(--s1) var(--s3) var(--s3)}

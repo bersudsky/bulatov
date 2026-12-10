@@ -63,11 +63,18 @@ function baseName(){
   return ((lines&&lines[0]&&lines[0].text)||'text').slice(0,24).replace(/[^\wА-Яа-яЁё-]+/g,'_') || 'warp';
 }
 
-/* кнопки называют, что скачается */
+/* what an export takes, in words: the selection (a block by its name) or every visible layer */
+function exportScopeLabel(){
+  var ids = selected();
+  if(!ids.length) return 'All visible layers';
+  if(ids.length === 1 && blockById(ids[0])) return 'Selection: ' + blockLabel(ids[0]);
+  var n = exportUids().length;
+  return 'Selection: ' + n + (n === 1 ? ' layer' : ' layers');
+}
 function syncExportButtons(){
-  var part = selected().length ? 'selection ' : '';
-  document.getElementById('exSvg').textContent = 'Download ' + part + 'SVG';
-  document.getElementById('exPng').textContent = 'Download ' + part + 'PNG ×2';
+  document.getElementById('expScope').textContent = exportScopeLabel();
+  var none = !exportUids().length;
+  ['exSvg', 'exPng', 'exCopy'].forEach(function(id){ document.getElementById(id).disabled = none; });
 }
 function exportSvg(){
   var s = exportUids().length ? svgString() : '';
