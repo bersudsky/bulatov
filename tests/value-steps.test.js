@@ -42,3 +42,29 @@ test('editSelected pushes no step when nothing changed', () => {
   c.editSelected('gap', field(c, 'l1').gap);
   assert.equal(c.UNDO.length, steps);
 });
+
+test("one layer's colour undoes", () => {
+  const c = view(); c.SEL = ['l1'];
+  const ink = c.S.ink, steps = c.UNDO.length;
+  c.setColor('ink', '#123456');
+  assert.equal(c.S.ink, '#123456');
+  assert.equal(c.UNDO.length, steps + 1);
+  c.undo();
+  assert.equal(c.S.ink, ink);
+});
+test('a background colour drag is one step', () => {
+  const c = view(), bg = c.S.bg, steps = c.UNDO.length;
+  for(let i = 0; i < 10; i++) c.setColor('bg', '#2020' + (20 + i), true);
+  c.setColor('bg', '#202040');
+  assert.equal(c.UNDO.length, steps + 1);
+  c.undo();
+  assert.equal(c.S.bg, bg);
+});
+test('Swap colors undoes both', () => {
+  const c = view(); c.SEL = ['l1'];
+  const was = [c.S.ink, c.S.bg];
+  c.swapColors();
+  assert.deepEqual([c.S.ink, c.S.bg], [was[1], was[0]]);
+  c.undo();
+  assert.deepEqual([c.S.ink, c.S.bg], was);
+});

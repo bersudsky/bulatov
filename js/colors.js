@@ -44,12 +44,22 @@ function syncColorsUI(){
     COLOR_FIELDS[key].forEach(function(id){ document.getElementById(id).value = S[key]; });
   });
 }
+/* text colour goes to every selected layer, the background to the document; a picker drag
+   (live inputs, then change) is one undo step */
 function setColor(key, value, live){
   var hex = normalizeHex(value);
-  if(hex && key === 'ink' && inspectorModeNow() === 'many'){ editSelected('ink', hex, live); syncColorsUI(); syncInspector(); return; }
-  if(hex) S[key] = hex;
+  if(hex && key === 'ink' && selectedUids().length){ editSelected('ink', hex, live); syncColorsUI(); syncInspector(); return; }
+  if(hex) valueEdit(key, [key === 'ink' ? {uid:S.layer, prop:'ink'} : {doc:true, prop:key}],
+                    function(){ S[key] = hex; }, live);
   syncColorsUI();
   if(hex) render(false);
+}
+/* the layer's colour and the background trade places, as one step */
+function swapColors(){
+  if(!layerFocused()) return;
+  valueEdit('swap', [{uid:S.layer, prop:'ink'}, {doc:true, prop:'bg'}],
+            function(){ var bg = S.bg; S.bg = S.ink; S.ink = bg; });
+  syncColorsUI(); render(false);
 }
 Object.keys(COLOR_FIELDS).forEach(function(key){
   var pick = document.getElementById(COLOR_FIELDS[key][0]);
@@ -59,8 +69,4 @@ Object.keys(COLOR_FIELDS).forEach(function(key){
   /* неверный код не применяется: поле возвращает прежнее значение */
   hex.addEventListener('change', function(){ setColor(key, hex.value); });
 });
-document.getElementById('swapColors').addEventListener('click', function(){
-  if(!layerFocused()) return;
-  var bg = S.bg; S.bg = S.ink; S.ink = bg;
-  syncColorsUI(); render(false);
-});
+document.getElementById('swapColors').addEventListener('click', swapColors);
