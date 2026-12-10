@@ -89,8 +89,7 @@ function pressEscape(){
 }
 function onKey(ev){
   if(ev.key==='Escape' && overlayCancel()){ ev.preventDefault(); return; }
-  var t=ev.target.tagName;
-  if(t==='INPUT'||t==='TEXTAREA'||t==='SELECT') return;   /* в полях — обычная отмена ввода */
+  if(textEntry(ev.target)) return;   /* в полях — обычная отмена ввода */
   if(ev.key==='Escape'){ if(!(ev.target.closest && ev.target.closest('dialog')) && pressEscape()) ev.preventDefault(); return; }
   if((ev.key==='Delete'||ev.key==='Backspace') && !(ev.target.closest && ev.target.closest('dialog')) &&
      (deleteSelectedGuide() || deleteSelection())){ ev.preventDefault(); return; }

@@ -46,3 +46,18 @@ test('zoom leaves the island for a corner of each pane, and the counters are gon
   const nav = html.slice(html.indexOf('id="nav"'), html.indexOf('id="viewMenu"'));
   ['btnSelect','btnText','btnScale','btnHand','btnConverge','btnView','btnCanvas','btnPlane'].forEach(id => assert.ok(nav.includes('id="'+id+'"'), id));
 });
+test('a clicked checkbox keeps the focus but not the keys: Cmd+Z, Escape and tool letters still work', () => {
+  const c = two(setup()); c.setSelection(['l1']);
+  const box = {tagName:'INPUT', type:'checkbox', closest(){ return null; }};
+  const text = {tagName:'INPUT', type:'text', closest(){ return null; }};
+  c.setTrim('box', 'ink');
+  assert.equal(c.S.box, 'ink');
+  c.onKey(key('KeyZ', {key:'z', metaKey:true, target:box}));
+  assert.equal(c.S.box, 'metrics', 'Cmd+Z on a focused checkbox undoes');
+  c.onKey(key('KeyH', {key:'h', target:box})); assert.equal(c.TOOL, 'hand');
+  c.onKey(key('KeyH', {key:'h', target:text})); c.setTool('select');
+  c.onKey(key('KeyT', {key:'t', target:text})); assert.equal(c.TOOL, 'select', 'a text field keeps its letters');
+  c.openPopover(c.viewMenu, c.viewBtn, c.syncViewMenu);
+  c.onKey(key('Escape', {key:'Escape', target:box}));
+  assert.equal(c.popoverOpen(), false, 'Escape closes the View menu after a row was clicked');
+});

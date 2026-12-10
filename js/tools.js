@@ -8,8 +8,7 @@ var TOOL_BUTTONS = {select:'btnSelect', text:'btnText', scale:'btnScale', hand:'
 /* the tool a key chooses: a plain letter outside fields (by code, so any keyboard layout works) */
 function toolKey(ev){
   if(ev.metaKey || ev.ctrlKey || ev.altKey || ev.shiftKey) return null;
-  var t = ev.target && ev.target.tagName;
-  if(t === 'INPUT' || t === 'TEXTAREA' || t === 'SELECT') return null;
+  if(textEntry(ev.target) || (ev.target && ev.target.closest && ev.target.closest('dialog'))) return null;
   return TOOL_KEYS[ev.code] || null;
 }
 function syncToolButtons(){

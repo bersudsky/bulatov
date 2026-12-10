@@ -60,3 +60,15 @@ function bez(p0,p1,p2,p3,t){
 function escHtml(s){
   return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
 }
+
+/* ---------- клавиши ---------- */
+/* an element that takes typed keys for itself: a text field, a list or an editable area. A checkbox
+   or a button keeps the focus after a click, but the app's keys (undo, tools, Escape) still work there */
+var KEYLESS_INPUTS = ['checkbox', 'button', 'submit', 'reset', 'color', 'file', 'image'];
+function textEntry(el){
+  if(!el || !el.tagName) return false;
+  var t = el.tagName;
+  if(t === 'TEXTAREA' || t === 'SELECT') return true;
+  if(t !== 'INPUT') return !!el.isContentEditable;
+  return KEYLESS_INPUTS.indexOf(String(el.type || 'text').toLowerCase()) < 0;
+}
