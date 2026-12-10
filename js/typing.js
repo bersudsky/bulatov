@@ -69,13 +69,20 @@ function editField(L){
   typeProxy.value = L.text;
   typeProxy.focus({preventScroll:true});
 }
-function startTyping(L, p){
-  if(!font || !geo.bb || S.kernMode || !L || !textHere() || !layerFocused()) return;
+/* an empty field has no frame yet: its caret stands at the layer's anchor, as tall as its capitals */
+function anchorCaret(L){
+  var cap = lineCapExact(L), a = shownPoint({x:S.x, y:S.y - cap}), b = shownPoint({x:S.x, y:S.y});
+  return {a:canvasToScreen(a.x, a.y), b:canvasToScreen(b.x, b.y)};
+}
+/* onEnd runs once when this typing session finishes (the Text tool gives the island back to Select) */
+function startTyping(L, p, onEnd){
+  if(!font || S.kernMode || !L || !textHere() || !layerFocused()) return;
+  if(!geo.bb && L.text.trim()) return;
   finishTyping();
   if(selectedField !== L) selectField(L);
-  typing = {field:L, added:[], cx:compositionCentre(), wantX:null, caretAt:null};
+  typing = {field:L, added:[], cx:compositionCentre(), wantX:null, caretAt:geo.bb ? null : anchorCaret(L), onEnd:onEnd || null};
   editField(L);
-  var at = p ? hitIndex(typingRows(), p) : Array.from(L.text).length;
+  var at = p && geo.bb ? hitIndex(typingRows(), p) : Array.from(L.text).length;
   selectTyped(at, at);
 }
 function finishTyping(){
@@ -89,6 +96,7 @@ function endTyping(){
   typeProxy.blur();
   flushTypedText(t);
   dropEmptyAdded(t.added);
+  if(t.onEnd) t.onEnd();
   render();
   return true;
 }

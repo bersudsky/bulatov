@@ -31,6 +31,7 @@ Open only the file for the mechanic you are changing.
 | `js/render.js` | `recompute()`, `render()`, `refit()`, `fitView()`. Letters, kerning cursor, area outline, envelope points (`hPos()`). |
 | `js/markers.js` | Canvas marker styles (bend points, size handles, readout pill), `HIT_RADIUS`, `pickMarker()`. Pure. |
 | `js/overlay.js` | `#overlay` above the canvas: screen coordinates, layers, pointer tools by priority. |
+| `js/tools.js` | Island tools Select V, Text T, Scale K, Hand H (`TOOL`, `setTool()`): the Text tool is how a layer is added (click empty canvas) or typed in. |
 | `js/panes.js` | Flat and bent panes while the editor is open: current and active pane, markup, divider. |
 | `js/rulers.js` | Rulers, their zero point, `fitViewBox()`. |
 | `js/letter-points.js` | Nodes and curve tips of the warped letters that guides stick to. |
@@ -49,6 +50,7 @@ Open only the file for the mechanic you are changing.
 | `js/view-toggles.js` | Canvas buttons for Points (`S.mesh`) and Boxes (`S.guides`), Shift+G. |
 | `js/viewport.js` | Zoom, pan, keyboard shortcuts, resize. |
 | `js/handles.js` | Point dragging, snapping to whole degrees, manual kerning. |
+| `js/scale.js` | The Scale tool: dragging on the canvas scales the selected items around their centre, one undo step. |
 | `js/export.js` | SVG and PNG export of the selection, or of all visible layers. |
 | `js/controls.js` | Number scrubbing, sliders, toggles, skew, Reset all, `syncUI()`. |
 | `js/reorder.js` | Drag to reorder rows of the layers and text lists, on pointer events (no native drag and drop). |

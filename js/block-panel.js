@@ -23,7 +23,7 @@ function syncBlockUI(){
     [].forEach.call(blockAlign.children, function(c){ c.classList.toggle('on', c.dataset.a === b.align); });
   }
   syncSkewUI();
-  syncScaleButton();
+  syncToolButtons();
   syncInspector();
 }
 /* a scrub of the gap is one undo step */

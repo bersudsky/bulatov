@@ -1,8 +1,6 @@
 /* The Scale tool on the island: drag on the canvas to scale the selected items (free layers and whole blocks) around their common centre. */
 "use strict";
 
-var SCALE_TOOL = false;      /* the island button is down; not saved */
-
 /* every layer an item brings along: itself, or the members of a block */
 function scaleLayers(ids){
   var out = [];
@@ -95,19 +93,6 @@ function scaleSession(ev){
 }
 var SCALE_MIN = 10, SCALE_MAX = 1000;       /* percent of the size at the press */
 overlayTool(95, function(){
-  if(!SCALE_TOOL || typingActive() || !selected().length) return null;
+  if(TOOL !== 'scale' || typingActive() || !selected().length) return null;
   return {key:'scale', cursor:'nwse-resize', start:function(ev){ return scaleSession(ev); }};
 }, 'text');
-
-/* ---------- the island button ---------- */
-var scaleBtn = document.getElementById('btnScale');
-function syncScaleButton(){
-  scaleBtn.classList.toggle('on', SCALE_TOOL);
-  scaleBtn.setAttribute('aria-pressed', SCALE_TOOL ? 'true' : 'false');
-}
-function setScaleTool(on){
-  SCALE_TOOL = !!on; syncScaleButton();
-  document.getElementById('hudDrag').textContent = '';
-  render();
-}
-scaleBtn.addEventListener('click', function(){ setScaleTool(!SCALE_TOOL); });

@@ -69,6 +69,8 @@ document.addEventListener('keydown', function(ev){
   if(history){ ev.preventDefault(); if(history === 'redo') redo(); else undo(); return; }
   if((ev.metaKey||ev.ctrlKey) && !ev.altKey && itemKey(ev)){ ev.preventDefault(); return; }
   if(ev.metaKey||ev.ctrlKey) return;
+  var tool = toolKey(ev);
+  if(tool){ ev.preventDefault(); setTool(tool); return; }
   if(!ev.altKey && nudgeLayer(ev.key, ev.shiftKey, ev.repeat)){ ev.preventDefault(); return; }
   if(ev.shiftKey && ev.code==='KeyG'){
     ev.preventDefault(); toggleBothLayers(); return;

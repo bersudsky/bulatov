@@ -64,8 +64,8 @@ canvasOn('pointerdown', function(ev){
   var key = ev.target.getAttribute && ev.target.getAttribute('data-key');
   if(key && !pointOwnsPress(ev, key)) key = null;       /* маркер размера рядом важнее */
   /* порядок: линейки, точки искажения, остальные инструменты слоя, кернинг, сдвиг холста */
-  /* средняя кнопка и пробел двигают холст откуда угодно, кроме линеек */
-  if(ev.button === 1 || (spaceHeld() && !ev.button)){
+  /* средняя кнопка, пробел и инструмент Hand двигают холст откуда угодно, кроме линеек */
+  if(ev.button === 1 || (panHeld() && !ev.button)){
     if(!overlayPointerDown(ev, 100)){ ev.preventDefault(); startPan(ev); }
     return;
   }

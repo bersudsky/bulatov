@@ -20,14 +20,23 @@
  "chevron": {
   "lucide": "chevron-down"
  },
+ "close": {
+  "lucide": "x"
+ },
  "converge": {
   "lucide": "merge"
  },
  "copy": {
   "lucide": "copy"
  },
+ "download": {
+  "lucide": "download"
+ },
  "duplicate": {
   "lucide": "copy-plus"
+ },
+ "edit": {
+  "lucide": "text-cursor"
  },
  "eye": {
   "lucide": "eye"
@@ -43,6 +52,9 @@
  },
  "group": {
   "lucide": "group"
+ },
+ "hand": {
+  "lucide": "hand"
  },
  "kern": {
   "lucide": "letter-spacing"
@@ -61,6 +73,9 @@
  },
  "plus": {
   "lucide": "plus"
+ },
+ "pointer": {
+  "lucide": "mouse-pointer-2"
  },
  "points": {
   "lucide": "vector-square"
@@ -109,5 +124,8 @@
  },
  "vertical": {
   "lucide": "arrow-up-down"
+ },
+ "view": {
+  "lucide": "scan-eye"
  }
 }
