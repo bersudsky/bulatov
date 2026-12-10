@@ -169,3 +169,36 @@ test("a layer's axis scrub is one step", () => {
   c.undo();
   assert.equal(c.S.lines[0].font || null, null);
 });
+
+test('choosing a default font undoes and redoes', () => {
+  const c = view(), was = c.DEFAULT_FONT_ID, w = wideId(c), steps = c.UNDO.length;
+  c.changeDefaultFont(c.FONTS[w], null);
+  assert.equal(c.DEFAULT_FONT_ID, w);
+  assert.equal(c.UNDO.length, steps + 1);
+  c.undo();
+  assert.equal(c.DEFAULT_FONT_ID, was);
+  c.redo();
+  assert.equal(c.DEFAULT_FONT_ID, w);
+});
+test('a default axis scrub is one step; one back to the start is none', () => {
+  const c = view(), fe = c.FONTS[c.DEFAULT_FONT_ID];
+  fe.axes = [{tag:'wght', min:100, max:900, def:400}];
+  c.settle = c.render = () => {};
+  const steps = c.UNDO.length;
+  for(let v = 410; v <= 500; v += 10) c.changeDefaultFont(fe, {wght:v}, true);
+  c.changeDefaultFont(fe, {wght:520}, false);
+  assert.equal(c.UNDO.length, steps + 1);
+  c.undo();
+  assert.equal(c.DEFAULT_AXES, null);
+  const now = c.UNDO.length;
+  c.changeDefaultFont(fe, {wght:600}, true); c.changeDefaultFont(fe, null, false);
+  assert.equal(c.UNDO.length, now);
+});
+test('undoing the default font leaves the document alone', () => {
+  const c = view(), was = c.DEFAULT_FONT_ID, w = wideId(c);
+  c.changeDefaultFont(c.FONTS[w], null);
+  c.S.lines[0].text = 'typed later';
+  c.undo();
+  assert.equal(c.DEFAULT_FONT_ID, was);
+  assert.equal(c.S.lines[0].text, 'typed later');
+});

@@ -28,7 +28,7 @@ function chooseDefault(value){
   if(value === '__custom') return;
   return resolveStyle(value).then(function(r){
     if(!r){ renderFontsPanel(); return; }
-    useAsDefault(FONTS[r.id], r.axes);
+    changeDefaultFont(FONTS[r.id], r.axes);
     settle(); renderFontsPanel();
   });
 }
@@ -51,6 +51,8 @@ fontPickHost.addEventListener('click', function(ev){
 });
 /* ввод закончен: списки начертаний, карточка и блоки полей, наследующих общий шрифт, догоняют значение */
 function defaultAxisChanged(){
+  var fe = FONTS[DEFAULT_FONT_ID];
+  if(fe) changeDefaultFont(fe, DEFAULT_AXES, false);      /* the scrub ends: one undo step */
   render();
   renderFontsPanel();
 }
@@ -58,7 +60,6 @@ function defaultAxisChanged(){
 fontPickHost.addEventListener('input', function(ev){
   var inp = ev.target, fe = FONTS[DEFAULT_FONT_ID];
   if(inp.dataset.pick !== 'axis' || !fe) return;
-  setDefaultAxes(withAxis(fe, DEFAULT_AXES, inp.dataset.tag, inp.value));
-  if(STORE && S.remember) fontStore.setDefaultAxes(DEFAULT_AXES);
+  changeDefaultFont(fe, withAxis(fe, DEFAULT_AXES, inp.dataset.tag, inp.value), true);
   settle();
 });

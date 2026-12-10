@@ -41,6 +41,7 @@ function restoreSnapshot(snap){
   if(u.op === 'bend'){ restoreBend(u); return; }
   if(u.op === 'guides'){ restoreGuides(u); return; }
   if(u.op === 'skew'){ restoreSkew(u); return; }
+  if(u.op === 'deffont'){ restoreDefaultFont(u); return; }
   if(u.op){                                  /* шаг над слоями: состав, место или всё состояние */
     undoLayerStep(u);
     /* после любого такого шага выделение и рабочий слой должны снова сойтись */
@@ -210,6 +211,7 @@ function counterOf(u){
     })};
   }
   if(u.op === 'state') return {op:'state', state:presetSnapshot()};
+  if(u.op === 'deffont') return defaultFontStep();
   return null;
 }
 

@@ -23,6 +23,28 @@ function useAsDefault(entry, axes){
   setDefaultAxes(axes);
   if(STORE && S.remember){ fontStore.setDefault(entry.id); fontStore.setDefaultAxes(DEFAULT_AXES); }
 }
+/* The default font is stored outside the document, so it has its own undo step: {op:'deffont'}.
+   A gesture (an axis scrub: live calls, then one without) is one step; one that ends where it
+   started is none */
+var DEFAULT_STEP = null;
+function defaultFontStep(){ return JSON.stringify({op:'deffont', id:DEFAULT_FONT_ID, axes:DEFAULT_AXES}); }
+function changeDefaultFont(entry, axes, live){
+  if(!entry) return;
+  var before = defaultFontStep();
+  if(DEFAULT_STEP && UNDO[UNDO.length-1] !== DEFAULT_STEP) DEFAULT_STEP = null;
+  useAsDefault(entry, axes);
+  if(!DEFAULT_STEP && defaultFontStep() !== before){ DEFAULT_STEP = before; pushUndo(before); }
+  if(live) return;
+  if(DEFAULT_STEP && UNDO[UNDO.length-1] === DEFAULT_STEP && defaultFontStep() === DEFAULT_STEP) UNDO.pop();
+  DEFAULT_STEP = null;
+}
+/* a font removed from the library since cannot come back as the default: the step does nothing */
+function restoreDefaultFont(u){
+  DEFAULT_STEP = null;
+  if(!u.id || !FONTS[u.id]) return;
+  useAsDefault(FONTS[u.id], u.axes);
+  settle(); renderFontsPanel();
+}
 /* Файлы идут в библиотеку все. Ведущим становится обычное начертание: общим шрифтом
    (opts.asDefault или пока общего нет) или шрифтом поля (opts.field) */
 function addFontFiles(files, opts){
@@ -41,7 +63,7 @@ function addFontFiles(files, opts){
     if(lead && opts.field){
       setFieldFont(opts.field, lead.id);
     } else if(lead && (opts.asDefault || !DEFAULT_FONT_ID)){
-      useAsDefault(lead);
+      if(DEFAULT_FONT_ID) changeDefaultFont(lead, null); else useAsDefault(lead);
       settle();
     } else if(lead){ render(); }
     renderFontsPanel();
