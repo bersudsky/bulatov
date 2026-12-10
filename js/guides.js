@@ -93,7 +93,7 @@ function deleteHere(){
   render(false);
   return true;
 }
-function guideReadout(html){ document.getElementById('hudDrag').innerHTML = html; }
+function guideReadout(html){ readout(html); }
 
 /* ---------- угол ---------- */
 function guideAngle(g, ray){ return normAngle(guideLine(g, ray).angle); }
@@ -130,7 +130,7 @@ function pushGuideStep(before){
 }
 function endGuideDrag(){
   guideTip = null;
-  document.getElementById('hudDrag').textContent = '';
+  clearReadout();
   render(false);
 }
 /* общий ход любого перетаскивания направляющих. from — экранная точка нажатия;

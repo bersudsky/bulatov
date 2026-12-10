@@ -1,24 +1,21 @@
-/* Quick buttons on the canvas for Grid & points and Font lines, plus Shift+G. */
+/* Points and Boxes of the View menu, Shift+G, and the Canvas / Split switch of the island. */
 "use strict";
 
 /* ---------- быстрые переключатели слоёв ---------- */
-var LAYER_BUTTONS = {mesh:'btnMesh', guides:'btnGuides'};
+var LAYER_BUTTONS = {mesh:'vMesh', guides:'vGuides'};       /* checkboxes of the View menu */
 var hiddenLayers = null;       /* что было включено, когда Shift+G всё спрятал */
 
-/* Plane открывает редактор выделенного слоя или блока */
+/* Split opens the flat editor of the selected layer or block; Canvas closes it */
 function syncPlaneButton(){
-  var b = document.getElementById('btnPlane'), open = editorOpen();
-  b.classList.toggle('on', open);
-  b.setAttribute('aria-pressed', open ? 'true' : 'false');
+  var b = document.getElementById('btnPlane'), c = document.getElementById('btnCanvas'), open = editorOpen();
+  b.classList.toggle('on', open); c.classList.toggle('on', !open);
+  b.setAttribute('aria-pressed', open ? 'true' : 'false'); c.setAttribute('aria-pressed', open ? 'false' : 'true');
   b.disabled = !open && !canOpenEditor();
+  b.title = b.disabled ? 'Split view (P): select one layer or block first' : 'Split view (P): the selected layer or block flat, beside the result';
 }
 function syncViewButtons(){
   syncPlaneButton();
-  Object.keys(LAYER_BUTTONS).forEach(function(key){
-    var b = document.getElementById(LAYER_BUTTONS[key]);
-    b.classList.toggle('on', !!S[key]);
-    b.setAttribute('aria-pressed', S[key] ? 'true' : 'false');
-  });
+  Object.keys(LAYER_BUTTONS).forEach(function(key){ document.getElementById(LAYER_BUTTONS[key]).checked = !!S[key]; });
 }
 function toggleLayer(key){
   S[key] = !S[key];
@@ -35,6 +32,7 @@ function toggleBothLayers(){
   syncViewButtons(); render();
 }
 Object.keys(LAYER_BUTTONS).forEach(function(key){
-  document.getElementById(LAYER_BUTTONS[key]).addEventListener('click', function(){ toggleLayer(key); });
+  document.getElementById(LAYER_BUTTONS[key]).addEventListener('change', function(){ toggleLayer(key); });
 });
-document.getElementById('btnPlane').addEventListener('click', function(){ toggleEditor(); });
+document.getElementById('btnPlane').addEventListener('click', function(){ openEditor(); });
+document.getElementById('btnCanvas').addEventListener('click', function(){ closeEditor(); });

@@ -93,6 +93,7 @@ var forgetBtn = document.getElementById('forget');
 var memTimer=null;
 function memSay(t, keep){
   memInfo.innerHTML = t;
+  echoMessage(t, keep);
   clearTimeout(memTimer);
   if(t && !keep) memTimer = setTimeout(function(){ memInfo.innerHTML=''; }, 5000);
 }

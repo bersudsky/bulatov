@@ -246,7 +246,7 @@ function setKernMode(on){
   on = !!on;
   if(on) finishTyping();
   S.kernMode = on;
-  if(!on) kernSel = null;
+  if(!on){ kernSel = null; clearReadout(); }
   syncUI(); render();
 }
 document.getElementById('kernMode').addEventListener('change', function(){ setKernMode(this.checked); });

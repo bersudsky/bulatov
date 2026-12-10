@@ -93,7 +93,7 @@ function leadingSession(grabbed, ev){
   leadingActive = grabbed.lower;
   function done(){
     leadingActive = null;
-    document.getElementById('hudDrag').textContent = '';
+    clearReadout();
     render();                                   /* без refit(): вид не меняется */
   }
   return {
@@ -102,7 +102,7 @@ function leadingSession(grabbed, ev){
       var next = leadingValue(start, dy, size, dir, steps, e.shiftKey);
       if(next === value) return;
       value = L[grabbed.prop] = next;
-      document.getElementById('hudDrag').innerHTML = 'Leading <b>'+next+'%</b>';
+      readout('Leading <b>'+next+'%</b>');
       render();
     },
     end: function(){

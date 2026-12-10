@@ -47,10 +47,6 @@ function applyPanes(){
   stage.classList.toggle('split', on);
   stage.classList.toggle('stacked', on && panesStacked(stage.clientWidth));
   if(stage.style.setProperty) stage.style.setProperty('--split', (S.editor.split*100)+'%');
-  /* кнопки масштаба левой половины: в разделённом виде внутри неё, иначе в общем ряду */
-  var zoom = document.getElementById('zoomGrp');
-  var home = on ? PANES.main.box : document.getElementById('nav');
-  if(zoom.parentNode !== home) home.appendChild(zoom);
   markActivePane();
 }
 

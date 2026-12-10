@@ -28,6 +28,8 @@ function load(files, globals){
   vm.createContext(ctx);
   /* icons.js has no dependencies and the page loads it first: every test gets icon() */
   if(files.indexOf('js/icons.js') < 0) files = ['js/icons.js'].concat(files);
+  /* so is the message line: drag readouts and notes write there from anywhere */
+  if(files.indexOf('js/messages.js') < 0) files = ['js/messages.js'].concat(files);
   /* markers.js is pure and calls chrome() only when asked: every test gets the marker styles */
   if(files.indexOf('js/markers.js') < 0) files = files.concat(['js/markers.js']);
   /* storage.js migrates through splitFields, as on the page */

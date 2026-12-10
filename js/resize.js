@@ -78,7 +78,7 @@ function sizeSession(ev){
   var startScale = L.scale, startCap = lineCapExact(L), b = currentBox(li, 12);
   var centre = fieldPoint((b.x0+b.x1)/2, (b.top+b.bottom)/2), p0 = overlayPoint(ev);
   function done(){
-    document.getElementById('hudDrag').textContent = '';
+    clearReadout();
     render();                                   /* без refit(): вид не меняется */
   }
   return {
@@ -87,7 +87,7 @@ function sizeSession(ev){
       var next = cap === startCap ? startScale : capPxToScale(cap, L);
       if(next === L.scale) return;
       L.scale = next;
-      document.getElementById('hudDrag').innerHTML = 'SIZE <b>'+Math.round(cap*100)/100+' px</b>';
+      readout('Size <b>'+Math.round(cap*100)/100+' px</b>');
       render();
     },
     end: function(){

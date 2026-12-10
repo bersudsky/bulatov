@@ -13,6 +13,7 @@ Open only the file for the mechanic you are changing.
 | `index.html` | Markup only. Load order of scripts matters. |
 | `js/state.js` | Settings object `S`, defaults, canvas `view`. Loaded first. |
 | `js/icons.js` | `icon(name, cls)`: Lucide symbols from the inline sprite in `index.html` (`tools/build-icons.py`). |
+| `js/messages.js` | The message line above the island: `readout()` for drag values, `showMessage()` for notes and errors (storage notes echo there). |
 | `js/popover.js` | One open menu or popover at a time (View, zoom, Export): open, close, a press outside closes it. |
 | `js/util.js` | Pure helpers used everywhere: rectangles, polygons, Bezier point, path strings, `escHtml()`. |
 | `js/colors.js` | Background and text colors, palette for canvas chrome (`chrome()`). |
@@ -49,8 +50,9 @@ Open only the file for the mechanic you are changing.
 | `js/layers-view.js` | Shapes of all visible layers (others cached), hit testing and moving the selection on the canvas. |
 | `js/item-ops.js` | Move, copy, paste, duplicate, delete, select all, group keys, and their undo. |
 | `js/marquee.js` | Selection rectangle, Space panning, outlines of selected items. |
-| `js/view-toggles.js` | Canvas buttons for Points (`S.mesh`) and Boxes (`S.guides`), Shift+G. |
-| `js/viewport.js` | Zoom, pan, keyboard shortcuts, resize. |
+| `js/view-toggles.js` | Points (`S.mesh`) and Boxes (`S.guides`) rows of the View menu, Shift+G, the island's Canvas / Split switch. |
+| `js/view-menu.js` | The island's View menu: Points, Boxes, Rulers, Snapping, Move points vertically only. |
+| `js/viewport.js` | Zoom and each pane's zoom menu, pan, keyboard shortcuts (`onKey()`), Escape (`pressEscape()`), resize. |
 | `js/handles.js` | Point dragging, snapping to whole degrees, manual kerning. |
 | `js/scale.js` | The Scale tool: dragging on the canvas scales the selected items around their centre, one undo step. |
 | `js/export.js` | SVG and PNG export of the selection, or of all visible layers. |
@@ -155,6 +157,7 @@ load `appFiles()` from `tests/load.js`, which reads the script list from `index.
   track and ink), Shift+Enter breaks a row inside the field. The inspector follows the selection; the field's font row is
   drawn by `syncFieldFont()`.
 - `selectField()` keeps the canvas selection on the typed field.
+- Drag readouts go to `readout()` / `clearReadout()`, notes and errors to `showMessage()` (messages.js); there is no HUD.
 - Escape goes through `pressEscape()` (viewport.js): one press leaves one thing in `escapeAction()`'s order.
   Kern (`S.kernMode`, `setKernMode()`) is a mode: it ends when the selection changes and is off after loading.
 - Pickers list `allFamilies()`: the library plus `INSTALLED`. A style value `local:<postscript name>`

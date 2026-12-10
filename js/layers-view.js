@@ -17,7 +17,7 @@ function withLayer(uid, fn){
     AWAY--;
     openLayer(home);
     geo = keep.geo; GLYPH_HIT = keep.hit; LAYOUT_X = keep.xs;
-    updateMatrix(); showCounts();
+    updateMatrix();
   }
 }
 /* рамки полей выбранного слоя в координатах холста, пропущенные через warp(u,v) */
@@ -207,7 +207,7 @@ function moveSession(uid, ev){
     target = selectionMover(); before = target.step(); points = layerSnapPoints();
   }
   function done(){
-    document.getElementById('hudDrag').textContent = '';
+    clearReadout();
     render();                                   /* без refit(): вид не меняется */
   }
   return {
@@ -226,8 +226,7 @@ function moveSession(uid, ev){
       }
       target.to(dx, dy);
       var now = target.at();
-      document.getElementById('hudDrag').innerHTML =
-        target.name+' <b>'+Math.round(now.x*100)/100+', '+Math.round(now.y*100)/100+'</b>';
+      readout(target.name+' <b>'+Math.round(now.x*100)/100+', '+Math.round(now.y*100)/100+'</b>');
       render();
     },
     end: function(){

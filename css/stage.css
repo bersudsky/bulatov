@@ -10,33 +10,60 @@
 }
 .empty b{color:var(--stage-text-strong);font-size:var(--fs);font-weight:500}
 .empty p{margin:0;font-size:var(--fs);line-height:1.6;max-width:320px}
-.hud{
-  position:absolute;left:0;right:0;bottom:0;padding:10px 14px;
-  display:flex;gap:var(--s4);color:var(--stage-text);font-size:var(--fs);font-weight:400;font-variant-numeric:tabular-nums;
-  pointer-events:none;justify-content:space-between;
-}
-.hud b{color:var(--stage-hud);font-weight:500}
+/* the dock: message line, contextual bar and the island, stacked at the bottom centre of the stage */
+.dock{position:absolute;bottom:var(--s5);left:50%;transform:translateX(-50%);z-index:3;
+  display:flex;flex-direction:column;align-items:center;gap:var(--s2);pointer-events:none;max-width:calc(100% - 2*var(--s3))}
+.dock>*{pointer-events:auto}
+.dock [hidden]{display:none}
 /* the island: one floating surface, 32px tool buttons, hairlines between groups */
 .nav{
-  position:absolute;bottom:var(--s5);left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:var(--s1);
+  display:flex;align-items:center;gap:var(--s1);
   padding:var(--s1);background:var(--bg-raised);border-radius:var(--r4);
   box-shadow:var(--shadow-float);
 }
 .navbtn{
-  min-width:var(--tool);height:var(--tool);padding:0 var(--s2);border-radius:var(--r3);
+  min-width:var(--tool);height:var(--tool);padding:0 var(--s2);border-radius:var(--r3);gap:var(--s1);
   border:0;background:none;color:var(--icon);
   font-family:var(--ui);font-size:var(--fs);font-weight:400;font-variant-numeric:tabular-nums;cursor:pointer;
   display:flex;align-items:center;justify-content:center;transition:background var(--fast),color var(--fast);
 }
 .navbtn:hover{background:var(--bg-hover);color:var(--icon-strong)}
 .navbtn:active{background:var(--bg-selected)}
-.navbtn.wide{min-width:44px}
-.navbtn:disabled{opacity:.4;pointer-events:none}
+.navbtn:disabled{opacity:.4;cursor:default}
+.navbtn:disabled:hover{background:none;color:var(--icon)}
+.navbtn.open{background:var(--bg-hover);color:var(--icon-strong)}
+.navbtn:focus-visible,.zoomval:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+/* Canvas / Split: a well of its own */
+.well{display:flex;gap:2px;padding:2px;background:var(--bg-field);border-radius:var(--r3)}
+.well .navbtn{height:calc(var(--tool) - 4px);border-radius:var(--r2);color:var(--text-2)}
+.well .navbtn.on,.well .navbtn.on:hover{background:var(--bg-selected);color:var(--text)}
+.well .navbtn .ico{width:var(--icon-size);height:var(--icon-size)}
+/* message line above the island: readouts, notes, errors (a click dismisses an error) */
+.msg{max-width:100%;padding:var(--s1) var(--s3);border-radius:var(--r2);background:var(--bg-raised);box-shadow:var(--shadow-float);
+  color:var(--text-2);font-size:var(--fs);font-variant-numeric:tabular-nums;line-height:20px;text-align:center}
+.msg b{color:var(--text);font-weight:500}
+.msg.error{color:var(--danger);cursor:pointer}
+/* menus and popovers of the stage: one surface, 28px rows */
+.pop{position:absolute;z-index:6;min-width:200px;padding:var(--s1);background:var(--bg-raised);border-radius:var(--r4);
+  box-shadow:var(--shadow-float);display:flex;flex-direction:column}
+.pop[hidden]{display:none}
+.mrow{display:flex;align-items:center;gap:var(--s2);width:100%;min-height:var(--row);margin:0;padding:0 var(--s2);border:0;
+  border-radius:var(--r2);background:none;color:var(--text);font-family:var(--ui);font-size:var(--fs);text-align:left;cursor:pointer}
+.mrow:hover{background:var(--bg-hover)}
+.mrow span{flex:1;white-space:nowrap}
+.mrow.toggle{margin:0}
+kbd{font-family:var(--ui);font-size:var(--fs);color:var(--text-3);font-variant-numeric:tabular-nums}
+.viewmenu{bottom:calc(100% + var(--s2));left:50%;transform:translateX(-50%)}
+/* zoom in the bottom-right corner of each pane, with its menu above it */
+.zoomval{position:absolute;right:var(--s2);bottom:var(--s2);z-index:2;height:var(--control);padding:0 var(--s2);border:0;border-radius:var(--r2);
+  background:var(--bg-raised);box-shadow:var(--ring);color:var(--text-2);font-family:var(--ui);font-size:var(--fs);
+  font-variant-numeric:tabular-nums;cursor:pointer}
+.zoomval:hover,.zoomval.open{color:var(--text);background:var(--bg-raised)}
+.zoommenu{right:var(--s2);bottom:calc(var(--s2) + var(--control) + var(--s1))}
 .navgap{flex:0 0 1px;align-self:stretch;margin:var(--s1) var(--s1);background:var(--border-strong)}
 .navbtn.on,.navbtn.on:hover{background:var(--bg-selected);color:var(--icon-strong)}
+.stage.tool-text{cursor:text}
 
-.stage.light .hud{color:var(--stage-text-light)}
-.stage.light .hud b{color:var(--canvas)}
 .stage.light .empty{color:var(--stage-text-light)}
 .stage.light .empty b{color:var(--canvas)}
 
@@ -50,6 +77,5 @@ dialog .df{padding:12px 16px;border-top:1px solid var(--border);display:flex;gap
   .app{flex-direction:column-reverse}
   .panel{width:100%;flex:1 1 auto;border-right:0;border-top:1px solid var(--border)}
   .stage{flex:0 0 44dvh}
-  .nav{left:32px;flex-wrap:wrap;justify-content:flex-end}
-  .nav .navgap{flex-basis:100%;height:0;margin:0;background:none}
+  .nav{flex-wrap:wrap;justify-content:center}
 }

@@ -76,7 +76,7 @@ function scaleSession(ev){
   finishTyping();
   var state = scaleState(ids), step = scaleStep(state), c = {x:(frame.x0+frame.x1)/2, y:(frame.top+frame.bottom)/2};
   var factor = 1;
-  function done(){ document.getElementById('hudDrag').textContent = ''; render(); }
+  function done(){ clearReadout(); render(); }
   return {
     move: function(e){
       var f = Math.max(SCALE_MIN/100, Math.min(SCALE_MAX/100, resizeFactor(centre, p0, overlayPoint(e))));
@@ -84,7 +84,7 @@ function scaleSession(ev){
       if(f === factor) return;
       factor = f;
       writeScale(state, f, c);
-      document.getElementById('hudDrag').innerHTML = 'SCALE <b>'+Math.round(f*100)+'%</b>';
+      readout('Scale <b>'+Math.round(f*100)+'%</b>');
       render();
     },
     end: function(){ if(factor !== 1) pushUndo(step); done(); },

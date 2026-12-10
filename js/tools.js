@@ -26,7 +26,7 @@ function setTool(name){
   if(!TOOL_BUTTONS[name] || name === TOOL) return;
   TOOL = name;
   syncToolButtons();
-  document.getElementById('hudDrag').textContent = '';
+  clearReadout();
   drawOverlay();
 }
 /* Hand pans from anywhere, like Space held */

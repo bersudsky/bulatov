@@ -48,15 +48,26 @@ canvasOn('gesturechange', function(ev){
   render(false);
 });
 
-/* у каждой половины свои кнопки; нажатие делает её активной */
+/* zoom in each pane's corner: a menu of zoom in, out, 100% and fit for that pane */
+function zoomCommand(z){
+  if(z === 'in') zoomCenter(1.25);
+  else if(z === 'out') zoomCenter(1/1.25);
+  else if(z === '100') zoomTo(1);
+  else if(z === 'fit'){ recompute(); fitView(); render(false); }
+}
+var zoomMenu = document.getElementById('zoomMenu');
 [['main',''],['bent','Bent']].forEach(function(pair){
-  function on(id, fn){
-    document.getElementById(id + pair[1]).addEventListener('click', function(){ usePane(pair[0]); fn(); });
-  }
-  on('zoomIn', function(){ zoomCenter(1.25); });
-  on('zoomOut', function(){ zoomCenter(1/1.25); });
-  on('zoomVal', function(){ zoomTo(1); });
-  on('fit', function(){ recompute(); fitView(); render(false); });
+  var b = document.getElementById('zoomVal' + pair[1]);
+  b.addEventListener('click', function(){
+    usePane(pair[0]);
+    if(zoomMenu.parentNode !== PANES[pair[0]].box) PANES[pair[0]].box.appendChild(zoomMenu);
+    togglePopover(zoomMenu, b);
+  });
+});
+zoomMenu.addEventListener('click', function(ev){
+  var r = ev.target.closest('[data-z]'); if(!r) return;
+  zoomCommand(r.dataset.z);
+  closePopover();
 });
 /* ---------- Escape ---------- */
 function escapeState(){
@@ -67,7 +78,7 @@ function escapeState(){
 /* one press leaves one thing, in the order of escapeAction(). False: nothing was open */
 function pressEscape(){
   var act = escapeAction(escapeState());
-  if(act === 'menu'){ closePopover(); closeFontMenu(false); closeAddMenu(); closeGuidePopup(false); }
+  if(act === 'menu'){ closePopover(); if(fontMenu) closeFontMenu(false); if(addMenuEl) closeAddMenu(); closeGuidePopup(false); }
   else if(act === 'typing') finishTyping();
   else if(act === 'kern') setKernMode(false);
   else if(act === 'tool') setTool('select');
@@ -76,7 +87,7 @@ function pressEscape(){
   else if(act) stepOut();
   return !!act;
 }
-document.addEventListener('keydown', function(ev){
+function onKey(ev){
   if(ev.key==='Escape' && overlayCancel()){ ev.preventDefault(); return; }
   var t=ev.target.tagName;
   if(t==='INPUT'||t==='TEXTAREA'||t==='SELECT') return;   /* в полях — обычная отмена ввода */
@@ -100,12 +111,14 @@ document.addEventListener('keydown', function(ev){
     render(false);
     return;
   }
+  if(ev.code==='KeyP' && !ev.shiftKey && !ev.altKey){ ev.preventDefault(); toggleEditor(); return; }
   if(ev.key==='='||ev.key==='+') { zoomCenter(1.25); }
   else if(ev.key==='-'||ev.key==='_') { zoomCenter(1/1.25); }
   else if(ev.key==='0') { fitView(); render(false); }
   else if(ev.key==='1') { zoomTo(1); }
   else return;
   ev.preventDefault();
-});
+}
+document.addEventListener('keydown', onKey);
 
 window.addEventListener('resize',function(){ if(font) render(false); });

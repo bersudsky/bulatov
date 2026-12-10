@@ -115,10 +115,8 @@ function copyText(s){
 function copySvg(){
   var s = exportUids().length ? svgString() : '';
   if(!s) return;
-  var hud = document.getElementById('hudDrag');
   copyText(s).then(function(ok){
-    hud.innerHTML = ok ? 'SVG <b>copied</b>' : 'Copy <b>failed</b>';
-    setTimeout(function(){ if(/COPIED|FAILED/.test(hud.textContent)) hud.textContent = ''; }, 1600);
+    showMessage(ok ? 'SVG copied' : 'Copy failed', ok ? 'info' : 'error', 1600);
   });
 }
 document.getElementById('btnCopySvg').addEventListener('click', copySvg);

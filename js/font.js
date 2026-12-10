@@ -67,6 +67,7 @@ function addFontFiles(files, opts){
       settle();
     } else if(lead){ render(); }
     renderFontsPanel();
+    if(failed.length) showMessage('Can\u2019t read '+failed.join(', ')+'. If it\u2019s woff2, re-save it as ttf or otf.', 'error');
     if(!opts.field) document.getElementById('fontinfo').innerHTML = failed.length ?
       '<b style="color:var(--accent)">Can\u2019t read '+escHtml(failed.join(', '))+'.</b> If it\u2019s woff2, re-save it as ttf or otf.' : '';
     return Promise.all(pending).then(function(stored){

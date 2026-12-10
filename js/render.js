@@ -44,7 +44,7 @@ function recompute(){
   var d = polyPath(warped);
   geo = {subs:subs, bb:bb, warped:warped, d:d, pts:pts};
   if(!gesturing()){ var cd = curvePathData(QUALITY*2); if(cd) geo.d = cd; }
-  showCounts();
+
 }
 /* те же углы рёбер в рамке to: точки записаны в долях рамки from. Без перемены размеров —
    тот же самый объект */
@@ -57,10 +57,6 @@ function refitHandles(h, from, to){
     out[key] = [df[key][0] + (h[key][0]-df[key][0])*kx, df[key][1] + (h[key][1]-df[key][1])*ky];
   });
   return out;
-}
-function showCounts(){
-  document.getElementById('hudPts').textContent = geo.pts;
-  document.getElementById('hudSub').textContent = geo.warped.length;
 }
 
 /* где точка видна: сохранённое место, пропущенное через наклон */
@@ -144,11 +140,10 @@ function drawPane(flat, pal){
       cur.setAttribute('stroke-width', 2.5*(view.w/Math.max(svg.clientWidth,1)));
       svg.appendChild(cur);
       var kv=(S.lines[kernSel.li].kern && S.lines[kernSel.li].kern[kernSel.j])||0;
-      document.getElementById('hudDrag').innerHTML =
-        'Kerning <b>'+(kv>0?'+':'')+kv.toFixed(1)+'%</b>';
+      readout('Kerning <b>'+(kv>0?'+':'')+kv.toFixed(1)+'%</b>');
     }
   } else if(S.kernMode){
-    document.getElementById('hudDrag').textContent='';
+    clearReadout();
   }
 
   if(!S.mesh || !pointsHere()) return;
