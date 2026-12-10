@@ -65,9 +65,8 @@ document.addEventListener('keydown', function(ev){
   if(ev.key==='Escape' && (deselectGuide() || deselectField() || stepOut())){ ev.preventDefault(); return; }
   if((ev.key==='Delete'||ev.key==='Backspace') && !(ev.target.closest && ev.target.closest('dialog')) &&
      (deleteSelectedGuide() || deleteSelection())){ ev.preventDefault(); return; }
-  if((ev.metaKey||ev.ctrlKey) && (ev.key==='z'||ev.key==='Z'||ev.key==='я'||ev.key==='Я')){
-    ev.preventDefault(); undo(); return;
-  }
+  var history = undoKey(ev);
+  if(history){ ev.preventDefault(); if(history === 'redo') redo(); else undo(); return; }
   if((ev.metaKey||ev.ctrlKey) && !ev.altKey && itemKey(ev)){ ev.preventDefault(); return; }
   if(ev.metaKey||ev.ctrlKey) return;
   if(!ev.altKey && nudgeLayer(ev.key, ev.shiftKey, ev.repeat)){ ev.preventDefault(); return; }

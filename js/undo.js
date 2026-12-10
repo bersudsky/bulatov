@@ -26,9 +26,13 @@ function fieldUid(L){
   if(!L.uid) L.uid = Math.random().toString(36).slice(2,10);
   return L.uid;
 }
+/* Redo: steps undone since the last new step. Any new step clears it: what it would bring back
+   was made over a state that no longer exists */
+var REDO=[];
 function pushUndo(snap){
   UNDO.push(snap || undoSnapshot());
   if(UNDO.length>60) UNDO.shift();
+  REDO.length = 0;
 }
 function restoreSnapshot(snap){
   var u = JSON.parse(snap), respaced = false;
@@ -81,8 +85,92 @@ function restoreSkew(u){
   }
   syncSkewUI(); settle();
 }
+/* undo and redo move one step between the stacks: before a step is restored, the same kind of
+   snapshot is taken of what it is about to change, and that goes to the other stack */
 function undo(){
-  if(UNDO.length && !isInteracting()) restoreSnapshot(UNDO.pop());
+  if(!UNDO.length || isInteracting()) return;
+  var snap = UNDO.pop();
+  REDO.push(counterSnapshot(snap));
+  restoreSnapshot(snap);
+}
+function redo(){
+  if(!REDO.length || isInteracting()) return;
+  var snap = REDO.pop();
+  UNDO.push(counterSnapshot(snap));
+  if(UNDO.length>60) UNDO.shift();
+  restoreSnapshot(snap);
+}
+/* Cmd or Ctrl with Z undoes, with Shift redoes; Cmd or Ctrl with Y redoes. code, not key: any layout */
+function undoKey(ev){
+  if(!(ev.metaKey || ev.ctrlKey)) return null;
+  var k = ev.key || '';
+  if(ev.code === 'KeyZ' || /^[zZяЯ]$/.test(k)) return ev.shiftKey ? 'redo' : 'undo';
+  if(!ev.shiftKey && (ev.code === 'KeyY' || k === 'y' || k === 'Y')) return 'redo';
+  return null;
+}
+/* what a fields step records: a value of a layer (read inside it, see multi-edit.js) */
+function readTarget(t){
+  if(!layerRecord(t.uid)) return undefined;
+  return withLayer(t.uid, function(){ return stepValue(fieldRead(t.prop)); });
+}
+function stepValue(x){ return JSON.parse(JSON.stringify(x === undefined ? null : x)); }
+/* the same kind of step over the same things, taken now: restoring it undoes restoring snap */
+function counterSnapshot(snap){
+  var u = JSON.parse(snap);
+  ensureLayers(); stowLayer();
+  var made = counterOf(u);
+  return made === null ? snap : (typeof made === 'string' ? made : JSON.stringify(made));
+}
+function counterOf(u){
+  if(!u.op){
+    var home = u.layer && layerRecord(u.layer) ? u.layer : S.layer;
+    var take = function(){
+      var sp = u.spacing, li = -1;
+      if(sp) S.lines.forEach(function(L, i){ if(L.uid === sp.uid) li = i; });
+      return undoSnapshot(li >= 0 ? {li:li, prop:sp.prop} : null);
+    };
+    var out = home === S.layer ? take() : withLayer(home, take);
+    return out === undefined ? null : out;
+  }
+  if(u.op === 'guides') return {op:'guides', role:u.role, guides:stepValue(guideList(u.role))};
+  if(u.op === 'skew'){
+    if(u.blk){ var sb = blockById(u.blk); return sb ? {op:'skew', blk:u.blk, skew:stepValue(sb.skew)} : null; }
+    if(!layerRecord(u.layer)) return null;
+    return {op:'skew', layer:u.layer, skew:stepValue(withLayer(u.layer, function(){ return S.skew; }))};
+  }
+  if(u.op === 'bend'){
+    var bb = blockById(u.blk);
+    return bb ? {op:'bend', blk:u.blk, h:stepValue(bb.h), frame:stepValue(bb.frame)} : null;
+  }
+  if(u.op === 'add'){
+    var i = layerIndex(u.uid); if(i < 0) return null;
+    return {op:'delete', record:stepValue(S.layers[i]), index:i, prev:u.uid, blocks:stepValue(S.blocks)};
+  }
+  if(u.op === 'delete') return {op:'add', uid:u.record.uid, prev:S.layer};
+  if(u.op === 'added'){
+    var entries = [];
+    S.layers.forEach(function(r, j){ if(u.uids.indexOf(r.uid) >= 0) entries.push({record:stepValue(r), index:j}); });
+    return selectionStep({op:'removed', blocks:stepValue(S.blocks), entries:entries});
+  }
+  if(u.op === 'removed') return selectionStep({op:'added', uids:u.entries.map(function(e){ return e.record.uid; })});
+  if(u.op === 'blocks') return blocksStep();
+  if(u.op === 'itemscale'){
+    var ids = u.state.blocks.map(function(w){ return w.id; })
+               .concat(u.state.layers.map(function(w){ return w.uid; }));
+    return scaleStep(scaleState(ids));
+  }
+  if(u.op === 'move'){
+    return {op:'move',
+      places:(u.places || []).map(function(w){ var p = placeOf(w.uid); return p ? {uid:w.uid, x:p.x, y:p.y} : w; }),
+      blocks:(u.blocks || []).filter(function(w){ return blockById(w.id); }).map(function(w){ return blockAt(w.id); })};
+  }
+  if(u.op === 'fields'){
+    return {op:'fields', entries:u.entries.map(function(e){
+      var c = stepValue(e); c.was = stepValue(readTarget(e)); return c;
+    })};
+  }
+  if(u.op === 'state') return {op:'state', state:presetSnapshot()};
+  return null;
 }
 
 /* ---------- шаги над слоями ---------- */

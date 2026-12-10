@@ -16,7 +16,7 @@ Open only the file for the mechanic you are changing.
 | `js/util.js` | Pure helpers used everywhere: rectangles, polygons, Bezier point, path strings, `escHtml()`. |
 | `js/colors.js` | Background and text colors, palette for canvas chrome (`chrome()`). |
 | `js/layers.js` | Layer records, the working one checked out into `S`, structure changes, reset. |
-| `js/undo.js` | The undo stack, every kind of snapshot, restoring a step. |
+| `js/undo.js` | The undo and redo stacks, every kind of snapshot and its counter, restoring a step, value steps. |
 | `js/selection-math.js` | Toggling a selection, rectangle hits. Pure. |
 | `js/selection.js` | What is selected (none, one, several items), the block stepped into, the focused layer. |
 | `js/block-math.js` | Block arithmetic: places of members, bounds, list order of members, drag plan. Pure. |
