@@ -84,3 +84,16 @@ test('the font menu gives library families a trash button, except the default, a
   assert.ok(html('bb').includes('>Remove?<'));
   assert.ok(!html(null).includes('>Remove?<'));
 });
+test('fonts added from the Text group of several layers or a block go to them, not to the default font', async () => {
+  const {c} = setup();
+  const def = await c.addFontFiles([c.file('d.ttf','D|Regular|400|')], {asDefault:true});
+  c.S.lines = [{text:'x', scale:100, font:null}];
+  c.fontRowMany = true;
+  assert.equal(c.fontAddTarget(), 'selection');
+  let got = null; c.setSelectionFont = id => { got = id; };
+  await c.addFieldFonts(c.fontAddTarget(), [c.file('b.ttf','F|Bold|700|'), c.file('r.ttf','F|Regular|400|')]);
+  assert.equal(c.FONTS[got].style, 'Regular');
+  assert.equal(c.DEFAULT_FONT_ID, def.entries[0].id);
+  c.fontRowMany = false;
+  assert.equal(c.fontAddTarget(), c.S.lines[0]);
+});

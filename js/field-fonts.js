@@ -190,7 +190,7 @@ fieldFontHost.addEventListener('click', function(ev){
   var b = ev.target.closest('button'), L = S.lines[0];
   if(!b || !L || (b.dataset.act !== 'fontmenu' && b.dataset.act !== 'fontadd')) return;
   var many = selectionFontMode();
-  if(b.dataset.act === 'fontadd'){ openAddMenu(b, many ? null : L); return; }
+  if(b.dataset.act === 'fontadd'){ openAddMenu(b, fontAddTarget()); return; }
   if(many){
     var shared = selectionFamily();
     openFontMenu(b, {current:shared.mixed ? null : shared.value, extra:[{value:'', label:'Default font'}],
@@ -204,7 +204,11 @@ function openFieldFontMenu(button, L){
   openFontMenu(button, {current:!L.font ? '' : (isFontMissing(L) || !fe ? null : familyKey(fe.family)),
     extra:[{value:'', label:'Default font'}], onPick:function(key){ chooseFieldFamily(L, key); }});
 }
+/* where files added from the Text group go: the field of one layer, or every selected layer
+   ('selection') when the group is for several layers or a block. Never the default font */
+function fontAddTarget(){ return selectionFontMode() ? 'selection' : S.lines[0]; }
 function addFieldFonts(L, files){
+  if(L === 'selection') return addFontFiles(files, {selection:true});
   return addFontFiles(files, {field:L}).then(function(r){ showFieldFontError(L, r.failed); });
 }
 fieldFileInput.addEventListener('change', function(){
@@ -214,6 +218,6 @@ fieldFileInput.addEventListener('change', function(){
 fieldFontHost.addEventListener('drop', function(ev){
   if(!ev.dataTransfer.files.length || !S.lines[0]) return;
   ev.preventDefault(); ev.stopPropagation();
-  addFieldFonts(S.lines[0], ev.dataTransfer.files);
+  addFieldFonts(fontAddTarget(), ev.dataTransfer.files);
 });
 fieldFontHost.addEventListener('dragover', function(ev){ ev.preventDefault(); });

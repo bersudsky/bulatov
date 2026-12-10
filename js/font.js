@@ -60,7 +60,9 @@ function addFontFiles(files, opts){
       if(e) entries.push(e); else failed.push(r.name);
     });
     var lead = pickRegular(entries);
-    if(lead && opts.field){
+    if(lead && opts.selection){
+      setSelectionFont(lead.id, null);
+    } else if(lead && opts.field){
       setFieldFont(opts.field, lead.id);
     } else if(lead && (opts.asDefault || !DEFAULT_FONT_ID)){
       if(DEFAULT_FONT_ID) changeDefaultFont(lead, null); else useAsDefault(lead);
@@ -68,7 +70,7 @@ function addFontFiles(files, opts){
     } else if(lead){ render(); }
     renderFontsPanel();
     if(failed.length) showMessage('Can\u2019t read '+failed.join(', ')+'. If it\u2019s woff2, re-save it as ttf or otf.', 'error');
-    if(!opts.field) document.getElementById('fontinfo').innerHTML = failed.length ?
+    if(!opts.field && !opts.selection) document.getElementById('fontinfo').innerHTML = failed.length ?
       '<b style="color:var(--accent)">Can\u2019t read '+escHtml(failed.join(', '))+'.</b> If it\u2019s woff2, re-save it as ttf or otf.' : '';
     return Promise.all(pending).then(function(stored){
       saveLibrary();
