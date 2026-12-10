@@ -13,11 +13,13 @@ Open only the file for the mechanic you are changing.
 | `index.html` | Markup only. Load order of scripts matters. |
 | `js/state.js` | Settings object `S`, defaults, canvas `view`. Loaded first. |
 | `js/icons.js` | `icon(name, cls)`: Lucide symbols from the inline sprite in `index.html` (`tools/build-icons.py`). |
+| `js/popover.js` | One open menu or popover at a time (View, zoom, Export): open, close, a press outside closes it. |
 | `js/util.js` | Pure helpers used everywhere: rectangles, polygons, Bezier point, path strings, `escHtml()`. |
 | `js/colors.js` | Background and text colors, palette for canvas chrome (`chrome()`). |
 | `js/layers.js` | Layer records, the working one checked out into `S`, structure changes, reset. |
 | `js/undo.js` | The undo and redo stacks, every kind of snapshot and its counter, restoring a step, value steps. |
 | `js/selection-math.js` | Toggling a selection, rectangle hits. Pure. |
+| `js/escape.js` | `escapeAction()`: what one press of Escape leaves (menu, typing, Kern, tool, split view, guide, block, selection). Pure. |
 | `js/selection.js` | What is selected (none, one, several items), the block stepped into, the focused layer. |
 | `js/block-math.js` | Block arithmetic: places of members, bounds, list order of members, drag plan. Pure. |
 | `js/block.js` | Block records: members, measuring, auto layout, group, ungroup, join, place, undo step. |
@@ -153,6 +155,8 @@ load `appFiles()` from `tests/load.js`, which reads the script list from `index.
   track and ink), Shift+Enter breaks a row inside the field. The inspector follows the selection; the field's font row is
   drawn by `syncFieldFont()`.
 - `selectField()` keeps the canvas selection on the typed field.
+- Escape goes through `pressEscape()` (viewport.js): one press leaves one thing in `escapeAction()`'s order.
+  Kern (`S.kernMode`, `setKernMode()`) is a mode: it ends when the selection changes and is off after loading.
 - Pickers list `allFamilies()`: the library plus `INSTALLED`. A style value `local:<postscript name>`
   is an installed face not yet in the library; go through `resolveStyle()`, which copies its bytes there,
   so saved state never refers to anything but a library id. `queryLocalFonts()` needs a click until access

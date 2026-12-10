@@ -47,9 +47,12 @@ function checkOutSelection(){
 }
 function setSelection(ids, inside){
   finishTyping(); ensureLayers();
+  var was = JSON.stringify([SEL, INSIDE]);
   INSIDE = inside || '';
   SEL = ids.slice();
   pruneSelection();
+  /* Kern is a mode of the selected layer: another selection ends it */
+  if(S.kernMode && JSON.stringify([SEL, INSIDE]) !== was){ S.kernMode = false; kernSel = null; }
   checkOutSelection();
   resetSelection(); syncUI(); render();
 }

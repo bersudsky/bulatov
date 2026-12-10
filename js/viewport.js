@@ -58,11 +58,29 @@ canvasOn('gesturechange', function(ev){
   on('zoomVal', function(){ zoomTo(1); });
   on('fit', function(){ recompute(); fitView(); render(false); });
 });
+/* ---------- Escape ---------- */
+function escapeState(){
+  return {menu:popoverOpen() || !!fontMenu || !!addMenuEl || !!guidePop, typing:typingActive(), kern:!!S.kernMode,
+          tool:TOOL !== 'select', split:editorOpen(), guide:guideSel !== null, entered:!!entered(),
+          selected:selected().length > 0};
+}
+/* one press leaves one thing, in the order of escapeAction(). False: nothing was open */
+function pressEscape(){
+  var act = escapeAction(escapeState());
+  if(act === 'menu'){ closePopover(); closeFontMenu(false); closeAddMenu(); closeGuidePopup(false); }
+  else if(act === 'typing') finishTyping();
+  else if(act === 'kern') setKernMode(false);
+  else if(act === 'tool') setTool('select');
+  else if(act === 'split') closeEditor();
+  else if(act === 'guide') deselectGuide();
+  else if(act) stepOut();
+  return !!act;
+}
 document.addEventListener('keydown', function(ev){
   if(ev.key==='Escape' && overlayCancel()){ ev.preventDefault(); return; }
   var t=ev.target.tagName;
   if(t==='INPUT'||t==='TEXTAREA'||t==='SELECT') return;   /* в полях — обычная отмена ввода */
-  if(ev.key==='Escape' && (deselectGuide() || deselectField() || stepOut())){ ev.preventDefault(); return; }
+  if(ev.key==='Escape'){ if(!(ev.target.closest && ev.target.closest('dialog')) && pressEscape()) ev.preventDefault(); return; }
   if((ev.key==='Delete'||ev.key==='Backspace') && !(ev.target.closest && ev.target.closest('dialog')) &&
      (deleteSelectedGuide() || deleteSelection())){ ev.preventDefault(); return; }
   var history = undoKey(ev);

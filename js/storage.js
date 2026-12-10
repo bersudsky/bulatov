@@ -290,6 +290,7 @@ function dropBadRecords(st){
 function applySaved(saved){
   migrateSettings(saved);
   Object.keys(saved).forEach(function(k){ if(k in S) S[k]=saved[k]; });
+  S.kernMode = false;                 /* Kern is a mode, not a setting: a reload starts with it off */
   PREV = null;
   if(saved.layers) adoptLayers();
   syncUI(); render();

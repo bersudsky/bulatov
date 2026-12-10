@@ -241,10 +241,18 @@ function resetKerning(){
 }
 document.getElementById('kern').addEventListener('change', function(){ setFontKerning(this.checked); });
 document.getElementById('kernReset').addEventListener('click', resetKerning);
-['kernMode','snap','vlock','expFrame','rulers'].forEach(function(id){
+/* Kern: dragging between letters sets manual kerning; typing and size handles rest meanwhile */
+function setKernMode(on){
+  on = !!on;
+  if(on) finishTyping();
+  S.kernMode = on;
+  if(!on) kernSel = null;
+  syncUI(); render();
+}
+document.getElementById('kernMode').addEventListener('change', function(){ setKernMode(this.checked); });
+['snap','vlock','expFrame','rulers'].forEach(function(id){
   document.getElementById(id).addEventListener('change',function(){
     S[id]=this.checked;
-    if(id==='kernMode' && !this.checked) kernSel=null;
     render();
   });
 });
