@@ -68,3 +68,32 @@ test('Swap colors undoes both', () => {
   c.undo();
   assert.deepEqual([c.S.ink, c.S.bg], was);
 });
+
+const block = c => { const id = c.groupItems(['l1', 'b']); c.recompute(); c.SEL = [id]; c.INSIDE = ''; return id; };
+test('Converging/Uniform undoes for a layer and for a block', () => {
+  const c = view(); c.SEL = ['l1'];
+  const mode = c.S.mode, other = mode === 'mesh' ? 'persp' : 'mesh';
+  c.setDistortionMode(other);
+  assert.equal(c.S.mode, other);
+  c.undo();
+  assert.equal(c.S.mode, mode);
+  const id = block(c), bm = c.blockById(id).mode, bo = bm === 'mesh' ? 'persp' : 'mesh';
+  c.setDistortionMode(bo);
+  assert.equal(c.blockById(id).mode, bo);
+  c.undo();
+  assert.equal(c.blockById(id).mode, bm);
+});
+['box', 'capBox'].forEach(prop => {
+  const on = prop === 'box' ? 'metrics' : true, off = prop === 'box' ? 'ink' : false;
+  test(prop + ' with a block selected changes every member, one undo', () => {
+    const c = view();
+    ['l1', 'b'].forEach(uid => { rec(c, uid)[prop] = on; });
+    block(c);
+    const steps = c.UNDO.length;
+    c.setTrim(prop, off);
+    assert.deepEqual(['l1', 'b'].map(uid => rec(c, uid)[prop]), [off, off]);
+    assert.equal(c.UNDO.length, steps + 1);
+    c.undo();
+    assert.deepEqual(['l1', 'b'].map(uid => rec(c, uid)[prop]), [on, on]);
+  });
+});

@@ -1,18 +1,19 @@
 /* Editing the first field of every selected layer at once, as one undo step. */
 "use strict";
 
-/* inside withLayer() the layer is checked out into S, so its first field is S.lines[0] */
+/* inside withLayer() the layer is checked out into S, so its first field is S.lines[0].
+   Settings of the layer itself live in S; the rest belong to its field */
+var LAYER_PROPS = ['ink', 'kern', 'mode', 'box', 'capBox'];
 function fieldRead(prop){
   var L = S.lines[0];
-  if(prop === 'ink') return S.ink;
-  if(prop === 'kern') return S.kern;
+  if(LAYER_PROPS.indexOf(prop) >= 0) return S[prop];
   if(prop === 'cap') return L.scale;
   return L[prop];
 }
 function fieldWrite(prop, value){
   var L = S.lines[0];
-  if(prop === 'ink') S.ink = value;
-  else if(prop === 'kern') S.kern = !!value;
+  if(prop === 'kern') S.kern = !!value;
+  else if(LAYER_PROPS.indexOf(prop) >= 0) S[prop] = value;
   else if(prop === 'cap') L.scale = value;
   else L[prop] = value;
 }

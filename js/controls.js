@@ -132,8 +132,9 @@ document.getElementById('mode').addEventListener('click',function(ev){
 /* группа Distortion правит форму выделенного слоя или блока */
 function distortionOwner(){ var o = bendOwner(); return o && o.block ? o.block : S; }
 function setDistortionMode(m){
-  if(!bendOwner()) return;
-  distortionOwner().mode = m;
+  var o = bendOwner(); if(!o) return;
+  valueEdit('mode', [o.block ? {blk:o.block.id, prop:'mode'} : {uid:S.layer, prop:'mode'}],
+            function(){ distortionOwner().mode = m; });
   syncModeUI(); settle();
 }
 function syncModeUI(){
@@ -198,13 +199,17 @@ function syncSkewUI(){
 });
 document.getElementById('resetSkew').addEventListener('click', resetSkew);
 
+/* Vertical trim and Cap to baseline belong to every selected layer (each member of a block) */
+function setTrim(prop, value){
+  if(selectedUids().length) editSelected(prop, value);
+  else { S[prop] = value; settle(); }
+  syncBoxUI();
+}
 document.getElementById('boxMetrics').addEventListener('change',function(){
-  S.box = this.checked ? 'metrics' : 'ink';
-  syncBoxUI(); settle();
+  setTrim('box', this.checked ? 'metrics' : 'ink');
 });
 document.getElementById('capBox').addEventListener('change',function(){
-  S.capBox = this.checked;
-  settle();
+  setTrim('capBox', this.checked);
 });
 /* вторая галочка имеет смысл только в режиме метрик */
 function syncBoxUI(){
