@@ -103,12 +103,12 @@ test('Scale stays on after a drag', () => {
   const c = make();
   c.setSelection(['b']);
   c.setTool('scale');
-  const s = c.overlayHit(screenOf(c, 'b'));
-  assert.equal(s && s.key, 'scale');
-  const ev = {clientX:0, clientY:0};
   c.svg.getBoundingClientRect = () => ({left:0, top:0});
-  const session = s.start(Object.assign({}, ev, screenOf(c, 'b'), {clientX:screenOf(c,'b').x+30, clientY:screenOf(c,'b').y+30}));
-  session.move({clientX:screenOf(c,'b').x+60, clientY:screenOf(c,'b').y+60});
+  const r = c.scaleScreenRect(['b']), at = {x:r.x1, y:r.y1};
+  const s = c.overlayHit(at);
+  assert.equal(s && s.key, 'scale-se');
+  const session = s.start({clientX:at.x, clientY:at.y});
+  session.move({clientX:at.x+30, clientY:at.y+30});
   session.end({});
   assert.equal(c.TOOL, 'scale');
 });

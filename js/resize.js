@@ -1,4 +1,4 @@
-/* Click a text field on the canvas, then drag a corner marker to scale its type size. */
+/* The selected text field on the canvas: its box, its outline, picking it by a click. Scaling is the Scale tool's (scale.js). */
 "use strict";
 
 /* ---------- размер поля мышью ---------- */
@@ -22,7 +22,7 @@ function fieldBox(rows, xs, li, pad){
   });
   return box && {x0:box.x0-pad, x1:box.x1+pad, top:box.top-pad, bottom:box.bottom+pad};
 }
-/* проекция курсора на диагональ от центра поля: буквы растут пропорционально */
+/* проекция курсора на диагональ от центра: буквы растут пропорционально */
 function resizeFactor(c, p0, p){
   var dx = p0.x-c.x, dy = p0.y-c.y, d = dx*dx+dy*dy;
   return d ? ((p.x-c.x)*dx + (p.y-c.y)*dy)/d : 1;
@@ -48,12 +48,6 @@ function currentBox(li, padPx){
   if(!font || !geo.bb || S.kernMode || li < 0 || !layerFocused()) return null;
   return fieldBox(lineLayout(), LAYOUT_X, li, padPx*unitsPerPx());
 }
-function sizeCorners(b){
-  return [{id:'tl', p:fieldPoint(b.x0,b.top),    cursor:'nwse-resize'},
-          {id:'tr', p:fieldPoint(b.x1,b.top),    cursor:'nesw-resize'},
-          {id:'br', p:fieldPoint(b.x1,b.bottom), cursor:'nwse-resize'},
-          {id:'bl', p:fieldPoint(b.x0,b.bottom), cursor:'nesw-resize'}];
-}
 function fieldAt(p){
   var found = null;
   if(!S.kernMode) S.lines.forEach(function(L, li){
@@ -76,62 +70,9 @@ function deselectField(){
   selectedField = null; drawOverlay();
   return true;
 }
-function sizeSession(ev){
-  var li = selectedIndex(), L = S.lines[li];
-  var before = undoSnapshot({li:li, prop:'scale'});
-  var startScale = L.scale, startCap = lineCapExact(L), b = currentBox(li, 12);
-  var centre = fieldPoint((b.x0+b.x1)/2, (b.top+b.bottom)/2), p0 = overlayPoint(ev);
-  function done(){
-    clearReadout();
-    render();                                   /* без refit(): вид не меняется */
-  }
-  return {
-    move: function(e){
-      var cap = resizedCap(startCap, resizeFactor(centre, p0, overlayPoint(e)), S.snap);
-      var next = cap === startCap ? startScale : capPxToScale(cap, L);
-      if(next === L.scale) return;
-      L.scale = next;
-      readout('Size <b>'+Math.round(cap*100)/100+' px</b>');
-      render();
-    },
-    end: function(){
-      if(L.scale !== startScale) pushUndo(before);
-      done();
-    },
-    cancel: function(){
-      if(L.scale !== startScale) restoreSnapshot(before);
-      done();
-    }
-  };
-}
-/* ближайший угловой маркер выделенного поля: {c, d} с d в пикселях экрана; null — маркеров нет */
-function nearestSizeCorner(p){
-  if(typingActive() || !textHere()) return null;    /* во время набора размер не тянут */
-  var b = currentBox(selectedIndex(), 12); if(!b) return null;
-  var best = null;
-  sizeCorners(b).forEach(function(c){
-    var d = Math.hypot(c.p.x-p.x, c.p.y-p.y);
-    if(!best || d < best.d) best = {c:c, d:d};
-  });
-  return best;
-}
-overlayTool(90, function(p){
-  var n = nearestSizeCorner(p);
-  if(!n || n.d > HIT_RADIUS) return null;
-  var hit = n.c;
-  return {key:'size-'+hit.id, cursor:hit.cursor, start:function(ev){ return sizeSession(ev); }};
-}, 'text');
 overlayLayer(70, function(g){
+  /* the Scale tool draws its own frame with handles instead; while typing this outline stays */
+  if(TOOL === 'scale' && !typingActive()) return;
   var li = selectedIndex(), b = currentBox(li, 12); if(!b) return;
-  var pts = boxOutline(b);
-  var pal = chrome();
-  svgEl('path', {d:pathOf(pts)+'Z', fill:'none', stroke:pal.frame, 'stroke-width':1, 'data-field':li}, g);
-  if(typingActive()) return;                    /* при наборе остаётся только рамка */
-  var corners = sizeCorners(b);
-  var sh = sizeHandleStyle();
-  corners.forEach(function(c){
-    svgEl('rect', {x:c.p.x-sh.size/2, y:c.p.y-sh.size/2, width:sh.size, height:sh.size, fill:sh.fill,
-                   stroke:sh.stroke, 'stroke-width':sh.strokeWidth, 'data-size':c.id}, g);
-  });
-  drawBadge(g, corners[2].p.x+10, corners[2].p.y+14, lineCapPx(S.lines[li])+' px', pal);
+  svgEl('path', {d:pathOf(boxOutline(b))+'Z', fill:'none', stroke:chrome().frame, 'stroke-width':1, 'data-field':li}, g);
 }, 'text');

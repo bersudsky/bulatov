@@ -43,7 +43,7 @@ Open only the file for the mechanic you are changing.
 | `js/guide-popup.js` | The window of a guide: its angle, adding and deleting lines. |
 | `js/guide-sets.js` | Converging sets: guides through one point, markers, the Converge button. |
 | `js/leading.js` | On-canvas leading: junction zones, indicator, dragging. |
-| `js/resize.js` | Size handles of the focused layer's field (however it was selected) and scaling its type size by a corner marker. |
+| `js/resize.js` | The focused layer's field on the canvas: its box and outline, picking it by a click. No handles: scaling is the Scale tool's. |
 | `js/boxes.js` | Boxes layer: one warped outline per text field. |
 | `js/caret.js` | Cursor math for typing on the canvas (pure functions). |
 | `js/typing.js` | Typing on the canvas: hidden textarea, caret and selection along the warp. |
@@ -54,7 +54,8 @@ Open only the file for the mechanic you are changing.
 | `js/view-menu.js` | The island's View menu: Points, Boxes, Rulers, Snapping, Move points vertically only. |
 | `js/viewport.js` | Zoom and each pane's zoom menu, pan, keyboard shortcuts (`onKey()`), Escape (`pressEscape()`), resize. |
 | `js/handles.js` | Point dragging, snapping to whole degrees, manual kerning. |
-| `js/scale.js` | The Scale tool: dragging on the canvas scales the selected items around their centre, one undo step. |
+| `js/scale-math.js` | The Scale frame in screen px: eight handles, which one a press takes, the point that stays, the factor of a drag. Pure. |
+| `js/scale.js` | The Scale tool: a frame with handles around the selection, shown only while Scale is on; a handle scales sizes, places and gaps about the opposite corner or side (Option: the middle), one undo step. |
 | `js/export.js` | SVG and PNG export of the selection, or of all visible layers; `exportScopeLabel()` says which. |
 | `js/export-popover.js` | The right panel's Export button and its popover (scope, Bounds by frame, Download SVG, PNG ×2, Copy SVG). |
 | `js/controls.js` | Number scrubbing, sliders, toggles, skew, Reset all, `syncUI()`. |

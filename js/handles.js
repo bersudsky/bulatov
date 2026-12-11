@@ -56,7 +56,7 @@ var pan = {on:false, x:0, y:0, vx:0, vy:0};
 function pointOwnsPress(ev, key){
   if(!key) return false;
   var p = overlayPoint(ev), h = hPos(key), s = canvasToScreen(h[0], h[1]);
-  var cands = [{kind:'point', d:Math.hypot(s.x-p.x, s.y-p.y)}], n = nearestSizeCorner(p);
+  var cands = [{kind:'point', d:Math.hypot(s.x-p.x, s.y-p.y)}], n = nearestScaleHandle(p);
   if(n) cands.push({kind:'size', d:n.d});
   return pickMarker(cands) === 0;
 }
