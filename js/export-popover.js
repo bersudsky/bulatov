@@ -1,4 +1,4 @@
-/* The Export button of the right panel and its popover: what is exported, Bounds by frame, the downloads, Copy SVG. */
+/* The Export button in the footer of the right panel and its popover (it opens upward): what is exported, Bounds by frame, the downloads, Copy SVG. */
 "use strict";
 
 var exportBtn = document.getElementById('btnExport');

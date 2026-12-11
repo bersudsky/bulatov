@@ -5,13 +5,30 @@ const root = path.join(__dirname, '..');
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const css = f => fs.readFileSync(path.join(root, 'css', f), 'utf8');
 
-test('index.html has a left panel with two tabs and an inspector with an Export button, no export footer', () => {
+test('index.html has a left panel with two tabs and an inspector with an Export button', () => {
   assert.equal(html.includes('id="inspExport"'), false);
-  ['leftPanel','tabs','tabLayers','tabStates','inspector','inspBar','inspBody','btnExport','exportPop'].forEach(id =>
+  ['leftPanel','tabs','tabLayers','tabStates','inspector','inspBar','inspBody','inspFoot','btnExport','exportPop'].forEach(id =>
     assert.ok(html.includes('id="'+id+'"'), id));
   assert.equal(/data-tab="fonts"|>Fonts</.test(html.split('<main')[0]), false);
   assert.ok(html.indexOf('id="leftPanel"') < html.indexOf('<main class="stage"'));
   assert.ok(html.indexOf('<main class="stage"') < html.indexOf('id="inspector"'));
+});
+test('Export sits full width in a footer below the scrolling inspector body; the header keeps only the title', () => {
+  const at = html.indexOf('id="inspector"'), aside = html.slice(at, html.indexOf('</aside>', at));
+  const head = aside.slice(aside.indexOf('class="bar insphead"'), aside.indexOf('id="inspBody"'));
+  assert.ok(head.includes('id="inspBar"'));
+  assert.equal(head.includes('btnExport'), false, 'no Export in the header');
+  const foot = aside.slice(aside.indexOf('id="inspFoot"'));
+  assert.ok(aside.indexOf('id="inspBody"') < aside.indexOf('id="inspFoot"'), 'footer comes after the body');
+  assert.ok(/<button[^>]*class="btn full"[^>]*id="btnExport"/.test(foot), 'full-width Export button in the footer');
+  assert.ok(foot.includes('id="exportPop"'), 'popover lives in the footer');
+  const p = css('panel.css');
+  assert.ok(/\.inspfoot\s*\{[^}]*flex:\s*0 0/.test(p), 'footer does not shrink or scroll with the body');
+  const pop = p.match(/\.exportpop\s*\{([^}]*)\}/)[1];
+  assert.ok(/bottom:/.test(pop) && !/top:/.test(pop), 'popover opens upward');
+  assert.ok(/max-height:/.test(pop) && /overflow-y:\s*auto/.test(pop), 'popover stays inside a short panel');
+  assert.ok(/max-width:/.test(pop), 'popover stays inside a narrow panel');
+  assert.ok(/\.panel\.inspector\s*\{[^}]*position:\s*relative/.test(p), 'popover is placed against the panel');
 });
 test('both panels take their width from --panel-w', () => {
   assert.ok(/\.panel\s*\{[^}]*width:\s*var\(--panel-w\)/.test(css('panel.css')));

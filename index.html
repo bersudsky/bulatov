@@ -243,16 +243,6 @@
   <aside class="panel inspector" id="inspector">
     <div class="bar insphead">
       <div class="insptitle" id="inspBar">Document</div>
-      <button type="button" class="btn" id="btnExport" aria-haspopup="dialog" aria-expanded="false" title="Export SVG or PNG">Export</button>
-      <div class="pop exportpop" id="exportPop" role="dialog" aria-label="Export" hidden>
-        <div class="expscope" id="expScope">All visible layers</div>
-        <label class="toggle mrow" title="Overshoots on round letters stay outside the frame, so you can align to the baseline and cap height."><input type="checkbox" id="expFrame" checked><span>Bounds by frame, not outline</span></label>
-        <div class="expbtns">
-          <button class="btn ghost" id="exSvg">Download SVG</button>
-          <button class="btn ghost" id="exPng">Download PNG ×2</button>
-          <button class="btn ghost" id="exCopy" title="Shift+Cmd+C">Copy SVG</button>
-        </div>
-      </div>
     </div>
     <div class="inspbody" id="inspBody">
     <div class="sect" data-sect="defaultFont">
@@ -334,6 +324,18 @@
       </div>
       </div>
     </div>
+    </div>
+    <div class="inspfoot" id="inspFoot">
+      <button type="button" class="btn full" id="btnExport" aria-haspopup="dialog" aria-expanded="false" title="Export SVG or PNG">Export</button>
+      <div class="pop exportpop" id="exportPop" role="dialog" aria-label="Export" hidden>
+        <div class="expscope" id="expScope">All visible layers</div>
+        <label class="toggle mrow" title="Overshoots on round letters stay outside the frame, so you can align to the baseline and cap height."><input type="checkbox" id="expFrame" checked><span>Bounds by frame, not outline</span></label>
+        <div class="expbtns">
+          <button class="btn ghost" id="exSvg">Download SVG</button>
+          <button class="btn ghost" id="exPng">Download PNG ×2</button>
+          <button class="btn ghost" id="exCopy" title="Shift+Cmd+C">Copy SVG</button>
+        </div>
+      </div>
     </div>
   </aside>
 
