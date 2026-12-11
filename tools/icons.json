@@ -71,6 +71,9 @@
  "mirror": {
   "lucide": "flip-horizontal"
  },
+ "pipette": {
+  "lucide": "pipette"
+ },
  "plus": {
   "lucide": "plus"
  },

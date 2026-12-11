@@ -8,6 +8,7 @@ function inspectorModeNow(){
 function fieldValue(r, prop){
   var L = layerLines(r)[0], work = r.uid === S.layer;
   if(prop === 'ink') return work ? S.ink : r.ink;
+  if(prop === 'inkOpacity') return opacityOf(work ? S.inkOpacity : r.inkOpacity);
   if(prop === 'kern') return work ? S.kern : r.kern;
   if(!L) return null;
   if(prop === 'cap') return lineCapPx(L);
@@ -54,7 +55,8 @@ function syncInspector(){
   /* in a block with auto layout the block's alignment is the one control */
   document.getElementById('fAlign').hidden = textAlignHidden(mode);
   syncFieldCtl();
-  if(mode === 'many' || mode === 'block') showShared('inkHex', sharedFieldValue('ink'));
+  /* Fill: colour and opacity of the selection, or Mixed; an open colour picker follows */
+  syncColorsUI();
 }
 function textAlignHidden(mode){
   var id = mode === 'block' ? focusBlock() : (mode === 'member' ? entered() : '');

@@ -24,13 +24,16 @@
 <link rel="stylesheet" href="css/panes.css?v=73">
 <link rel="stylesheet" href="css/overlay.css?v=73">
 <link rel="stylesheet" href="css/guides.css?v=73">
+<link rel="stylesheet" href="css/picker.css?v=73">
 <script defer src="https://cdn.jsdelivr.net/npm/opentype.js@2.0.0/dist/opentype.min.js"></script>
 <script defer src="js/state.js?v=73"></script>
 <script defer src="js/util.js?v=73"></script>
+<script defer src="js/color-math.js?v=73"></script>
 <script defer src="js/messages.js?v=73"></script>
 <script defer src="js/icons.js?v=73"></script>
 <script defer src="js/popover.js?v=73"></script>
 <script defer src="js/colors.js?v=73"></script>
+<script defer src="js/color-picker.js?v=73"></script>
 <script defer src="js/markers.js?v=73"></script>
 <script defer src="js/geometry.js?v=73"></script>
 <script defer src="js/font-library.js?v=73"></script>
@@ -124,6 +127,7 @@
 <symbol id="i-lead" viewBox="0 0 24 24"><path d="M15 14H9" /> <path d="M21 21H3" /> <path d="M21 3H3" /> <path d="m8 16 3.453-7.648a.6.6 0 0 1 1.094.001L16 16" /></symbol>
 <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14" /></symbol>
 <symbol id="i-mirror" viewBox="0 0 24 24"><path d="M12 14v2" /> <path d="M12 20v2" /> <path d="M12 2v2" /> <path d="M12 8v2" /> <path d="M16 3h3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-3" /> <path d="M8 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3" /></symbol>
+<symbol id="i-pipette" viewBox="0 0 24 24"><path d="m12 9-8.414 8.414A2 2 0 0 0 3 18.828v1.344a2 2 0 0 1-.586 1.414A2 2 0 0 1 3.828 21h1.344a2 2 0 0 0 1.414-.586L15 12" /> <path d="m18 9 .4.4a1 1 0 1 1-3 3l-3.8-3.8a1 1 0 1 1 3-3l.4.4 3.4-3.4a1 1 0 1 1 3 3z" /> <path d="m2 22 .414-.414" /></symbol>
 <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14" /> <path d="M12 5v14" /></symbol>
 <symbol id="i-pointer" viewBox="0 0 24 24"><path d="M13.97 15.76a3 3 0 0 1 1.8-1.8l5.71-2.08a1 1 0 0 0-.1-1.8l-17-7a1 1 0 0 0-1.3 1.3l7 17a1 1 0 0 0 1.86-.04z" /></symbol>
 <symbol id="i-points" viewBox="0 0 24 24"><path d="M17.055 4.533a24 24 0 0 0-10.11 0" /> <path d="M19.467 17.055a24 24 0 0 0 0-10.11" /> <path d="M4.533 6.945a24 24 0 0 0 0 10.11" /> <path d="M6.945 19.467a24 24 0 0 0 10.11 0" /> <circle cx="19" cy="19" r="2" /> <circle cx="19" cy="5" r="2" /> <circle cx="5" cy="19" r="2" /> <circle cx="5" cy="5" r="2" /></symbol>
@@ -255,9 +259,9 @@
     <div class="sect" data-sect="canvas">
       <h2 class="sect-h">Canvas</h2>
       <div class="colorrow">
-        <span>Background</span>
-        <input class="hex" id="bgHex" type="text" maxlength="7" spellcheck="false" aria-label="Background color, hex">
-        <input class="swatch" id="bgPick" type="color" aria-label="Background color">
+        <button type="button" class="swatch" id="bgPick" title="Background color" aria-label="Background color" aria-haspopup="dialog" aria-expanded="false"><span class="swfill"></span></button>
+        <input class="hex" id="bgHex" type="text" maxlength="7" spellcheck="false" autocomplete="off" aria-label="Background color, hex">
+        <span class="rowlabel">Background</span>
       </div>
     </div>
     <div class="sect" data-sect="storage" id="docStorage">
@@ -293,9 +297,9 @@
     <div class="sect" data-sect="fill">
       <h2 class="sect-h">Fill</h2>
       <div class="colorrow" id="inkRow">
-        <span>Text color</span>
-        <input class="hex" id="inkHex" type="text" maxlength="7" spellcheck="false" aria-label="Text color, hex">
-        <input class="swatch" id="inkPick" type="color" aria-label="Text color">
+        <button type="button" class="swatch" id="inkPick" title="Text color" aria-label="Text color" aria-haspopup="dialog" aria-expanded="false"><span class="swfill"></span></button>
+        <input class="hex" id="inkHex" type="text" maxlength="7" spellcheck="false" autocomplete="off" aria-label="Text color, hex">
+        <span class="alphabox"><input class="num" id="inkAlpha" title="Opacity, %" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" min="0" max="100" step="1" value="100" aria-label="Text opacity, %"><span class="unit">%</span></span>
       </div>
       <button class="btn ghost full" id="swapColors" title="The text color becomes the canvas background and back">Swap with background</button>
     </div>
@@ -364,5 +368,32 @@
   <textarea id="dlgTxt" spellcheck="false"></textarea>
   <div class="df"><button class="btn ghost" id="dlgClose">Close</button></div>
 </dialog>
+<div class="cpick" id="colorPicker" role="dialog" aria-label="Color" hidden>
+  <div class="cp-sv" id="cpSv" tabindex="-1" aria-label="Saturation and brightness">
+    <svg class="cp-contrast" id="cpContrast" viewBox="0 0 200 200" preserveAspectRatio="none" aria-hidden="true">
+      <defs><pattern id="cpDots" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="2.5" cy="2.5" r="0.75" fill="currentColor"/></pattern></defs>
+      <path id="cpBand" fill="url(#cpDots)" d=""/>
+      <path id="cpEdge" class="cp-edge" fill="none" d=""/>
+    </svg>
+    <span class="cp-knob" id="cpSvKnob"></span>
+  </div>
+  <div class="cp-sliders">
+    <button type="button" class="hbtn cp-drop" id="cpDrop" title="Pick a color from the screen" aria-label="Pick a color from the screen"><svg class="ico" aria-hidden="true"><use href="#i-pipette"/></svg></button>
+    <div class="cp-tracks">
+      <div class="cp-track cp-hue" id="cpHue" role="slider" tabindex="0" aria-label="Hue" aria-valuemin="0" aria-valuemax="360"><span class="cp-thumb" id="cpHueKnob"></span></div>
+      <div class="cp-track cp-alpha" id="cpAlpha" role="slider" tabindex="0" aria-label="Opacity" aria-valuemin="0" aria-valuemax="100"><span class="cp-alpha-fill" id="cpAlphaFill"></span><span class="cp-thumb" id="cpAlphaKnob"></span></div>
+    </div>
+  </div>
+  <div class="cp-row">
+    <select class="cp-format" id="cpFormat" aria-label="Color format"><option value="hex">Hex</option><option value="rgb">RGB</option><option value="hsl">HSL</option></select>
+    <div class="cp-fields">
+      <input class="cp-in cp-hex" id="cpHex" type="text" maxlength="7" spellcheck="false" autocomplete="off" aria-label="Hex">
+      <input class="num cp-in" id="cpC0" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" min="0" step="1" aria-label="Red" hidden>
+      <input class="num cp-in" id="cpC1" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" min="0" step="1" aria-label="Green" hidden>
+      <input class="num cp-in" id="cpC2" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" min="0" step="1" aria-label="Blue" hidden>
+      <span class="cp-op" id="cpOpBox"><input class="num cp-in" id="cpOp" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" min="0" max="100" step="1" aria-label="Opacity, %"><span class="unit">%</span></span>
+    </div>
+  </div>
+</div>
 </body>
 </html>
