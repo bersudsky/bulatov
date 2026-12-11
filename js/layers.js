@@ -4,7 +4,7 @@
 /* ---------- слои ---------- */
 /* выбранный слой «выложен» в S и PREV, поэтому все инструменты работают с ним как прежде;
    его запись в S.layers при этом устаревшая — stowLayer() догоняет её перед сохранением */
-var LAYER_KEYS = ['x','y','ink','lines','main','h','skew','mode','box','capBox','track','softLead','vscaleAll','kern','blk'];
+var LAYER_KEYS = ['x','y','ink','inkOpacity','lines','main','h','skew','mode','box','capBox','track','softLead','vscaleAll','kern','blk'];
 var AWAY = 0;      /* глубина withLayer: пока выложен чужой слой, блок не расставляют */
 
 function newUid(){ return Math.random().toString(36).slice(2,10); }
@@ -49,7 +49,7 @@ function openLayer(uid){
 /* S только что загружен из сохранения: выложить выбранный слой, ничего не складывая обратно */
 function adoptLayers(){
   if(!S.layers || !S.layers.length){ S.layers = []; ensureLayers(); return; }
-  S.layers.forEach(function(r){ r.blk = r.blk || ''; });
+  S.layers.forEach(function(r){ r.blk = r.blk || ''; r.inkOpacity = opacityOf(r.inkOpacity); });
   S.blocks = S.blocks || [];
   S.blocks.forEach(bendFields); resetBends();
   checkOut(layerRecord(S.layer) || S.layers[0]);
@@ -177,6 +177,11 @@ function layerName(r){
                           .filter(Boolean)[0];
   return text ? Array.from(text).slice(0,24).join('') : 'Empty layer';
 }
+/* opacity of a layer's text colour, 1 when it has none (saves made before opacity) */
+function layerOpacity(uid){
+  var r = uid === S.layer ? S : layerRecord(uid);
+  return opacityOf(r ? r.inkOpacity : 1);
+}
 /* в каком слое стоит поле; null — поля больше нет */
 function fieldLayer(L){
   if(S.lines.indexOf(L) >= 0) return S.layer;
@@ -189,7 +194,7 @@ function fieldLayer(L){
 function resetLayers(defaults){
   ensureLayers(); stowLayer();
   S.layers.forEach(function(r){
-    ['ink','h','skew','mode','box','capBox','track','softLead','vscaleAll','kern'].forEach(function(k){
+    ['ink','inkOpacity','h','skew','mode','box','capBox','track','softLead','vscaleAll','kern'].forEach(function(k){
       r[k] = JSON.parse(JSON.stringify(defaults[k]));
     });
     r.lines.forEach(function(L){ L.space = r.softLead; L.track = r.track; });

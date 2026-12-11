@@ -16,7 +16,9 @@ Open only the file for the mechanic you are changing.
 | `js/messages.js` | The message line above the island: `readout()` for drag values, `showMessage()` for notes and errors (storage notes echo there). |
 | `js/popover.js` | One open menu or popover at a time (View, zoom, Export): open, close, a press outside closes it. |
 | `js/util.js` | Pure helpers used everywhere: rectangles, polygons, Bezier point, path strings, `escHtml()`. |
-| `js/colors.js` | Background and text colors, palette for canvas chrome (`chrome()`). |
+| `js/color-math.js` | Hex, RGB, HSV, HSL, opacity (`opacityOf()`), WCAG contrast and the 4.5:1 boundary of the picker. Pure. |
+| `js/colors.js` | Background and text colour rows (swatch, hex, opacity), `setColor()`, `setInkOpacity()`, picker targets, palette for canvas chrome (`chrome()`). |
+| `js/color-picker.js` | The colour picker popover: square, hue, opacity, eyedropper, Hex/RGB/HSL fields; one undo step per gesture. |
 | `js/layers.js` | Layer records, the working one checked out into `S`, structure changes, reset. |
 | `js/undo.js` | The undo and redo stacks, every kind of snapshot and its counter, restoring a step, value steps. |
 | `js/selection-math.js` | Toggling a selection, rectangle hits. Pure. |
@@ -81,7 +83,7 @@ Open only the file for the mechanic you are changing.
 | `js/local-fonts.js` | Installed fonts (Local Font Access API): permission, the list, reading a picked face. |
 | `js/main.js` | Startup. Loaded last. |
 | `css/tokens.css` | Design tokens: the only place for raw colours, sizes, spacing, radii. Loaded first. |
-| `css/*.css` | Split by area, loaded in cascade order: tokens, base, panel, inspector, lines, layers, selection, fonts, controls, states, stage, panes, overlay, guides. |
+| `css/*.css` | Split by area, loaded in cascade order: tokens, base, panel, inspector, lines, layers, selection, fonts, controls, states, stage, panes, overlay, guides, picker. |
 
 `tools/build-icons.py` rebuilds the icon sprite from `tools/icons.json`.
 `tools/build-google-catalog.py` regenerates `data/google-fonts.json` (run when the list should be refreshed).
@@ -174,6 +176,8 @@ load `appFiles()` from `tests/load.js`, which reads the script list from `index.
 - Variable fonts: `L.axes` (field) and `DEFAULT_AXES` (stored beside the default pointer, not in `S`)
   hold coordinates; `L.font` is still only an id. Library entries carry `v: META_V`; older ones are
   re-read once at startup.
+- Text colour is `ink` ('#rrggbb') plus `inkOpacity` (0..1, a layer key beside it, 1 when missing): read it
+  with `layerOpacity(uid)`. Canvas and export write `fill-opacity` only below 1. The background has no opacity.
 - Field fonts: state stores only `L.font` (an id). Use `fontFor(L)`, never the global `font`,
   for anything that depends on a field's glyphs or metrics.
 - Saved state format version is in `storage.js` (`payload.v`, now 14); migrate old versions there,

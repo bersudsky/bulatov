@@ -1,0 +1,44 @@
+/* The colour picker window (js/color-picker.js): square, hue and opacity tracks, format and fields.
+   Layout follows Figma's picker; surfaces and type are the app's own. */
+.cpick{position:fixed;z-index:30;width:240px;padding:var(--s3);display:flex;flex-direction:column;gap:var(--s2);
+  background:var(--bg-raised);border-radius:var(--r4);box-shadow:var(--shadow-float);font-size:var(--fs);color:var(--text)}
+.cpick[hidden],.cpick [hidden]{display:none}
+
+/* saturation to the right, brightness up, over the pure hue (set inline) */
+.cp-sv{position:relative;width:100%;aspect-ratio:1/1;border-radius:var(--r2);cursor:crosshair;touch-action:none;outline:none;
+  background-image:var(--sv-black),var(--sv-white)}
+.cp-contrast{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;color:var(--contrast-mark)}
+.cp-contrast .cp-edge{stroke:currentColor;stroke-width:1.25;vector-effect:non-scaling-stroke}
+.cp-contrast.onlight{color:var(--contrast-mark-light)}
+.cp-knob{position:absolute;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;pointer-events:none;
+  border:2px solid var(--knob);box-shadow:var(--knob-shadow);box-sizing:border-box}
+
+/* eyedropper left of the two tracks */
+.cp-sliders{display:flex;align-items:center;gap:var(--s2)}
+.cp-drop{flex:0 0 auto}
+.cp-tracks{flex:1;min-width:0;display:flex;flex-direction:column;gap:var(--s2)}
+.cp-track{position:relative;height:14px;border-radius:7px;cursor:pointer;touch-action:none}
+.cp-track:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.cp-hue{background:var(--hue-gradient)}
+.cp-alpha{background:repeating-conic-gradient(var(--checker-a) 0 25%,var(--checker-b) 0 50%) 0 0/8px 8px}
+.cp-alpha-fill{position:absolute;inset:0;border-radius:inherit}
+/* the thumb stays inside its track: its centre runs from 7px to the width less 7px (color-picker.js) */
+.cp-thumb{position:absolute;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;pointer-events:none;
+  border:2px solid var(--knob);box-shadow:var(--knob-shadow);box-sizing:border-box}
+
+/* format, then the value fields and opacity as one filled group */
+.cp-row{display:flex;align-items:center;gap:var(--s2)}
+.cp-format{flex:0 0 60px;height:var(--control);border:0;border-radius:var(--r2);background:var(--bg-field);color:var(--text);
+  font-family:var(--ui);font-size:var(--fs);padding:0 var(--s1);cursor:pointer}
+.cp-format:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.cp-fields{flex:1;min-width:0;display:flex;align-items:center;height:var(--control);background:var(--bg-field);border-radius:var(--r2);
+  transition:box-shadow var(--fast)}
+.cp-fields:focus-within{box-shadow:inset 0 0 0 1px var(--accent)}
+.cp-in{flex:1;min-width:0;width:0;height:100%;border:0;background:none;padding:0 var(--s1);color:var(--text);
+  font-family:var(--ui);font-size:var(--fs);font-weight:400;font-variant-numeric:tabular-nums;text-align:left}
+.cp-in::placeholder{color:var(--text-3)}
+.cp-in:focus{outline:none}
+.cp-hex{flex:2;padding-left:var(--s2)}
+.cp-in:not(.cp-hex) + .cp-in{border-left:1px solid var(--border)}
+.cp-op{flex:0 0 auto;display:flex;align-items:center;height:100%;padding-right:var(--s2);border-left:1px solid var(--border)}
+.cp-op .cp-in{width:30px;flex:0 0 auto;text-align:right}

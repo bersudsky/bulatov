@@ -14,6 +14,14 @@
   /* canvas chrome */
   --ruler-bg:#1B1B1D; --ruler-tick:#3A3A3E; --ruler-text:#8B8B92;
   --handle-fill:#FFFFFF; --handle:#0A66FF; --box:#5B9BFF; --guide:#E0218A; --label-bg:#0A66FF;
+  /* colour picker: hue stops, white and black over the hue square, checkerboard under opacity,
+     knobs, and the contrast boundary (light marks on a dark canvas, dark marks on a light one) */
+  --hue-gradient:linear-gradient(to right,#FF0000 0%,#FFFF00 16.667%,#00FF00 33.333%,#00FFFF 50%,#0000FF 66.667%,#FF00FF 83.333%,#FF0000 100%);
+  --sv-white:linear-gradient(to right,#FFFFFF,rgba(255,255,255,0));
+  --sv-black:linear-gradient(to top,#000000,rgba(0,0,0,0));
+  --checker-a:#FFFFFF; --checker-b:#CFCFD4;
+  --knob:#FFFFFF; --knob-shadow:0 0 0 1px rgba(0,0,0,.28),0 1px 3px rgba(0,0,0,.4);
+  --contrast-mark:rgba(255,255,255,.85); --contrast-mark-light:rgba(0,0,0,.6);
   /* sizes */
   --icon-size:16px; --icon-nav:18px; --control:24px; --row:28px; --pitch:32px; --tool:32px; --bar:40px; --panel-w:280px;
   /* elevation: a 0.5px ring, plus a small shadow on floating surfaces only */

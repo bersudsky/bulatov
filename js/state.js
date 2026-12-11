@@ -22,6 +22,7 @@ var S = {
   vscaleAll:100,
   h:defaultHandles(), skew:noSkew(), mode:'persp', box:'metrics', capBox:true, snap:true, vlock:false, kernMode:false, expFrame:true,
   mesh:true, guides:false, rulers:true, rulerGuides:[], bg:'#16161a', ink:'#f4f3ef', remember:true,
+  inkOpacity:1,                 /* opacity of the text colour, 0..1; beside ink so the ink string keeps its format */
   blocks:[],                    /* записи блоков, см. block.js */
   /* плоский редактор: свои направляющие и доля ширины под плоскую половину */
   editor:{split:0.5, guides:[]}

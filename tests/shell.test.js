@@ -58,7 +58,7 @@ test('section titles are sentence case in index.html', () => {
 });
 test('no all-caps words in the interface text of index.html', () => {
   const body = html.split('<!-- icons:end -->')[1].replace(/<[^>]+>/g, ' ');
-  const caps = (body.match(/\b[A-Z]{3,}\b/g) || []).filter(w => !['SVG','PNG','OFL','UFL'].includes(w));
+  const caps = (body.match(/\b[A-Z]{3,}\b/g) || []).filter(w => !['SVG','PNG','OFL','UFL','RGB','HSL'].includes(w));
   assert.deepEqual(caps, []);
 });
 

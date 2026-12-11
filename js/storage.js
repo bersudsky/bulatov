@@ -227,6 +227,8 @@ function migrateStateShape(st){
   (st.layers||[]).forEach(function(r){ fields(r.lines, r); });
   if(st.lines && !st.layers) wrapLayer(st);   /* раньше композиция была одна */
   (st.layers||[]).forEach(straightenShape);
+  /* opacity came after v14 as a field of its own: a save without it is fully opaque */
+  (st.layers||[]).forEach(function(r){ if(r) r.inkOpacity = opacityOf(r.inkOpacity); });
   straightenShape(st.plane);
   carryPlane(st);
   carryBlock(st);

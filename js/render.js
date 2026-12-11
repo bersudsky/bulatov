@@ -117,7 +117,9 @@ function drawPane(flat, pal){
      между двумя щелчками не отнимает у браузера двойной */
   var letters = svgEl('g', {'pointer-events':'none'});
   shapes.forEach(function(s){
-    svgEl('path', {d:s.d, fill:s.ink, 'fill-rule':'nonzero', 'data-layer':s.uid}, letters);
+    var a = {d:s.d, fill:s.ink, 'fill-rule':'nonzero', 'data-layer':s.uid}, op = layerOpacity(s.uid);
+    if(op < 1) a['fill-opacity'] = op;
+    svgEl('path', a, letters);
   });
   svg.appendChild(letters);
   if(!textHere() || !layerFocused()){ /* кернинг принадлежит плоской стороне и выделенному слою */ }

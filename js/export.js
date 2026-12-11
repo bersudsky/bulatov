@@ -47,7 +47,8 @@ function svgString(scale, uids){
     b = {x:minX-pad, y:minY-pad, w:(maxX-minX)+pad*2, h:(maxY-minY)+pad*2};
   }
   var paths = shapes.map(function(s){
-    return '  <path d="'+s.d+'" fill="'+s.ink+'" fill-rule="nonzero"/>';
+    var op = layerOpacity(s.uid);
+    return '  <path d="'+s.d+'" fill="'+s.ink+'"'+(op < 1 ? ' fill-opacity="'+op+'"' : '')+' fill-rule="nonzero"/>';
   });
   return '<svg xmlns="http://www.w3.org/2000/svg" overflow="visible" width="'+(b.w*scale).toFixed(0)+'" height="'+(b.h*scale).toFixed(0)+
          '" viewBox="'+b.x.toFixed(2)+' '+b.y.toFixed(2)+' '+b.w.toFixed(2)+' '+b.h.toFixed(2)+'">\n'+paths.join('\n')+'\n</svg>';

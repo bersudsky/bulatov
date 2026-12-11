@@ -3,7 +3,7 @@
 
 /* inside withLayer() the layer is checked out into S, so its first field is S.lines[0].
    Settings of the layer itself live in S; the rest belong to its field */
-var LAYER_PROPS = ['ink', 'kern', 'mode', 'box', 'capBox'];
+var LAYER_PROPS = ['ink', 'inkOpacity', 'kern', 'mode', 'box', 'capBox'];
 function fieldRead(prop){
   var L = S.lines[0];
   if(LAYER_PROPS.indexOf(prop) >= 0) return S[prop];
