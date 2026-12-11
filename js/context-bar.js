@@ -27,7 +27,7 @@ function syncContextBar(){
 function contextCommand(cmd){
   if(cmd === 'edit') editText();
   else if(cmd === 'kern') setKernMode(!S.kernMode);
-  else if(cmd === 'block'){ var id = entered(); if(id) setSelection([id], ''); }
+  else if(cmd === 'block'){ var id = entered(); if(id) selectBlock(id); }
   else if(cmd === 'copy') copySvg();
   else if(cmd === 'group') groupSelection();
   else if(cmd === 'ungroup') ungroupSelection();

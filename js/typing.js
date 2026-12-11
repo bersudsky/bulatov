@@ -116,9 +116,9 @@ function dropEmptyAdded(added){
 }
 /* двойной щелчок: по набираемому полю — слово, по другому тексту — начать набор там */
 function typingDoubleClick(p){
-  /* по участнику невошедшего блока — шаг внутрь: выделяется он сам */
+  /* по участнику невошедшего блока — шаг внутрь, на один уровень: блок внутри или он сам */
   var under = layerAt(p);
-  if(under && itemOf(under) !== under){ selectLayer(under); return true; }
+  if(under && stepInto(under)) return true;
   var L = fieldAt(p);
   if(typing && L === typing.field){
     var range = wordRange(typing.field.text, hitIndex(typingRows(), p));

@@ -13,22 +13,28 @@ function rowButtons(shown, what, noDelete){
 function blockShown(id){
   return blockMembers(id).some(function(r){ return r.uid === S.layer || r.visible; });
 }
-function blockRowHTML(id){
+/* rows inside a block step in by one indent per level */
+function depthClass(depth){ return (depth ? ' member' : '') + (depth > 1 ? ' deep' : ''); }
+function depthStyle(depth){ return depth > 1 ? ' style="--depth:'+depth+'"' : ''; }
+function blockRowHTML(id, depth){
   var shown = blockShown(id);
-  return '<div class="row lyr grp'+(selected().indexOf(id) >= 0 ? ' on' : '')+(shown ? '' : ' off')+'" data-blk="'+escHtml(id)+'">'+
+  return '<div class="row lyr grp'+depthClass(depth)+(selected().indexOf(id) >= 0 ? ' on' : '')+(shown ? '' : ' off')+'" data-blk="'+escHtml(id)+'"'+depthStyle(depth)+'>'+
     '<span class="lyrtype">'+icon('block')+'</span>'+
     '<button type="button" class="lyrname" data-act="pick">'+blockLabel(id)+'</button>'+
     rowButtons(shown, 'block', blockMembers(id).length === S.layers.length)+'</div>';
 }
-/* верхняя строка — передний слой; над участниками стоит строка их блока */
+/* верхняя строка — передний слой; над участниками стоит строка их блока, над ней — строка внешнего */
 function layerRowsHTML(){
   ensureLayers();
-  var last = S.layers.length < 2, block = '';
+  var last = S.layers.length < 2, open = [], parents = blockParents();
   return S.layers.slice().reverse().map(function(r){
     var out = r.uid === S.layer, shown = out || r.visible, uid = escHtml(r.uid), blk = blkOf(r);
-    var head = blk && blk !== block ? blockRowHTML(blk) : '';
-    block = blk;
-    return head+'<div class="row lyr'+(blk ? ' member' : '')+(selected().indexOf(r.uid) >= 0 ? ' on' : '')+(shown ? '' : ' off')+'" data-uid="'+uid+'">'+
+    var chain = chainUp(blk, parents).reverse(), head = '', k = 0;     /* outermost first */
+    while(k < chain.length && open[k] === chain[k]) k++;
+    for(var i = k; i < chain.length; i++) head += blockRowHTML(chain[i], i);
+    open = chain;
+    var depth = chain.length;
+    return head+'<div class="row lyr'+depthClass(depth)+(selected().indexOf(r.uid) >= 0 ? ' on' : '')+(shown ? '' : ' off')+'" data-uid="'+uid+'"'+depthStyle(depth)+'>'+
       '<span class="lyrtype">'+icon('type')+'</span>'+
       '<button type="button" class="lyrname" data-act="pick">'+escHtml(layerName(r))+'</button>'+
       rowButtons(shown, 'layer', last)+'</div>';
@@ -53,12 +59,7 @@ function addLayerBelow(keepBlock, text){
   ensureLayers();
   var prev = S.layer, inside = entered(), r = addLayer(newLayerY());
   if(text !== undefined) layerLines(r)[0].text = text;
-  if(!keepBlock && !inside && r.blk){
-    var was = r.blk;
-    setMember(r.uid, '');
-    S.layers.splice(layerIndex(r.uid), 1);
-    S.layers.splice(layerIndex(blockMembers(was)[0].uid) + 1, 0, r);
-  }
+  if(!keepBlock && r.blk !== inside) liftLayer(r.uid, inside);
   pushLayerStep({op:'add', uid:r.uid, prev:prev});
   selectLayer(r.uid);
   return r;
@@ -102,19 +103,20 @@ function toggleBlockAction(id){
 }
 /* скрытый блок выделить нечем, но копию с его строки сделать можно */
 function duplicateBlockAction(id){
-  finishTyping(); setSelection([id]); addCopies(copyItems([id]));
+  finishTyping(); selectBlock(id); addCopies(copyItems([id]));
 }
 function deleteBlockAction(id){
-  finishTyping(); setSelection([id]); deleteLayers(itemLayers(id));
+  finishTyping(); selectBlock(id); deleteLayers(itemLayers(id));
 }
 /* перетащили строку: from и to — {uid} или {blk} */
 function dragRows(from, to){
   finishTyping(); ensureLayers();
-  var list = orderList(), plan = dragPlan(list, from, to);
+  var list = orderList(), parents = blockParents(), plan = dragPlan(list, from, to, parents);
   if(plan === list) return;
-  var step = blocksStep();
+  var step = blocksStep(), level = dragLevel(list, from, to, parents);
   var joined = plan.filter(function(it){ return it.blk && it.blk !== blkOf(layerRecord(it.uid)); });
   applyOrder(plan);
+  if(from.blk && level !== null && blockById(from.blk)) blockById(from.blk).parent = level;
   joined.forEach(function(it){ var b = blockById(it.blk); if(b.auto) alignFields(it.uid, b.align); });
   pruneBlocks();
   pushUndo(step);
@@ -129,7 +131,7 @@ layerHost.addEventListener('click', function(ev){
     else if(act === 'dup') duplicateBlockAction(blk);
     else if(act === 'del') deleteBlockAction(blk);
     else if(many) toggleSelected(blk);
-    else setSelection([blk]);
+    else selectBlock(blk);
   }
   else if(act === 'eye') toggleLayerAction(uid);
   else if(act === 'dup') duplicateLayerAction(uid);

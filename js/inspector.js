@@ -45,9 +45,11 @@ function syncInspector(){
   });
   fontRowMany = mode === 'many' || mode === 'block';
   if(shown.indexOf('text') >= 0) syncFieldFont();
-  /* Distortion: a member is flat and bends with its block, so only a pointer to the block is left */
-  document.getElementById('distBody').hidden = mode === 'member';
-  document.getElementById('memberHint').hidden = mode !== 'member';
+  /* Distortion: a member is flat and bends with its block, so only a pointer to the block is left;
+     so is a block inside a bent block */
+  var flatInside = mode === 'member' || (mode === 'block' && bendAside(focusBlock()));
+  document.getElementById('distBody').hidden = flatInside;
+  document.getElementById('memberHint').hidden = !flatInside;
   var owner = bendOwner();
   document.getElementById('resetHandles').disabled = !owner;
   /* the colour swap touches the background too: one layer only */
@@ -75,18 +77,22 @@ function syncFieldCtl(){
     b.classList.toggle('on', !al.mixed && b.dataset.a === al.value);
   });
 }
-/* a member's title is "Block 1 / LEFT": the block's name selects the block */
+/* a member's title is "Block 1 / LEFT", a block inside a block "Block 1 / Block 2": the first name
+   selects the block stepped into */
 function syncInspectorTitle(mode){
   var el = document.getElementById('inspBar');
-  if(mode !== 'member'){ el.textContent = inspectorTitleNow(mode); return; }
-  var name = layerName(layerRecord(selectedUids()[0]));
+  var nested = mode === 'block' && !!entered();
+  if(mode !== 'member' && !nested){ el.textContent = inspectorTitleNow(mode); return; }
+  var name = nested ? blockLabelOf(focusBlock()) : layerName(layerRecord(selectedUids()[0]));
   el.innerHTML = '<button type="button" class="crumb" data-act="block" title="Select the block">'+escHtml(blockLabelOf(entered()))+'</button>'+
     '<span class="crumbsep">/</span><span class="crumbname">'+escHtml(name)+'</span>';
 }
-function selectTitleBlock(){ var id = entered(); if(id) setSelection([id], ''); }
+function selectTitleBlock(){ var id = entered(); if(id) selectBlock(id); }
 document.getElementById('inspBar').addEventListener('click', function(ev){
   if(ev.target.closest && ev.target.closest('[data-act="block"]')) selectTitleBlock();
 });
+/* the block the selection bends with: the one stepped into, or the bent block around a selected block */
 document.getElementById('selectBlock').addEventListener('click', function(){
-  var id = entered(); if(id) setSelection([id], '');
+  var s = selected()[0], over = s && bendOver(s), id = over ? over.block.id : entered();
+  if(id) selectBlock(id);
 });

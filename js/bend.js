@@ -60,6 +60,12 @@ function bendOver(id){
   }
   return null;
 }
+/* the bend items are seen through from outside, when they all share it; null: none, or the flat pane */
+function itemsBend(ids){
+  if(paneRole() === 'flat' || !ids.length || ids.some(function(id){ return !blockById(id) && !layerRecord(id); })) return null;
+  var over = bendOver(ids[0]);
+  return over && ids.every(function(id){ var o = bendOver(id); return o && o.block.id === over.block.id; }) ? over : null;
+}
 /* a block inside a bent block: its own bend is set aside */
 function bendAside(id){ return !!blockById(id) && !!bendOver(id); }
 /* плоская фигура участника, пропущенная через изгиб блока; пока тянут — ломаной */

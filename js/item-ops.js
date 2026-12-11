@@ -3,14 +3,20 @@
 
 /* ---------- перенос выделенного ---------- */
 function placeOf(uid){ return uid === S.layer ? S : layerRecord(uid); }
+/* what moves for a selected item: itself, unless the block it stands in has auto layout, which places
+   it; then that block, and so on outwards */
+function movingItem(id){
+  for(var p = parentOf(id); p && blockById(p) && blockById(p).auto; p = parentOf(id)) id = p;
+  return id;
+}
 /* что двигают: свободные слои и участников блока без раскладки — по одному; выделенный блок и
    участника блока с раскладкой — вместе с блоком */
 function movingParts(){
   var free = [], blocks = [];
-  selectedUids().forEach(function(uid){
-    var b = blockById(blkOf(layerRecord(uid)));
-    if(b && (b.auto || selected().indexOf(b.id) >= 0)){ if(blocks.indexOf(b.id) < 0) blocks.push(b.id); }
-    else free.push(uid);
+  selected().forEach(function(sel){
+    var id = movingItem(sel);
+    if(blockById(id)){ if(blocks.indexOf(id) < 0) blocks.push(id); }
+    else if(layerRecord(id) && free.indexOf(id) < 0) free.push(id);
   });
   return {free:free, blocks:blocks};
 }
@@ -38,44 +44,60 @@ function selectionMover(){
 }
 
 /* ---------- копии ---------- */
-/* слои выделенного от заднего к переднему и записи блоков, взятых целиком. into — слой
-   копируется внутри блока и вернётся в него */
+/* слои выделенного от заднего к переднему и записи блоков, взятых целиком (с внутренними). item —
+   выделенный предмет, которому слой принадлежит; into — копия встанет внутри того блока, в который вошли */
 function copyItems(ids){
   ensureLayers(); settleLayers(); stowLayer();
-  var uids = ids.reduce(function(all, id){ return all.concat(itemLayers(id)); }, []);
-  var layers = S.layers.filter(function(r){ return uids.indexOf(r.uid) >= 0; }).map(function(r){
-    var into = entered() && ids.indexOf(r.uid) >= 0 ? entered() : '';
+  var owner = {};
+  ids.forEach(function(id){ itemLayers(id).forEach(function(uid){ owner[uid] = id; }); });
+  var into = entered();
+  var layers = S.layers.filter(function(r){ return owner[r.uid]; }).map(function(r){
     var copy = JSON.parse(JSON.stringify(r));
     copy.frame = r.frame ? {w:r.frame.w, h:r.frame.h} : null;
-    return {record:copy, source:r.uid, into:into};
+    return {record:copy, source:r.uid, item:owner[r.uid], into:into};
   });
-  return {layers:layers, blocks:JSON.parse(JSON.stringify(blocksAmong(ids).map(blockById)))};
+  var blocks = [];
+  blocksAmong(ids).forEach(function(id){ [id].concat(innerBlocks(id)).forEach(function(k){ if(blocks.indexOf(k) < 0) blocks.push(k); }); });
+  return {layers:layers, blocks:JSON.parse(JSON.stringify(blocks.map(blockById))), into:into};
 }
 /* копия участника встаёт под исходником внутри блока, остальные — над самым передним
    исходником, а без него поверх всех. Копия блока — новый блок с теми же настройками.
    Отдаёт uid новых слоёв */
 function pasteClip(clip, d){
   ensureLayers(); stowLayer();
-  var ids = {};
+  /* the block stepped into at the copy holds the copies while it and their source are there */
+  function home(c){ return c.into && blockById(c.into) && layerRecord(c.source) && within(c.source, c.into) ? c.into : ''; }
+  var ids = {}, made = [];
+  clip.blocks.forEach(function(old){ ids[old.id] = newBlock().id; });
   clip.blocks.forEach(function(old){
     var b = JSON.parse(JSON.stringify(old));
-    b.id = newBlock().id; b.x += d.dx; b.top += d.dy;
-    ids[old.id] = b.id; S.blocks.push(b);
+    b.id = ids[old.id]; b.x += d.dx; b.top += d.dy;
+    var c = clip.layers.filter(function(w){ return w.item === old.id; })[0];
+    b.parent = ids[old.parent] || (c ? home(c) : '');
+    S.blocks.push(b);
   });
   var top = Math.max.apply(null, clip.layers.map(function(c){ return layerIndex(c.source); }));
-  var at = top < 0 ? S.layers.length : top + 1, made = [];
+  var at = top < 0 ? S.layers.length : top + 1;
   /* внутрь чужого блока копия не встаёт */
-  while(at < S.layers.length && S.layers[at-1] && blkOf(S.layers[at-1]) && blkOf(S.layers[at-1]) === blkOf(S.layers[at])) at++;
+  while(at < S.layers.length && S.layers[at-1] && blkOf(S.layers[at-1]) && topItem(S.layers[at-1].uid) === topItem(S.layers[at].uid)) at++;
   /* скрытый участник остаётся скрытым и в копии; скрытое целиком копируется видимым */
   var shown = {};
-  clip.layers.forEach(function(c){ if(c.record.visible !== false) shown[c.record.blk || c.record.uid] = true; });
+  clip.layers.forEach(function(c){ if(c.record.visible !== false) shown[c.item || c.record.uid] = true; });
+  /* a copy inside the block stepped into stands right under its source item, all its layers together */
+  var under = {};
   clip.layers.forEach(function(c){
-    var r = JSON.parse(JSON.stringify(c.record));
-    r.visible = r.visible !== false || !shown[r.blk || r.uid];
+    var r = JSON.parse(JSON.stringify(c.record)), item = c.item || c.source;
+    r.visible = r.visible !== false || !shown[item];
     r.uid = newUid(); r.x += d.dx; r.y += d.dy;
     r.lines.forEach(function(L){ delete L.uid; });     /* метка поля должна оставаться одной на всех */
-    if(c.into && blockById(c.into) && layerRecord(c.source)){ r.blk = c.into; S.layers.splice(layerIndex(c.source), 0, r); }
-    else { r.blk = ids[r.blk] || ''; S.layers.splice(Math.min(at++, S.layers.length), 0, r); }
+    r.blk = ids[r.blk] || '';
+    var inside = home(c);
+    if(inside){
+      if(item === c.source) r.blk = inside;
+      if(!(item in under)) under[item] = Math.min.apply(null, itemLayers(item).map(layerIndex));
+      S.layers.splice(under[item]++, 0, r);
+    }
+    else S.layers.splice(Math.min(at++, S.layers.length), 0, r);
     made.push(r.uid);
   });
   return made;
@@ -178,7 +200,7 @@ function selectAll(){
   var inside = entered() || (flat && blockById(editorTarget()) ? editorTarget() : '');
   if(flat && !inside) return;
   var uids = visibleLayers().map(function(r){ return r.uid; })
-                            .filter(function(uid){ return !inside || blockOf(uid) === inside; });
+                            .filter(function(uid){ return !inside || within(uid, inside); });
   setSelection(inside ? uids : uids.map(itemOf), inside);
 }
 function groupSelection(){
@@ -188,7 +210,7 @@ function groupSelection(){
     return r && !isUnbent(id === S.layer ? S : r);
   });
   var id = groupItems(selected()); if(!id) return false;
-  setSelection([id]); settle();
+  selectBlock(id); settle();
   if(bent) showMessage('Members are flat inside a block. Ungroup restores their shape.', 'info', 6000);
   return true;
 }
@@ -199,7 +221,8 @@ function currentBlock(){
 function ungroupSelection(){
   var id = currentBlock(); if(!id) return false;
   finishTyping();
-  setSelection(ungroup(id), ''); settle();
+  var level = blockParent(id);
+  setSelection(ungroup(id), level); settle();
   return true;
 }
 /* Cmd или Ctrl с буквой; code, а не key: в русской раскладке тоже */

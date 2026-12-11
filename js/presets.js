@@ -33,25 +33,35 @@ function mirrorSkew(skew, flipX, flipY){
 /* вся композиция в зеркале: каждая огибающая и место слоя относительно середины всех рамок.
    Блок переезжает на зеркальное место целиком и зеркалит свой изгиб: порядок, выключка и
    прямые участники те же. blocks меняются на месте */
+/* the outermost block of a saved state around blk (a block id); '' — none */
+function stateTop(blocks, blk){
+  var parents = parentMap(blocks);
+  var chain = chainUp(blk || '', parents).filter(function(id){ return id in parents; });
+  return chain.length ? chain[chain.length-1] : '';
+}
 function mirrorLayers(layers, rects, flipX, flipY, blocks){
   var all = unionRect(layers.map(function(r){ return rects[r.uid]; }));
-  var shift = {};
+  var shift = {}, parents = parentMap(blocks);
+  /* a block inside another moves with the outermost one, keeping its place in it */
   (blocks || []).forEach(function(b){
-    var own = unionRect(layers.filter(function(r){ return r.blk === b.id && r.visible !== false; })
+    if(stateTop(blocks, b.id) !== b.id) return;
+    var own = unionRect(layers.filter(function(r){ return insideOf(r.blk || '', b.id, parents) && r.visible !== false; })
                               .map(function(r){ return rects[r.uid]; }));
-    var d = {x: own && flipX ? 2*(all.x+all.w/2 - (own.x+own.w/2)) : 0,
-             y: own && flipY ? 2*(all.y+all.h/2 - (own.y+own.h/2)) : 0};
+    shift[b.id] = {x: own && flipX ? 2*(all.x+all.w/2 - (own.x+own.w/2)) : 0,
+                   y: own && flipY ? 2*(all.y+all.h/2 - (own.y+own.h/2)) : 0};
+  });
+  (blocks || []).forEach(function(b){
+    var d = shift[stateTop(blocks, b.id)] || {x:0, y:0};
     b.x += d.x; b.top += d.y;
     if(b.h){
       if(flipX) b.h = mirrorX(b.h);
       if(flipY) b.h = mirrorY(b.h);
       b.skew = mirrorSkew(b.skew, flipX, flipY);
     }
-    shift[b.id] = d;
   });
   return layers.map(function(r){
     var o = JSON.parse(JSON.stringify(r)), b = rects[r.uid];
-    if(o.blk){ var d = shift[o.blk]; if(d){ o.x += d.x; o.y += d.y; } return o; }
+    if(o.blk){ var d = shift[stateTop(blocks, o.blk)]; if(d){ o.x += d.x; o.y += d.y; } return o; }
     o.skew = mirrorSkew(o.skew, flipX, flipY);
     if(flipX){ o.h = mirrorX(o.h); if(b) o.x += 2*(all.x+all.w/2 - (b.x+b.w/2)); }
     if(flipY){ o.h = mirrorY(o.h); if(b) o.y += 2*(all.y+all.h/2 - (b.y+b.h/2)); }
@@ -79,17 +89,25 @@ function silhouette(h, skew, b){
     return [b.x+q[0]*b.w, b.y+q[1]*b.h];
   });
 }
+/* the block of a saved state whose shape a layer in blk shows: the outermost bent one around it,
+   else the outermost one; null — a free layer */
+function stateOwner(st, blk){
+  var blocks = st.blocks || [], parents = parentMap(blocks);
+  var chain = chainUp(blk || '', parents).filter(function(id){ return id in parents; }).reverse();
+  var recs = chain.map(function(id){ return blocks.filter(function(x){ return x.id === id; })[0]; });
+  return recs.filter(function(b){ return b.h && !isUnbent(b); })[0] || recs[0] || null;
+}
 /* свободный слой — своим силуэтом, блок — одним, по своему изгибу на общей рамке участников */
 function stateSilhouettes(st, boxes){
-  var shapes = [], seen = {};
+  var shapes = [], seen = {}, parents = parentMap(st.blocks);
   st.layers.forEach(function(r){
     if(r.visible === false || !boxes[r.uid]) return;
-    if(!r.blk){ shapes.push(silhouette(r.h, r.skew, boxes[r.uid])); return; }
-    if(seen[r.blk]) return;
-    seen[r.blk] = true;
-    var rect = unionRect(st.layers.filter(function(m){ return m.blk === r.blk && m.visible !== false; })
+    var b = r.blk ? stateOwner(st, r.blk) : null;
+    if(!b){ shapes.push(silhouette(r.h, r.skew, boxes[r.uid])); return; }
+    if(seen[b.id]) return;
+    seen[b.id] = true;
+    var rect = unionRect(st.layers.filter(function(m){ return insideOf(m.blk || '', b.id, parents) && m.visible !== false; })
                                   .map(function(m){ return boxes[m.uid]; }));
-    var b = (st.blocks || []).filter(function(x){ return x.id === r.blk; })[0] || {};
     shapes.push(silhouette(b.h || defaultHandles(), b.skew, rect));
   });
   return shapes;
@@ -100,7 +118,7 @@ function presetIcon(st, ar, boxes){
   ar = (isFinite(ar) && ar>0.05) ? ar : 4;
   var shapes = st.layers && st.layers.length>1 && boxes ? stateSilhouettes(st, boxes) : [];
   if(!shapes.length){
-    var b = one.blk && (st.blocks || []).filter(function(x){ return x.id === one.blk; })[0];
+    var b = one.blk && stateOwner(st, one.blk);
     var rect = {x:0, y:0, w:ar, h:1};
     shapes = [b ? silhouette(b.h || defaultHandles(), b.skew, rect) : silhouette(one.h, one.skew, rect)];
   }
@@ -350,13 +368,16 @@ function addStateCopy(st, d){
   ensureLayers(); stowLayer();
   var copy = JSON.parse(JSON.stringify(st)), ids = {}, uids = [], items = [];
   S.blocks = S.blocks || [];
+  var tops = {};
+  copy.layers.forEach(function(r){ tops[r.uid] = stateTop(copy.blocks, r.blk); });
+  (copy.blocks || []).forEach(function(b){ ids[b.id] = newBlock().id; });
   (copy.blocks || []).forEach(function(b){
-    var id = newBlock().id;
-    ids[b.id] = id; b.id = id;
+    b.id = ids[b.id]; b.parent = ids[b.parent] || '';
     b.x = (b.x || 0) + d.dx; b.top = (b.top || 0) + d.dy;
-    S.blocks.push(bendFields(b));
+    S.blocks.push(blockFields(b));
   });
   copy.layers.forEach(function(r){
+    var top = ids[tops[r.uid]] || '';
     r.uid = newUid(); r.blk = ids[r.blk] || '';
     r.x += d.dx; r.y += d.dy;
     r.visible = r.visible !== false;
@@ -364,7 +385,7 @@ function addStateCopy(st, d){
     (r.lines || []).forEach(function(L){ delete L.uid; });   /* метка поля должна оставаться одной на всех */
     S.layers.push(r);
     uids.push(r.uid);
-    var item = r.blk || r.uid;
+    var item = top || r.uid;
     if(r.visible && items.indexOf(item) < 0) items.push(item);
   });
   return {uids:uids, items:items};

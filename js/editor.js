@@ -8,10 +8,12 @@ var EDITOR = null;
 
 function editorOpen(){ return EDITOR !== null; }
 function editorTarget(){ return EDITOR; }
-/* что открыть при нынешнем выделении: блок, внутри которого стоят, иначе единственный предмет */
+/* что открыть при нынешнем выделении: один выделенный блок (на любой глубине), иначе блок, внутри
+   которого стоят, иначе единственный предмет */
 function canOpenEditor(){
-  if(entered()) return entered();
   var s = selected();
+  if(s.length === 1 && blockById(s[0])) return s[0];
+  if(entered()) return entered();
   return s.length === 1 ? s[0] : null;
 }
 /* 'normal' — обычный холст, 'flat' — плоская половина, 'bent' — композиция справа */
@@ -21,7 +23,7 @@ function paneRole(){
 }
 /* на изогнутой половине не набирают и не раскладывают */
 function textHere(){ return paneRole() !== 'bent'; }
-function inEditor(uid){ return editorOpen() && (EDITOR === uid || EDITOR === blockOf(uid)); }
+function inEditor(uid){ return editorOpen() && (EDITOR === uid || within(uid, EDITOR)); }
 
 /* ---------- фигуры половины ---------- */
 var FLAT_CACHE = {};
@@ -64,12 +66,18 @@ function openEditor(){
 }
 function closeEditor(){ if(editorOpen()) switchEditor(null); }
 function toggleEditor(){ if(editorOpen()) closeEditor(); else openEditor(); }
+/* a block in the editor keeps it while everything selected is inside it (a member of an inner block
+   picked on the flat pane does not narrow the editor to that block) */
+function holdsSelection(id){
+  var s = selected();
+  return !!blockById(id) && s.length > 0 && s.every(function(k){ return within(k, id); });
+}
 /* перед отрисовкой: редактор идёт за выделением. 'target' — в нём другой предмет, 'closed' —
    показывать стало нечего. Посреди нажатия не закрывается: холсты не должны уйти из-под руки */
 function followSelection(){
   if(!editorOpen()) return null;
   var id = canOpenEditor();
-  if(id === EDITOR) return null;
+  if(id === EDITOR || holdsSelection(EDITOR)) return null;
   if(id){ EDITOR = id; return 'target'; }
   if(isInteracting()) return null;
   deselectGuide(); EDITOR = null; usePane('main');

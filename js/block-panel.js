@@ -34,7 +34,7 @@ function setBlockGap(v, done){
 /* alignment moves the block's line and sets every member's text: one undo step for all of it */
 function blockAlignStep(id, align){
   var b = blockById(id); if(!b) return;
-  var targets = [{blk:id, prop:'align'}, {blk:id, prop:'x'}].concat(blockMembers(id).map(function(r){
+  var targets = [{blk:id, prop:'align'}, {blk:id, prop:'x'}].concat(directLayers(id).map(function(r){
     return {uid:r.uid, prop:'align'};
   }));
   valueEdit('blockalign', targets, function(){ setBlockAlign(id, align); });

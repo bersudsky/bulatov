@@ -146,7 +146,7 @@ function layerSnapPoints(){
   if(parts.blocks.length === 1 && !parts.free.length){
     var b = blockById(parts.blocks[0]), all = blockBounds(b.id), rect = bendBox(b.id);
     /* изогнутый блок липнет своими четырьмя точками там, где они видны */
-    if(rect && !isUnbent(b) && paneRole() !== 'flat') return KEYS.map(function(k){
+    if(rect && !isUnbent(b) && !bendAside(b.id) && paneRole() !== 'flat') return KEYS.map(function(k){
       var q = skewUV(b.skew, rect, b.h[k][0], b.h[k][1]);
       return {x:rect.x+q[0]*rect.w, y:rect.y+q[1]*rect.h};
     });
@@ -192,11 +192,11 @@ function moveSession(uid, ev){
   /* на плоской половине участников блока берут по одному */
   if(paneRole() === 'flat' && blockOf(uid) && entered() !== blockOf(uid)) setSelection([uid], blockOf(uid));
   var wasPicked = layerPicked(uid);
-  if(!wasPicked) setSelection([itemOf(uid)], blockOf(uid) === entered() ? entered() : '');
+  if(!wasPicked) setSelection([itemOf(uid)], within(uid, entered()) ? entered() : '');
   /* участника изогнутого блока двигают плоским, а направляющие стоят среди изогнутого: не липнет.
      Блок целиком сдвигается на экране на столько же, на сколько плоским */
-  var alone = !!entered() && bentCanvas();
-  var flat = alone ? screenFlattener() : function(p){ return p; }, p0 = flat(at), snaps = !alone;
+  var over = entered() ? itemsBend(selected()) : null, alone = !!over;
+  var flat = alone ? flattenerFor(over) : function(p){ return p; }, p0 = flat(at), snaps = !alone;
   var target = null, before = null, added = null, points = null, moved = false;
   function begin(){
     if(copying){

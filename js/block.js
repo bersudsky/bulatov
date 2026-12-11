@@ -278,6 +278,17 @@ function joinBlock(uid, id){
   setMember(uid, id);
   if(b.auto) alignFields(uid, b.align);
 }
+/* a layer leaves blocks until it stands right in level ('' the top), in front of the item of that
+   level that held it. Nothing when it stands there already or level is not around it */
+function liftLayer(uid, level){
+  var r = layerRecord(uid); if(!r || blkOf(r) === level || (level && !within(uid, level))) return;
+  var front = frontIndex(itemAt(uid, level)), at = layerIndex(uid);
+  S.layers.splice(at, 1);
+  S.layers.splice(front, 0, r);           /* the front layer of the item moved down by one */
+  setMember(uid, level);
+  var host = blockById(level);
+  if(host && host.auto) alignFields(uid, host.align);
+}
 function blocksAmong(ids){ return ids.filter(function(id){ return blockById(id); }); }
 /* два предмета и больше, стоящих в одном блоке (или наверху). Один блок со слоями — слои входят
    в него; иначе получается новый блок там, где они стоят */

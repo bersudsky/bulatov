@@ -3,7 +3,7 @@
    about the middle with Option. */
 "use strict";
 
-/* every layer an item brings along: itself, or the members of a block */
+/* every layer an item brings along: itself, or the members of a block at any depth */
 function scaleLayers(ids){
   var out = [];
   ids.forEach(function(id){
@@ -13,11 +13,19 @@ function scaleLayers(ids){
   });
   return out;
 }
-/* what a scale changes: block anchors and gaps, every layer's place and field sizes */
+/* the blocks a scale changes: each selected block and the blocks inside it */
+function scaleBlocks(ids){
+  var out = [];
+  ids.filter(function(id){ return blockById(id); }).forEach(function(id){
+    [id].concat(innerBlocks(id)).forEach(function(k){ if(out.indexOf(k) < 0) out.push(k); });
+  });
+  return out;
+}
+/* what a scale changes: block anchors and gaps (inner blocks too), every layer's place and field sizes */
 function scaleState(ids){
   ensureLayers(); stowLayer();
   return {
-    blocks:ids.filter(function(id){ return blockById(id); }).map(function(id){
+    blocks:scaleBlocks(ids).map(function(id){
       var b = blockById(id); return {id:id, x:b.x, top:b.top, gap:b.gap};
     }),
     layers:scaleLayers(ids).map(function(uid){
@@ -91,11 +99,7 @@ function nearestScaleHandle(p){
   return h ? {d:h.d} : null;
 }
 /* the bend the selected items are seen through: the members of a bent block on the composed pane */
-function scaleBend(ids){
-  if(paneRole() === 'flat' || !ids.length || ids.some(function(id){ return !layerRecord(id); })) return null;
-  var over = bendOver(ids[0]);
-  return over && ids.every(function(id){ return blockOf(id) === over.block.id; }) ? over : null;
-}
+function scaleBend(ids){ return itemsBend(ids); }
 /* the one field a single layer brings: its cap height snaps to whole px */
 function scaleLoneField(state){
   if(state.blocks.length || state.layers.length !== 1) return null;

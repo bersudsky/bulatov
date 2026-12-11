@@ -31,7 +31,7 @@ function svgString(scale, uids){
   });
   /* рамка изогнутого блока, взятого целиком, — его огибающая, а не одни буквы */
   function whole(id){
-    return all.every(function(s){ return blockOf(s.uid) !== id || uids.indexOf(s.uid) >= 0; });
+    return all.every(function(s){ return !within(s.uid, id) || uids.indexOf(s.uid) >= 0; });
   }
   var b = !S.expFrame ? null : unionRect(shapes.map(function(s){
     var over = bendOver(s.uid);

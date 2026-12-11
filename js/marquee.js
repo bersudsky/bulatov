@@ -39,18 +39,19 @@ function itemsInRect(rect){
     var target = editorTarget();
     return blockById(target) && uids.length ? {ids:uids, inside:target} : {ids:[target], inside:''};
   }
+  /* inside a block: the items of its level that hold touched layers */
+  function items(list, level){
+    var ids = [];
+    list.forEach(function(uid){ var id = itemAt(uid, level); if(ids.indexOf(id) < 0) ids.push(id); });
+    return ids;
+  }
   var inside = entered();
   if(inside){
-    var own = uids.filter(function(uid){ return blockOf(uid) === inside; });
-    if(own.length) return {ids:own, inside:inside};
+    var own = uids.filter(function(uid){ return within(uid, inside); });
+    if(own.length) return {ids:items(own, inside), inside:inside};
     inside = '';
   }
-  var ids = [];
-  uids.forEach(function(uid){
-    var id = blockOf(uid) || uid;
-    if(ids.indexOf(id) < 0) ids.push(id);
-  });
-  return {ids:ids, inside:inside};
+  return {ids:items(uids, ''), inside:inside};
 }
 /* щелчок без протяжки по пустому снимает выделение; с Shift рамка добавляет */
 function marqueeSession(ev){
@@ -83,11 +84,16 @@ function startMarquee(ev){
 }
 
 /* ---------- обводки ---------- */
-/* рамка предмета на экране: изогнутый блок обведён по своей огибающей, участник — по ней же */
+/* рамка предмета на экране: изогнутый блок обведён по своей огибающей, участник — по ней же, блок
+   внутри изогнутого — своей плоской рамкой, пропущенной через тот изгиб */
 function itemOutline(id){
   var flat = paneRole() === 'flat', b = blockById(id), rect = b && bendBox(id), over = null, all;
-  if(rect && !flat && !isUnbent(b)){ over = {block:b, box:rect}; all = rect; }
-  else if(!b && !flat && (over = bendOver(id))) all = layerShape(id) && layerShape(id).frame;
+  var around = flat ? null : bendOver(id);
+  if(rect && !flat && !around && !isUnbent(b)){ over = {block:b, box:rect}; all = rect; }
+  else if(around){
+    over = around;
+    all = unionRect(itemLayers(id).map(function(uid){ var s = layerShape(uid); return s && s.frame; }));
+  }
   else all = unionRect(itemLayers(id).map(function(uid){ var s = paneShape(uid); return s && s.frame; }));
   if(!all) return null;
   var map = over ? blockMapper(over.block, over.box) : null;

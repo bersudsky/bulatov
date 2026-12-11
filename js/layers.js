@@ -91,8 +91,9 @@ function scopedSnapshot(ids){
   var uids = scaleLayers(ids);
   if(!uids.length) return st;
   st.layers = st.layers.filter(function(r){ return uids.indexOf(r.uid) >= 0; });
-  var used = {};
-  st.layers.forEach(function(r){ if(r.blk) used[r.blk] = true; });
+  /* every block around a layer taken: they carry the bend and the place it is seen with */
+  var used = {}, parents = parentMap(st.blocks);
+  st.layers.forEach(function(r){ chainUp(r.blk || '', parents).forEach(function(id){ used[id] = true; }); });
   st.blocks = (st.blocks || []).filter(function(b){ return used[b.id]; });
   if(!st.layers.some(function(r){ return r.uid === st.layer; })) st.layer = st.layers[0].uid;
   st.part = true;
