@@ -72,7 +72,7 @@ Open only the file for the mechanic you are changing.
 | `js/block-panel.js` | The Block section (auto layout, gap, alignment, ungroup), greyed-out parts. |
 | `js/field-fonts.js` | Family and style pickers of a text field (one family row with Mixed for a block or several layers), shared list builders, file dialog, file drop. |
 | `js/font-menu.js` | The searchable family dropdown of both font pickers (Library and Installed sections, remove from library), and the plus button's add menu. |
-| `js/presets.js` | Saved states and sets of four mirrored variations. |
+| `js/presets.js` | Saved states and sets of four mirrored variations; miniatures of their real letters (built aside with `withStateAside()`, cached per state, never stored); Place all puts a set's four variations on the canvas. |
 | `js/font.js` | Adding font files (several at once) to the library. |
 | `js/split-fields.js` | Migration: a layer saved with several fields becomes one layer per field in a block. Pure. |
 | `js/fonts-panel.js` | Font group: default font pickers and the library list with removal. |
