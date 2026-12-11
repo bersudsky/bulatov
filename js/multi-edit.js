@@ -10,6 +10,7 @@ function fieldRead(prop){
   if(prop === 'cap') return L.scale;
   if(prop === 'pairs') return L.kern || {};          /* manual kerning */
   if(prop === 'font') return {font:L.font || null, axes:L.axes || null, fontName:L.fontName || '', scale:L.scale};
+  if(prop === 'place') return {x:S.x, y:S.y};
   return L[prop];
 }
 function fieldWrite(prop, value){
@@ -21,15 +22,34 @@ function fieldWrite(prop, value){
     L.font = value.font; L.axes = value.axes; L.fontName = value.fontName; L.scale = value.scale;
   }
   else if(prop === 'pairs') L.kern = JSON.parse(JSON.stringify(value || {}));   /* never shared between layers */
+  else if(prop === 'place'){ if(value){ S.x = value.x; S.y = value.y; } }
   else L[prop] = value;
+}
+/* tracking widens a layer: its aligned edge stays (left, right, or the middle), so a layer the user
+   places moves with it and its place is part of the step. A block with auto layout places its own */
+function keepsEdge(prop){ return prop === 'track'; }
+function placedFreely(uid){
+  var b = blockById(blockOf(uid));
+  return !(b && b.auto);
+}
+/* inside withLayer(): write and shift S.x so the aligned edge of the letters stays put */
+function writeKeepingEdge(prop, value){
+  var was = measureLayer().box;
+  fieldWrite(prop, value);
+  S.x += edgeShift(was, measureLayer().box, S.lines[0].align || S.align);
 }
 /* a drag sends many live values and then one commit: one undo step (valueEdit in undo.js) */
 function editSelected(prop, value, live){
   finishTyping();
-  var uids = selectedUids();
-  return valueEdit(prop + '|' + uids.join(','), uids.map(function(uid){ return {uid:uid, prop:prop}; }), function(){
+  var uids = selectedUids(), keep = keepsEdge(prop) && !!font;
+  var targets = uids.map(function(uid){ return {uid:uid, prop:prop}; });
+  if(keep) uids.filter(placedFreely).forEach(function(uid){ targets.push({uid:uid, prop:'place'}); });
+  return valueEdit(prop + '|' + uids.join(','), targets, function(){
     uids.forEach(function(uid){
-      withLayer(uid, function(){ fieldWrite(prop, prop === 'cap' ? capPxToScale(value, S.lines[0]) : value); });
+      withLayer(uid, function(){
+        var v = prop === 'cap' ? capPxToScale(value, S.lines[0]) : value;
+        if(keep && placedFreely(uid)) writeKeepingEdge(prop, v); else fieldWrite(prop, v);
+      });
     });
     if(live) render(); else settle();
   }, live);

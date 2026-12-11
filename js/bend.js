@@ -87,8 +87,9 @@ function shownPoint(p){
 }
 /* обратный перевод по нынешнему изгибу. Снимается один раз: перенос участника и тяга интерлиньяжа
    меняют рамку блока, а отсчитывать надо от той, при которой нажали */
-function screenFlattener(){
-  var over = hostBend();
+function screenFlattener(){ return flattenerFor(hostBend()); }
+/* the same through a given bend {block, box} (from bendOver()); null: none */
+function flattenerFor(over){
   if(!over) return function(p){ return p; };
   var map = blockMapper(over.block, over.box), h = Math.max(over.box.w, over.box.h)*1e-5;
   return function(p){
