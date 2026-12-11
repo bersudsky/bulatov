@@ -67,7 +67,7 @@ test('a member moved inside a block with auto layout moves the block', () => {
   c.nudgeLayer('ArrowRight', true); c.recompute();
   close(c.layerPlace('l1').x, other.x + 10);
 });
-test('one block and layers join it; two blocks cannot be grouped', () => {
+test('one block and layers join it; two blocks make a block around them', () => {
   const c = three(); const id = group(c, ['l1','b']);
   assert.equal(c.canGroup([id, 'c']), true);
   assert.equal(group(c, [id, 'c']), id);
@@ -75,10 +75,13 @@ test('one block and layers join it; two blocks cannot be grouped', () => {
   c.S.layers.push(Object.assign(JSON.parse(JSON.stringify(c.layerRecord('c'))), {uid:'d', blk:''}),
                   Object.assign(JSON.parse(JSON.stringify(c.layerRecord('c'))), {uid:'e', blk:''}));
   const second = group(c, ['d','e']);
-  assert.equal(c.canGroup([id, second]), false);
-  assert.equal(c.groupItems([id, second]), null);
+  assert.equal(c.canGroup([id, second]), true);
+  const outer = group(c, [id, second]);
+  assert.equal(c.blockById(id).parent, outer);
+  assert.equal(c.blockById(second).parent, outer);
+  assert.equal(c.blockMembers(outer).length, 5);
 });
-test('one item cannot be grouped, nor anything inside a block', () => {
+test('one item cannot be grouped, one member alone inside a block neither', () => {
   const c = three(); assert.equal(c.canGroup(['l1']), false);
   group(c, ['l1','b']); c.selectLayer('b');
   assert.equal(c.canGroup(c.selected()), false);

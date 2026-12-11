@@ -2,23 +2,72 @@
 "use strict";
 
 /* ---------- блоки ---------- */
-/* запись {id, auto, gap, align, x, top}; участник называет свой блок в blk. Участники в списке
-   слоёв всегда стоят подряд. auto — блок сам расставляет участников: с одним просветом и
-   выключкой, x — линия выключки, top — верх; без него каждый стоит где поставили */
-function blockById(id){ return (S.blocks || []).filter(function(b){ return b.id === id; })[0] || null; }
+/* запись {id, parent, auto, gap, align, x, top}; участник называет свой блок в blk, блок внутри
+   блока — свой в parent ('' — сверху). Участники блока (на любой глубине) в списке слоёв всегда
+   стоят подряд. auto — блок сам расставляет то, что стоит прямо в нём (слои и блоки, каждый одной
+   рамкой): с одним просветом и выключкой, x — линия выключки, top — верх; без него каждый стоит
+   где поставили */
+function blockById(id){ return (id && (S.blocks || []).filter(function(b){ return b.id === id; })[0]) || null; }
 function blockLabel(id){ return 'Block ' + ((S.blocks || []).indexOf(blockById(id)) + 1); }
-function newBlock(){ return bendFields({id:'b'+newUid(), auto:false, gap:20, align:'center', x:0, top:0}); }
+function blockFields(b){
+  if(b.parent === undefined) b.parent = '';
+  return bendFields(b);
+}
+function newBlock(){ return blockFields({id:'b'+newUid(), parent:'', auto:false, gap:20, align:'center', x:0, top:0}); }
 /* запись выбранного слоя устаревшая: его участие читается из S */
 function blkOf(r){ return (r.uid === S.layer ? S.blk : r.blk) || ''; }
-/* сверху вниз, как в списке слоёв; скрытые тоже */
+
+/* ---------- nesting ---------- */
+function blockParents(){ return parentMap(S.blocks); }
+function blockParent(id){ var b = blockById(id); return (b && b.parent) || ''; }
+/* the block an item (layer or block) stands right in; '' at the top */
+function parentOf(id){
+  if(blockById(id)) return blockParent(id);
+  var r = layerRecord(id); return r ? blkOf(r) : '';
+}
+/* the item and every block around it, from the inside out */
+function itemChain(id){
+  var parents = blockParents();
+  if(blockById(id)) return chainUp(id, parents);
+  var r = layerRecord(id);
+  return [id].concat(r ? chainUp(blkOf(r), parents) : []);
+}
+/* is item id inside block blk, at any depth (never inside itself) */
+function within(id, blk){ return !!blk && itemChain(id).indexOf(blk) > 0; }
+/* the item at level (a block, '' the top) that holds id */
+function itemAt(id, level){ return levelItem(itemChain(id), level); }
+function topItem(id){ return itemAt(id, ''); }
+/* blocks inside block id at any depth */
+function innerBlocks(id){
+  var parents = blockParents();
+  return (S.blocks || []).filter(function(b){ return b.id !== id && insideOf(b.id, id, parents); })
+                         .map(function(b){ return b.id; });
+}
+/* сверху вниз, как в списке слоёв; скрытые тоже. Слои внутренних блоков тоже */
 function blockMembers(id){
-  return (S.layers || []).slice().reverse().filter(function(r){ return blkOf(r) === id; });
+  var parents = blockParents();
+  return (S.layers || []).slice().reverse().filter(function(r){ return insideOf(blkOf(r), id, parents); });
+}
+/* layers that stand right in block id */
+function directLayers(id){ return blockMembers(id).filter(function(r){ return blkOf(r) === id; }); }
+/* what stands right in block id ('' the top), top to bottom: layer uids and block ids */
+function childItems(id){
+  var parents = blockParents(), out = [];
+  (S.layers || []).slice().reverse().forEach(function(r){
+    var chain = [r.uid].concat(chainUp(blkOf(r), parents));
+    if(id && chain.indexOf(id) < 1) return;
+    var it = levelItem(chain, id);
+    if(out.indexOf(it) < 0) out.push(it);
+  });
+  return out;
 }
 function shownMembers(id){
   return blockMembers(id).filter(function(r){ return r.uid === S.layer || r.visible; });
 }
-/* выбранный слой стоит в блоке, который сам его расставляет */
-function autoPlaced(){ var b = S.blk && blockById(S.blk); return !!(b && b.auto); }
+/* выбранный слой стоит в блоке, который сам его расставляет (или его блок стоит в таком) */
+function autoPlaced(){
+  return itemChain(S.layer).slice(1).some(function(id){ var b = blockById(id); return !!(b && b.auto); });
+}
 
 /* ---------- замер ---------- */
 var BLOCK_CACHE = {};
@@ -68,12 +117,19 @@ function blockBounds(id){
                                     .map(function(r){ return memberBox(r.uid); }));
 }
 
+/* the frame of an item on the canvas: a layer's letters, or the shown letters of a block; null: none */
+function itemBox(id){
+  if(blockById(id)) return blockBounds(id);
+  return measureOf(id).empty ? null : memberBox(id);
+}
+
 /* ---------- место блока ---------- */
-/* где стоит блок: линия и верх, а без авто-раскладки ещё и места участников */
+/* где стоит блок: линия и верх, места всех его слоёв и линии с верхами внутренних блоков */
 function blockAt(id){
   var b = blockById(id);
   return {id:id, x:b.x, top:b.top, align:b.align,
-    places: b.auto ? null : blockMembers(id).map(function(r){ var p = layerPlace(r.uid); return {uid:r.uid, x:p.x, y:p.y}; })};
+    places: blockMembers(id).map(function(r){ var p = layerPlace(r.uid); return {uid:r.uid, x:p.x, y:p.y}; }),
+    inner: innerBlocks(id).map(function(k){ var c = blockById(k); return {id:k, x:c.x, top:c.top}; })};
 }
 function setPlace(uid, x, y){
   var to = uid === S.layer ? S : layerRecord(uid);
@@ -83,6 +139,13 @@ function moveBlock(from, dx, dy){
   var b = blockById(from.id); if(!b) return;
   b.x = from.x + dx; b.top = from.top + dy;
   (from.places || []).forEach(function(w){ setPlace(w.uid, w.x + dx, w.y + dy); });
+  (from.inner || []).forEach(function(w){ var c = blockById(w.id); if(c){ c.x = w.x + dx; c.top = w.top + dy; } });
+}
+/* move an item and everything in it */
+function shiftItem(id, dx, dy){
+  if(Math.abs(dx) < 1e-9 && Math.abs(dy) < 1e-9) return;
+  if(blockById(id)) moveBlock(blockAt(id), dx, dy);
+  else { var p = layerPlace(id); setPlace(id, p.x + dx, p.y + dy); }
 }
 /* вернуть блок на прежнее место; выключка с тех пор могла смениться — тогда пересчитать линию */
 function restoreAnchor(was){
@@ -91,23 +154,38 @@ function restoreAnchor(was){
   b.top = was.top;
   b.x = was.x + (bounds ? alignEdge(bounds, b.align) - alignEdge(bounds, was.align) : 0);
   (was.places || []).forEach(function(w){ setPlace(w.uid, w.x, w.y); });
+  (was.inner || []).forEach(function(w){ var c = blockById(w.id); if(c){ c.x = w.x; c.top = w.top; } });
 }
 
 /* ---------- расстановка ---------- */
 var SETTLING = false;
-/* записать участникам блоков с авто-раскладкой их места; перед каждым пересчётом выбранного слоя */
+/* what an auto block arranges, top to bottom: each shown layer by its own box (relative to its place),
+   each inner block with shown letters by its frame on the canvas (so its place is a shift) */
+function layoutItems(id){
+  return childItems(id).map(function(k){
+    if(blockById(k)){
+      var box = blockBounds(k);
+      return box ? {uid:k, box:box, empty:false, block:true} : null;
+    }
+    var r = layerRecord(k);
+    if(!r || !(k === S.layer || r.visible)) return null;
+    var m = measureOf(k);
+    return {uid:k, box:m.box, empty:m.empty};
+  }).filter(Boolean);
+}
+/* записать места в блоках с авто-раскладкой: сначала внутренние, потом внешние, которые двигают
+   внутренние целиком; перед каждым пересчётом выбранного слоя */
 function settleBlocks(){
   if(SETTLING || !font) return;
   SETTLING = true;
   try{
-    (S.blocks || []).forEach(function(b){
+    deepestFirst(S.blocks || []).forEach(function(b){
       if(!b.auto) return;
-      var items = shownMembers(b.id).map(function(r){
-        var m = measureOf(r.uid);
-        return {uid:r.uid, box:m.box, empty:m.empty};
+      var items = layoutItems(b.id), places = arrangeBlock(items, b);
+      items.forEach(function(it){
+        var p = places[it.uid];
+        if(it.block) shiftItem(it.uid, p.x, p.y); else setPlace(it.uid, p.x, p.y);
       });
-      var places = arrangeBlock(items, b);
-      items.forEach(function(it){ setPlace(it.uid, places[it.uid].x, places[it.uid].y); });
     });
   } finally { SETTLING = false; }
 }
@@ -125,9 +203,10 @@ function applyOrder(list){
   S.layers = list.map(function(it){ return by[it.uid]; });
 }
 function orderList(){ return S.layers.map(function(r){ return {uid:r.uid, blk:blkOf(r)}; }); }
-/* блок без участников пропадает */
+/* блок без участников пропадает; ссылки на пропавший и петли — наверх */
 function pruneBlocks(){
-  S.blocks = (S.blocks || []).filter(function(b){ return blockMembers(b.id).length; });
+  var keep = (S.blocks || []).filter(function(b){ return blockMembers(b.id).length; });
+  S.blocks = fixParents(keep);
 }
 function alignFields(uid, align){ layerLines(layerRecord(uid)).forEach(function(L){ L.align = align; }); }
 
@@ -148,12 +227,12 @@ function restoreBlocks(u){
   var changed = {};
   S.layers.forEach(function(r){ var w = was[r.uid]; if(w) changed[r.uid] = blkOf(r) !== w.blk; });
   /* просвет и выключка шагами не бывают, а у изгиба свои шаги: у доживших блоков всё это нынешнее */
-  S.blocks = u.blocks.map(function(old){
+  S.blocks = fixParents(u.blocks.map(function(old){
     var cur = now.filter(function(b){ return b.id === old.id; })[0];
-    var b = JSON.parse(JSON.stringify(old));
+    var b = blockFields(JSON.parse(JSON.stringify(old)));
     if(cur) ['gap','align','h','skew','mode','frame'].forEach(function(k){ b[k] = cur[k]; });
     return b;
-  });
+  }));
   S.layers.forEach(function(r){
     var w = was[r.uid]; if(!w) return;
     setMember(r.uid, w.blk);
@@ -170,65 +249,102 @@ function restoreBlocks(u){
   SEL = u.sel; INSIDE = u.inside;
 }
 
+/* the top of an item on the canvas: an empty layer by the room of its capitals, a block without
+   shown letters below everything */
+function itemTop(id){
+  if(!blockById(id)) return memberBox(id).top;
+  var b = blockBounds(id); return b ? b.top : Infinity;
+}
+/* index in S.layers of the front layer of an item */
+function frontIndex(id){
+  return Math.max.apply(null, itemLayers(id).map(layerIndex));
+}
+/* a layer, or a block with a layer, that is shown */
+function itemShown(id){
+  return itemLayers(id).some(function(uid){ return uid === S.layer || layerRecord(uid).visible; });
+}
 /* войти в блок: с авто-раскладкой — на место по высоте, чтобы картинка не перетасовывалась */
 function joinBlock(uid, id){
   var r = layerRecord(uid), b = blockById(id); if(!r || !b || blkOf(r) === id) return;
-  var members = shownMembers(id), box = b.auto ? memberBox(uid) : null;
-  var n = box ? joinPlace(members.map(function(m){ return memberBox(m.uid).top; }), box.top) : 0;
+  var kids = childItems(id).filter(function(k){ return k !== uid && itemShown(k); });
+  var box = b.auto ? memberBox(uid) : null;
+  var n = box ? joinPlace(kids.map(itemTop), box.top) : 0;
   S.layers.splice(layerIndex(uid), 1);
   var all = blockMembers(id);
   var at = !all.length ? S.layers.length
-         : (n < members.length ? layerIndex(members[n].uid) + 1 : layerIndex(all[all.length-1].uid));
+         : (n < kids.length ? frontIndex(kids[n]) + 1 : layerIndex(all[all.length-1].uid));
   if(!box) at = all.length ? layerIndex(all[0].uid) + 1 : S.layers.length;     /* без раскладки — сверху */
   S.layers.splice(at, 0, r);
   setMember(uid, id);
   if(b.auto) alignFields(uid, b.align);
 }
 function blocksAmong(ids){ return ids.filter(function(id){ return blockById(id); }); }
-/* два слоя и больше, либо один блок и слои к нему. Внутри блока группировать нечего */
+/* два предмета и больше, стоящих в одном блоке (или наверху). Один блок со слоями — слои входят
+   в него; иначе получается новый блок там, где они стоят */
 function canGroup(ids){
-  if(entered()) return false;
-  var blocks = blocksAmong(ids).length;
-  return blocks === 0 ? ids.length >= 2 : (blocks === 1 && ids.length >= 2);
+  if(ids.length < 2) return false;
+  var level = parentOf(ids[0]);
+  return ids.every(function(id){ return (blockById(id) || layerRecord(id)) && parentOf(id) === level; });
 }
 /* новый блок никого не двигает: авто-раскладка выключена */
 function groupItems(ids){
   ensureLayers(); stowLayer();
   if(!canGroup(ids)) return null;
-  var step = blocksStep(), target = blocksAmong(ids)[0];
-  var loose = ids.filter(function(id){ return id !== target; });
-  if(target) loose.sort(function(a,b){ return layerIndex(b) - layerIndex(a); })
-                  .forEach(function(uid){ joinBlock(uid, target); });
-  else {
-    var b = newBlock(); target = b.id;
+  var step = blocksStep(), blocks = blocksAmong(ids), target;
+  if(blocks.length === 1){
+    target = blocks[0];
+    ids.filter(function(id){ return id !== target; })
+       .sort(function(a,b){ return layerIndex(b) - layerIndex(a); })
+       .forEach(function(uid){ joinBlock(uid, target); });
+  } else {
+    var b = newBlock();
+    target = b.id; b.parent = parentOf(ids[0]);
     S.blocks.push(b);
-    loose.forEach(function(uid){ setMember(uid, target); });
-    applyOrder(gathered(orderList(), target));
+    ids.forEach(function(id){
+      if(blockById(id) && id !== target) blockById(id).parent = target;
+      else setMember(id, target);
+    });
+    applyOrder(gathered(orderList(), target, blockParents()));
   }
   pushUndo(step);
   return target;
 }
+/* frees one level: what stood right in the block now stands where the block stood. Gives those items */
 function ungroup(id){
-  if(!blockById(id)) return [];
-  var step = blocksStep(), uids = blockMembers(id).map(function(r){ return r.uid; });
-  uids.forEach(function(uid){ setMember(uid, ''); });
+  var b = blockById(id); if(!b) return [];
+  var step = blocksStep(), level = b.parent || '', kids = childItems(id), host = blockById(level);
+  kids.forEach(function(k){
+    if(blockById(k)) blockById(k).parent = level;
+    else {
+      setMember(k, level);
+      if(host && host.auto) alignFields(k, host.align);
+    }
+  });
   pruneBlocks();
   pushUndo(step);
-  return uids;
+  return kids;
 }
-/* включая, ставят участников по высоте на холсте; верх и линия блока остаются где были */
+/* включая, ставят то, что прямо в блоке, по высоте на холсте; верх и линия блока остаются где были */
 function setAuto(id, on){
   var b = blockById(id); if(!b || b.auto === !!on) return;
   var step = blocksStep();
   if(on){
-    var members = blockMembers(id), tops = {};
-    members.forEach(function(r){ tops[r.uid] = memberBox(r.uid).top; });
-    var slots = members.map(function(r){ return layerIndex(r.uid); }).sort(function(a,z){ return z - a; });
-    members.slice().sort(function(a,z){ return tops[a.uid] - tops[z.uid]; })
-           .forEach(function(r, i){ S.layers[slots[i]] = r; });
+    var kids = childItems(id), tops = {};
+    kids.forEach(function(k){ tops[k] = itemTop(k); });
+    var sorted = kids.map(function(k, i){ return {k:k, i:i}; })
+                     .sort(function(a, z){ return (tops[a.k] - tops[z.k]) || (a.i - z.i); })
+                     .map(function(w){ return w.k; });
+    /* the same places in the list, filled from the back with the bottom item's layers */
+    var slots = blockMembers(id).map(function(r){ return layerIndex(r.uid); }).sort(function(a, z){ return a - z; });
+    var seq = [];
+    sorted.slice().reverse().forEach(function(k){
+      itemLayers(k).map(layerRecord).sort(function(p, q){ return layerIndex(p.uid) - layerIndex(q.uid); })
+                   .forEach(function(r){ seq.push(r); });
+    });
+    seq.forEach(function(r, i){ S.layers[slots[i]] = r; });
     var bounds = blockBounds(id);
     if(bounds){ b.x = alignEdge(bounds, b.align); b.top = bounds.top; }
-    members.forEach(function(r){ alignFields(r.uid, b.align); });
+    directLayers(id).forEach(function(r){ alignFields(r.uid, b.align); });
   }
   b.auto = !!on;
   pushUndo(step);
@@ -240,6 +356,6 @@ function setBlockAlign(id, align){
   var bounds = blockBounds(id);
   b.align = align;
   if(bounds) b.x = alignEdge(bounds, align);
-  blockMembers(id).forEach(function(r){ alignFields(r.uid, align); });
+  directLayers(id).forEach(function(r){ alignFields(r.uid, align); });
   recompute();
 }

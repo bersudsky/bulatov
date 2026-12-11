@@ -8,7 +8,9 @@
 var SEL = [], INSIDE = '';
 
 function blockOf(uid){ var r = layerRecord(uid); return r ? blkOf(r) : ''; }
-function itemOf(uid){ var b = blockOf(uid); return b && b !== INSIDE ? b : uid; }
+/* the item at the level stepped into that holds a layer (or a block): itself, an inner block, or
+   outside the block stepped into its outermost block */
+function itemOf(id){ return itemAt(id, INSIDE); }
 function itemLayers(id){
   if(blockById(id)) return blockMembers(id).map(function(r){ return r.uid; });
   return layerRecord(id) ? [id] : [];
@@ -22,15 +24,18 @@ function focusLayer(){ return SEL.length === 1 && layerRecord(SEL[0]) ? SEL[0] :
 function layerFocused(){ var f = focusLayer(); return !!f && f === S.layer; }
 /* выделен ровно один блок */
 function focusBlock(){ return SEL.length === 1 && blockById(SEL[0]) ? SEL[0] : null; }
-function layerPicked(uid){ return SEL.indexOf(uid) >= 0 || SEL.indexOf(itemOf(uid)) >= 0; }
+function layerPicked(uid){
+  return itemChain(uid).some(function(id){ return SEL.indexOf(id) >= 0; });
+}
+function itemExists(id){ return !!(blockById(id) || layerRecord(id)); }
 /* скрытое, удалённое и вошедшее в блок из выделения уходит */
 function pruneSelection(){
   ensureLayers();
   if(INSIDE && !blockMembers(INSIDE).length) INSIDE = '';
-  /* выделенное не из этого блока — значит, из него уже вышли */
-  if(INSIDE && SEL.some(function(id){ return !layerRecord(id) || blockOf(id) !== INSIDE; })) INSIDE = '';
+  /* выделенное не из этого блока — значит, из него вышли: на столько уровней, сколько нужно */
+  while(INSIDE && SEL.some(function(id){ return itemExists(id) && !within(id, INSIDE); })) INSIDE = blockParent(INSIDE);
   var seen = {};
-  SEL = SEL.map(function(id){ return layerRecord(id) ? itemOf(id) : id; }).filter(function(id){
+  SEL = SEL.map(function(id){ return itemExists(id) ? itemOf(id) : id; }).filter(function(id){
     if(seen[id]) return false;
     seen[id] = true;
     return itemLayers(id).some(function(uid){ return uid === S.layer || layerRecord(uid).visible; });
@@ -66,9 +71,20 @@ function selectLayer(uid){
   setSelection([uid], blockOf(uid));
 }
 function toggleSelected(id){ setSelection(toggled(SEL, id), INSIDE); }
-/* на шаг наружу: слой, блок, ничего. false — выходить неоткуда */
+/* a block alone, at the level it stands in */
+function selectBlock(id){ if(blockById(id)) setSelection([id], blockParent(id)); }
+/* one level in towards the layer uid: the item of the next level that holds it; the layer itself at the
+   last one. false: it is already an item at this level */
+function stepInto(uid){
+  var item = itemOf(uid);
+  if(item === uid || !blockById(item)) return false;
+  var next = itemAt(uid, item);
+  if(next === uid) selectLayer(uid); else setSelection([next], item);
+  return true;
+}
+/* на шаг наружу: слой, блок, внешний блок, ничего. false — выходить неоткуда */
 function stepOut(){
-  if(INSIDE){ setSelection([INSIDE], ''); return true; }
+  if(INSIDE){ selectBlock(INSIDE); return true; }
   if(!SEL.length) return false;
   setSelection([]);
   return true;

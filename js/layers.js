@@ -51,7 +51,8 @@ function adoptLayers(){
   if(!S.layers || !S.layers.length){ S.layers = []; ensureLayers(); return; }
   S.layers.forEach(function(r){ r.blk = r.blk || ''; r.inkOpacity = opacityOf(r.inkOpacity); });
   S.blocks = S.blocks || [];
-  S.blocks.forEach(bendFields); resetBends();
+  S.blocks.forEach(function(b){ if(b.parent === undefined) b.parent = ''; bendFields(b); });
+  fixParents(S.blocks); resetBends();
   checkOut(layerRecord(S.layer) || S.layers[0]);
 }
 /* то, что сохраняется: настройки холста и слои, без выложенной копии */

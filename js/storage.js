@@ -235,6 +235,10 @@ function migrateStateShape(st){
   /* после carryBlock: только теперь известно, кто стоит в блоке. Новые блоки выпрямляются здесь */
   splitFields(st);
   (st.blocks||[]).forEach(straightenShape);
+  /* blocks inside blocks came after v14 as parent: a save without it has every block at the top.
+     A parent that names no block, or a loop, goes back to the top */
+  (st.blocks||[]).forEach(function(b){ if(b && b.parent === undefined) b.parent = ''; });
+  if(st.blocks) fixParents(st.blocks);
   return st;
 }
 /* сохранённые настройки: цепочка 8 → 9 → … → 14 */
