@@ -1,11 +1,13 @@
 /* Saved states and sets. */
 .prow .picon{flex:0 0 auto;width:32px;height:22px;display:block;color:var(--text)}
 .papply{
-  flex:0 0 auto;border:0;border-radius:var(--r2);background:var(--bg-field);padding:var(--s1) var(--s2);
-  display:flex;align-items:center;justify-content:center;
-  cursor:pointer;color:var(--text);transition:background .12s,color .12s;
+  flex:0 0 auto;width:48px;height:var(--row);border:0;border-radius:var(--r2);background:var(--bg-field);padding:0;
+  display:flex;align-items:center;justify-content:center;overflow:hidden;
+  cursor:pointer;color:var(--text);transition:background .12s;
 }
-.papply:hover{background:var(--bg-hover)}
+.papply:hover{background:var(--bg-hover);outline:1px solid var(--border-strong);outline-offset:-1px}
+/* a miniature of the real letters on the state's own background */
+.pthumb{display:block;width:100%;height:100%}
 .prow .pname,.psetname{flex:1;min-width:0;height:var(--control);padding:0 var(--s1);
   border:0;border-radius:var(--r2);background:none;color:var(--text);
   font-family:var(--ui);font-size:12px;text-overflow:ellipsis;transition:background .12s}
@@ -23,12 +25,12 @@
 .pset{border-radius:var(--r2);padding:var(--s2) 0;margin-bottom:var(--s2)}
 .psethead{display:flex;align-items:center;gap:var(--s2);margin-bottom:var(--s2)}
 .psetname{margin-left:calc(var(--s1)*-1)}
-.psetcount{flex:0 0 auto;font-size:12px;color:var(--text-2)}
 .psetgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--s2)}
 .pvar{
-  border:0;border-radius:var(--r2);background:var(--bg-field);padding:var(--s2) var(--s1);
-  display:flex;align-items:center;justify-content:center;
-  cursor:pointer;color:var(--text);transition:background .12s,color .12s;
+  border:0;border-radius:var(--r2);background:var(--bg-field);padding:0;aspect-ratio:56/32;
+  display:flex;align-items:center;justify-content:center;overflow:hidden;
+  cursor:pointer;color:var(--text);transition:background .12s;
 }
-.pvar:hover{background:var(--bg-hover)}
+.pvar:hover{background:var(--bg-hover);outline:1px solid var(--border-strong);outline-offset:-1px}
 .pvar .picon{width:100%;height:20px}
+.psethead .pplace{flex:0 0 auto}

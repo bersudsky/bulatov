@@ -10,6 +10,8 @@ function setTab(name){
     document.getElementById('tab'+t.charAt(0).toUpperCase()+t.slice(1)).hidden = (t !== name);
   });
   document.querySelectorAll('#tabs .tab').forEach(function(b){ b.classList.toggle('on', b.dataset.tab === name); });
+  /* miniatures of saved states are drawn only while their tab is open */
+  if(name === 'states' && typeof renderPresets === 'function') renderPresets();
 }
 function initTabs(){
   document.getElementById('tabs').addEventListener('click', function(ev){

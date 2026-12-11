@@ -16,5 +16,5 @@ scrubAll();
 renderPresets();
 renderFontsPanel();
 render();
-bootFonts(restore(), loadPresets()).then(function(){ sayStraightened(); sayLoadTrouble(); });
+bootFonts(restore(), loadPresets()).then(function(){ sayStraightened(); sayLoadTrouble(); renderPresets(); });
 initLocalFonts();
