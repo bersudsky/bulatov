@@ -24,7 +24,7 @@ Open only the file for the mechanic you are changing.
 | `js/selection-math.js` | Toggling a selection, rectangle hits. Pure. |
 | `js/escape.js` | `escapeAction()`: what one press of Escape leaves (menu, typing, Kern, tool, split view, guide, block, selection). Pure. |
 | `js/selection.js` | What is selected (none, one, several items), the block stepped into, the focused layer. |
-| `js/block-math.js` | Block arithmetic: places of members, bounds, list order of members, drag plan. Pure. |
+| `js/block-math.js` | Block arithmetic: places of members, bounds, nesting (chains, levels, `fixParents()`), list order of members, drag plan. Pure. |
 | `js/block.js` | Block records: members, measuring, auto layout, group, ungroup, join, place, undo step. |
 | `js/bend.js` | A block's bend: frame, mapping of members, screen mapping for tools, whose points are shown. |
 | `js/editor.js` | The flat editor of one item: pane roles, what each pane draws, open, close, follow the selection. |
@@ -103,16 +103,28 @@ load `appFiles()` from `tests/load.js`, which reads the script list from `index.
   setting goes into `LAYER_KEYS`; anything saved goes through `packState()`; loading is followed by
   `adoptLayers()`. Touch another layer only inside `withLayer()`. Fields of all layers: `allLines()`.
 - Selection (`selection.js`) is separate from the working layer, is not saved and is not an undo
-  step. An item is a free layer or a block; inside a block (`entered()`) its members are items. Layer
-  tools (points, boxes, size, leading, typing, kerning, the inspector's Text group) act only when `layerFocused()`.
-  Change it through `setSelection()` / `selectLayer()`.
-- Blocks: `S.blocks` records, a layer names its block in `blk` (`''` free). Members stand together in
-  the list. With `auto` on, `recompute()` starts with `settleBlocks()`, which writes members' `x,y`
-  (not inside `withLayer()`, counted by `AWAY`): move such a member through its block, never through
-  its `x,y`.
+  step. An item is a free layer or a block; inside a block (`entered()`) what stands right in it
+  (layers and inner blocks) are items: `itemOf()` gives the item at that level. `stepInto()` (double
+  click) and `stepOut()` (Escape) move one level; a selection outside the entered block steps out as far
+  as needed. Layer tools (points, boxes, size, leading, typing, kerning, the inspector's Text group) act
+  only when `layerFocused()`. Change it through `setSelection()` / `selectLayer()` / `selectBlock()`.
+- Blocks: `S.blocks` records, a layer names its own (innermost) block in `blk` (`''` free), a block
+  names the block it stands in by `parent` (`''` at the top; missing in old saves, loops and dangling
+  parents go to the top through `fixParents()`). Members at any depth stand together in the list.
+  `blockMembers(id)` is every layer inside at any depth, `directLayers(id)` and `childItems(id)` what
+  stands right in it; `itemChain()`, `within()`, `itemAt()` walk the levels. With `auto` on,
+  `recompute()` starts with `settleBlocks()`, deepest blocks first: each auto block places its shown
+  layers (writes their `x,y`, not inside `withLayer()`, counted by `AWAY`) and moves each inner block
+  as one box (`shiftItem()`). Move such an item through its block (`movingItem()`), never through its
+  `x,y`. Moving or scaling a block takes every layer and inner block anchor inside it. Group makes a
+  block around two or more items of one level (one block with layers: they join it); Ungroup frees one
+  level. An older version reading a nested save sees only the inner blocks (layers' `blk`).
 - Bends: a free layer keeps `h`, `skew`, `mode`; a block keeps its own on its record, and its members
-  are flat (their own are set aside until Ungroup). `settleBends(shapes)` fits each block's `h` to
-  the union of its visible members' flat boxes before anything is drawn or exported. Layer shapes are
+  are flat (their own are set aside until Ungroup). With nesting the outermost bent block around a
+  layer bends it (`bendOver(id)`, from an item's enclosing blocks); a block inside a bent block is flat
+  too: its bend is kept but set aside (`bendAside()`, no points, `bendOwner()` null) until the block
+  around it is straight or ungrouped. `settleBends(shapes)` fits each block's `h` to
+  the union of its visible members' flat boxes (any depth) before anything is drawn or exported. Layer shapes are
   built flat for members (`ownWarpUV`); what a pane shows is `paneShapes()` / `paneShape()`. Code
   that edits a shape takes its target from `bendOwner()` / `envelope()`, never from `S.h` directly.
 - Text and layout tools compute in the working layer's own space: points go to the screen through
@@ -122,8 +134,10 @@ load `appFiles()` from `tests/load.js`, which reads the script list from `index.
   and the ruler zero is fixed.
 - Letters and the area outline have `pointer-events: none`: a redraw during a press must not remove
   the pressed node, or the browser drops the double-click.
-- The flat editor (`editor.js`) holds one item; whether it is open is not saved, `S.editor` keeps its
-  guides and divider. `followSelection()` in `render()` retargets or closes it.
+- The flat editor (`editor.js`) holds one item (a selected block of any depth, else the block stepped
+  into, else the one item); whether it is open is not saved, `S.editor` keeps its guides and divider.
+  `followSelection()` in `render()` retargets or closes it, but keeps a block while everything selected
+  is inside it.
 - Two canvases: `svg`, `overlayEl` and `view` point at the current pane. Listen with `canvasOn()`,
   never on `svg`; work on a given pane inside `withPane()`. `paneRole()` is `normal`, `flat` or
   `bent`. Nothing `packState()` saves may depend on the current pane. Typing runs in the main pane.

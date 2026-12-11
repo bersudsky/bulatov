@@ -415,3 +415,42 @@ test('the layers list indents rows by depth and heads each block with its row', 
                    ['B0', 'B1', 'L2', 'L2', 'B1', 'L2', 'L2']);
   assert.ok(html.includes('--depth:2'));
 });
+
+test('dragging an inner block row out of its block takes it to the top level; undo brings it back', () => {
+  const {c, i, o} = nested();
+  c.S.layers.push(Object.assign(JSON.parse(JSON.stringify(c.layerRecord('d'))), {uid:'e', blk:''}));
+  c.dragRows({blk:i}, {uid:'e'});
+  assert.equal(c.blockParent(i), '');
+  assert.deepEqual(plain(c.childItems('').sort()), [i, o, 'e'].sort());
+  c.undo();
+  assert.equal(c.blockParent(i), o);
+});
+test('the flat editor keeps an outer block while a member of an inner block is picked in it', () => {
+  const {c, i, o} = nested();
+  c.selectBlock(o); c.openEditor();
+  assert.equal(c.editorTarget(), o);
+  assert.equal(c.inEditor('b'), true);
+  c.selectLayer('b'); c.render();
+  assert.equal(c.editorTarget(), o);
+  c.closeEditor();
+  c.selectBlock(i); c.openEditor();
+  assert.equal(c.editorTarget(), i);
+  assert.equal(c.inEditor('c'), false);
+  c.closeEditor();
+});
+
+/* ---------- inspector ---------- */
+test('the inspector: an inner block is a block, titled after the block it stands in', () => {
+  const {c, i, o} = nested();
+  c.selectBlock(i);
+  assert.equal(c.inspectorModeNow(), 'block');
+  assert.deepEqual(plain(c.inspectorSections('block')), ['text','fill','block','distortion']);
+  c.syncInspectorTitle('block');
+  const html = c.document.getElementById('inspBar').innerHTML;
+  assert.ok(html.includes('>' + c.blockLabel(o) + '</button>') && html.includes(c.blockLabel(i)));
+  c.selectTitleBlock();
+  assert.deepEqual(plain([c.entered(), c.selected()]), ['', [o]]);
+  c.selectLayer('b');
+  assert.equal(c.inspectorModeNow(), 'member');
+  assert.equal(c.currentBlock(), i);
+});
