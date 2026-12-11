@@ -14,6 +14,13 @@ function boxesUnion(boxes){
 function alignEdge(box, align){
   return align==='left' ? box.x0 : (align==='right' ? box.x1 : (box.x0+box.x1)/2);
 }
+/* how far to move a layer whose letters went from box was to box now (both relative to its x) so the
+   edge its alignment holds stays put. Centred text keeps the middle of its column, which is x itself */
+function edgeShift(was, now, align){
+  if(align === 'left') return was.x0 - now.x0;
+  if(align === 'right') return was.x1 - now.x1;
+  return 0;
+}
 /* items сверху вниз: {uid, box, empty}. Пустой встаёт на своё место, но не занимает его */
 function arrangeBlock(items, block){
   var out = {}, bottom = null;
