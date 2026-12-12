@@ -25,7 +25,22 @@ test('a member row is marked as a member and a block row carries the block id', 
   c.S.blocks = [{id:'b1', auto:false}];
   c.S.layers.forEach(r => { r.blk = 'b1'; });
   const html = c.layerRowsHTML();
-  assert.ok(html.includes('data-blk="b1"') && html.includes('class="row lyr member') && html.includes('href="#i-block"'));
+  assert.ok(html.includes('data-blk="b1"') && html.includes('class="row lyr member'));
+});
+test('a block row shows the group icon, or its alignment icon while auto layout is on', () => {
+  const rowIcon = (auto, align) => {
+    const c = two();
+    c.S.blocks = [{id:'b1', auto, align}];
+    c.S.layers.forEach(r => { r.blk = 'b1'; });
+    const row = c.layerRowsHTML().split('data-blk="b1"')[1].split('lyrname')[0];
+    return row.match(/href="#i-([a-z-]+)"/)[1];
+  };
+  assert.equal(rowIcon(false, 'left'), 'group');
+  assert.equal(rowIcon(false, 'center'), 'group');
+  assert.equal(rowIcon(true, 'left'), 'block-left');
+  assert.equal(rowIcon(true, 'center'), 'block-center');
+  assert.equal(rowIcon(true, 'right'), 'block-right');
+  assert.equal(rowIcon(true, undefined), 'block-center', 'an unset alignment reads as centre');
 });
 
 const page = require('fs').readFileSync(__dirname + '/../index.html', 'utf8');

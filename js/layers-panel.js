@@ -16,10 +16,16 @@ function blockShown(id){
 /* rows inside a block step in by one indent per level */
 function depthClass(depth){ return (depth ? ' member' : '') + (depth > 1 ? ' deep' : ''); }
 function depthStyle(depth){ return depth > 1 ? ' style="--depth:'+depth+'"' : ''; }
+/* the icon of a block row: its alignment while auto layout is on, a plain group otherwise */
+function blockRowIcon(id){
+  var b = blockById(id);
+  if(!b || !b.auto) return 'group';
+  return 'block-'+(b.align === 'left' || b.align === 'right' ? b.align : 'center');
+}
 function blockRowHTML(id, depth){
   var shown = blockShown(id);
   return '<div class="row lyr grp'+depthClass(depth)+(selected().indexOf(id) >= 0 ? ' on' : '')+(shown ? '' : ' off')+'" data-blk="'+escHtml(id)+'"'+depthStyle(depth)+'>'+
-    '<span class="lyrtype">'+icon('block')+'</span>'+
+    '<span class="lyrtype">'+icon(blockRowIcon(id))+'</span>'+
     '<button type="button" class="lyrname" data-act="pick">'+blockLabel(id)+'</button>'+
     rowButtons(shown, 'block', blockMembers(id).length === S.layers.length)+'</div>';
 }
