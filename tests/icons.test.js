@@ -44,3 +44,11 @@ test('split view and duplicate use different symbols', () => {
   assert.equal(dup, 'duplicate');
   assert.notEqual(dup, 'copy', 'Copy SVG keeps copy');
 });
+
+test('Converge, Group and the block alignment icons keep their own drawing size', () => {
+  const box = n => html.match(new RegExp('<symbol id="i-'+n+'" viewBox="([^"]+)"'))[1];
+  assert.equal(box('converge'), '0 0 18 18');
+  assert.equal(box('group'), '0 0 18 18');
+  ['left', 'center', 'right'].forEach(a => assert.equal(box('block-'+a), '0 0 16 16'));
+  assert.equal(box('eye'), '0 0 24 24', 'Lucide icons stay on the 24 grid');
+});
