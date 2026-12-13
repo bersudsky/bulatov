@@ -20,8 +20,8 @@ function blockRowHTML(id, depth){
   var shown = blockShown(id);
   return '<div class="row lyr grp'+depthClass(depth)+(selected().indexOf(id) >= 0 ? ' on' : '')+(shown ? '' : ' off')+'" data-blk="'+escHtml(id)+'"'+depthStyle(depth)+'>'+
     '<span class="lyrtype">'+icon('block')+'</span>'+
-    '<button type="button" class="lyrname" data-act="pick">'+blockLabel(id)+'</button>'+
-    rowButtons(shown, 'block', blockMembers(id).length === S.layers.length)+'</div>';
+    '<button type="button" class="lyrname" data-act="pick">'+escHtml(blockLabel(id))+'</button>'+
+    rowButtons(shown, 'block', false)+'</div>';
 }
 /* верхняя строка — передний слой; над участниками стоит строка их блока, над ней — строка внешнего */
 function layerRowsHTML(){
@@ -37,7 +37,7 @@ function layerRowsHTML(){
     return head+'<div class="row lyr'+depthClass(depth)+(selected().indexOf(r.uid) >= 0 ? ' on' : '')+(shown ? '' : ' off')+'" data-uid="'+uid+'"'+depthStyle(depth)+'>'+
       '<span class="lyrtype">'+icon('type')+'</span>'+
       '<button type="button" class="lyrname" data-act="pick">'+escHtml(layerName(r))+'</button>'+
-      rowButtons(shown, 'layer', last)+'</div>';
+      rowButtons(shown, 'layer', last && !blkOf(r) && !layerLines(r).some(function(L){ return String(L.text).trim(); }))+'</div>';
   }).join('') + (last ? '<p class="hint lyrhint">To add text, choose the Text tool (T) and click the canvas.</p>' : '');
 }
 /* перестраивается, только когда что-то в списке изменилось: вызывается на каждой отрисовке */
@@ -80,6 +80,7 @@ function duplicateLayerAction(uid){
 }
 function deleteLayerAction(uid){
   finishTyping(); ensureLayers();
+  if(S.layers.length < 2){ deleteLayers([uid]); layersChanged(); return; }     /* the last one is emptied */
   var prev = S.layer, blocks = JSON.parse(JSON.stringify(S.blocks)), gone = deleteLayer(uid); if(!gone) return;
   pruneBlocks();
   pushLayerStep({op:'delete', record:gone.record, index:gone.index, prev:prev, blocks:blocks});
@@ -122,6 +123,36 @@ function dragRows(from, to){
   pushUndo(step);
   pruneSelection(); syncUI(); render();
 }
+/* double click on a name: type another; empty gives the automatic one back. One undo step */
+function renameRow(row){
+  var btn = row.querySelector('.lyrname'); if(!btn || row.querySelector('.lyrrename')) return;
+  var ref = rowRef(row), r = ref.uid ? layerRecord(ref.uid) : blockById(ref.blk); if(!r) return;
+  var input = document.createElement('input');
+  input.type = 'text'; input.className = 'lyrrename'; input.value = r.name || (ref.uid ? layerName(r) : blockLabel(ref.blk));
+  input.setAttribute('aria-label', 'Name'); input.maxLength = 60; input.spellcheck = false;
+  btn.hidden = true; btn.after(input); input.focus(); input.select();
+  var closed = false;
+  function close(save){
+    if(closed) return; closed = true;
+    var v = save ? input.value.trim() : null;
+    input.remove(); btn.hidden = false;
+    if(v === null || v === (r.name || '')) { layerHTML = null; buildLayerRows(); return; }
+    if(v === (ref.uid ? layerName(Object.assign({}, r, {name:''})) : blockLabel(ref.blk))) v = '';
+    pushUndo(JSON.stringify({op:'name', uid:ref.uid, blk:ref.blk, name:r.name || ''}));
+    if(v) r.name = v; else delete r.name;
+    layerHTML = null; syncUI(); render();
+  }
+  input.addEventListener('keydown', function(e){
+    e.stopPropagation();
+    if(e.key === 'Enter'){ e.preventDefault(); close(true); }
+    else if(e.key === 'Escape'){ e.preventDefault(); close(false); }
+  });
+  input.addEventListener('blur', function(){ close(true); });
+}
+layerHost.addEventListener('dblclick', function(ev){
+  var row = ev.target.closest('.lyr');
+  if(row && ev.target.closest('.lyrname')) renameRow(row);
+});
 layerHost.addEventListener('click', function(ev){
   var row = ev.target.closest('.lyr'); if(!row) return;
   var b = ev.target.closest('button'), act = b ? b.dataset.act : 'pick';

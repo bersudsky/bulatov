@@ -100,18 +100,15 @@ function nearestScaleHandle(p){
 }
 /* the bend the selected items are seen through: the members of a bent block on the composed pane */
 function scaleBend(ids){ return itemsBend(ids); }
-/* the one field a single layer brings: its cap height snaps to whole px */
+/* the one field a single layer brings: its size in px is shown in the readout */
 function scaleLoneField(state){
   if(state.blocks.length || state.layers.length !== 1) return null;
   var r = layerRecord(state.layers[0].uid), L = r && layerLines(r)[0];
   return L ? {L:L, cap:lineCapExact(L)} : null;
 }
-/* the factor a drag asks for, snapped: a lone field to whole px of cap height, the rest to whole percent */
-function scaleSnapped(f, lone){
-  f = clampFactor(f, SCALE_MIN/100, SCALE_MAX/100, false);
-  if(!S.snap) return f;
-  if(lone && lone.cap > 0) return resizedCap(lone.cap, f, true)/lone.cap;
-  return clampFactor(f, SCALE_MIN/100, SCALE_MAX/100, true);
+/* the factor a drag asks for: smooth, only kept inside the limits (Snapping does not round a drag) */
+function scaleSnapped(f){
+  return clampFactor(f, SCALE_MIN/100, SCALE_MAX/100, false);
 }
 var SCALE_DRAG = null;      /* the session of a drag, for Option pressed or released without moving */
 function scaleSession(ev, handle){
@@ -130,7 +127,7 @@ function scaleSession(ev, handle){
   function apply(){
     var an = anchors[centred ? 1 : 0];
     var q = {x:last.x - p0.x + h0.x, y:last.y - p0.y + h0.y};
-    var f = scaleSnapped(handleFactor(handle, an.screen, h0, q), lone);
+    var f = scaleSnapped(handleFactor(handle, an.screen, h0, q));
     factor = f;
     if(f === 1){ writeScale(state, 1, an.canvas); render(); readout('Scale <b>100%</b>'); return; }
     writeScale(state, f, an.canvas, an.fix);

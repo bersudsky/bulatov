@@ -53,9 +53,36 @@ test('a font that arrives after switching layers still reaches its field', () =>
   assert.equal(c.layerRecord('l1').lines[0].font, id);
   assert.notEqual(c.S.layer, 'l1');
 });
-test('deleting the layer list\'s last layer is still refused, and leaves no undo step', () => {
+test('deleting the last layer empties it, one undo step brings the text back', () => {
   const c = one(['js/field-fonts.js','js/layers-panel.js']);
-  const steps = c.UNDO.length;
+  const steps = c.UNDO.length, text = c.S.lines[0].text;
   c.deleteLayerAction('l1');
-  assert.deepEqual(plain([c.S.layers.length, c.UNDO.length]), [1, steps]);
+  assert.deepEqual(plain([c.S.layers.length, c.UNDO.length, c.S.lines[0].text]), [1, steps + 1, '']);
+  c.deleteLayerAction('l1');
+  assert.equal(c.UNDO.length, steps + 1, 'a clean canvas has nothing more to delete');
+  c.undo();
+  assert.equal(c.S.lines[0].text, text);
+  c.redo();
+  assert.equal(c.S.lines[0].text, '');
+});
+test('selecting everything and deleting leaves one empty layer; undo restores all', () => {
+  const c = one(['js/field-fonts.js','js/layers-panel.js']);
+  c.addLayer(400); c.selectAll();
+  const n = c.S.layers.length, texts = plain(c.S.layers.map(r => c.layerLines(r)[0].text));
+  c.deleteSelection();
+  assert.deepEqual(plain([c.S.layers.length, c.S.lines[0].text]), [1, '']);
+  c.undo();
+  assert.deepEqual(plain(c.S.layers.map(r => c.layerLines(r)[0].text)), texts);
+  assert.equal(c.S.layers.length, n);
+});
+test('a layer can be renamed, an empty name gives the automatic one back, undo follows', () => {
+  const c = one(['js/field-fonts.js','js/layers-panel.js']);
+  const auto = c.layerName(c.layerRecord('l1'));
+  c.pushUndo(JSON.stringify({op:'name', uid:'l1', blk:undefined, name:''}));
+  c.layerRecord('l1').name = 'Title';
+  assert.equal(c.layerName(c.layerRecord('l1')), 'Title');
+  c.undo();
+  assert.equal(c.layerName(c.layerRecord('l1')), auto);
+  c.redo();
+  assert.equal(c.layerName(c.layerRecord('l1')), 'Title');
 });

@@ -92,10 +92,14 @@ function drawColorPicker(){
   cpById('cpDrop').hidden = typeof window === 'undefined' || typeof window.EyeDropper !== 'function';
 }
 /* text against the canvas background: the band of colours under 4.5:1 is dotted, its edge drawn */
+var CP_HINT = (function(){ try{ return localStorage.getItem('typewarp:cphint') !== '0'; }catch(e){ return true; } })();
 function drawContrast(){
-  var svgC = cpById('cpContrast');
-  svgC.style.display = CP.target.contrast ? '' : 'none';
-  if(!CP.target.contrast) return;
+  var svgC = cpById('cpContrast'), hint = cpById('cpHint');
+  hint.hidden = !CP.target.contrast;
+  hint.setAttribute('aria-pressed', String(CP_HINT));
+  cpById('cpHintUse').setAttribute('href', CP_HINT ? '#i-eye' : '#i-eye-off');
+  svgC.style.display = CP.target.contrast && CP_HINT ? '' : 'none';
+  if(!CP.target.contrast || !CP_HINT) return;
   var paths = contrastPaths(contrastRegion(CP.hsv.h, S.bg, CP.alpha, CP_RATIO, 41), 200, 200);
   cpById('cpBand').setAttribute('d', paths.band);
   cpById('cpEdge').setAttribute('d', paths.edge);
@@ -247,4 +251,11 @@ cpEl.addEventListener('keydown', function(ev){
   } finally { CP.cancel = false; }
   closePopover();
   if(anchor && anchor.focus) anchor.focus({preventScroll:true});
+});
+
+/* the dotted band can be switched off; the choice is kept in this browser */
+cpById('cpHint').addEventListener('click', function(){
+  CP_HINT = !CP_HINT;
+  try{ localStorage.setItem('typewarp:cphint', CP_HINT ? '1' : '0'); }catch(e){}
+  drawColorPicker();
 });

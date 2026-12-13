@@ -8,7 +8,10 @@
    рамкой): с одним просветом и выключкой, x — линия выключки, top — верх; без него каждый стоит
    где поставили */
 function blockById(id){ return (id && (S.blocks || []).filter(function(b){ return b.id === id; })[0]) || null; }
-function blockLabel(id){ return 'Block ' + ((S.blocks || []).indexOf(blockById(id)) + 1); }
+function blockLabel(id){
+  var b = blockById(id);
+  return b && b.name ? b.name : 'Block ' + ((S.blocks || []).indexOf(b) + 1);
+}
 function blockFields(b){
   if(b.parent === undefined) b.parent = '';
   return bendFields(b);

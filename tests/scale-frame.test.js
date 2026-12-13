@@ -63,11 +63,11 @@ const drawn = (c, order) => {
   return out;
 };
 
-test('Select shows the outline of a layer but no scale handles; Scale shows the frame and its handles', () => {
+test('Select and Scale draw no outline of a layer (only typing does); Scale shows the frame and its handles', () => {
   const c = make(); c.selectLayer('b');
   assert.equal(c.overlayHit(c.frameHandles(c.scaleScreenRect(['b']))[2]), null, 'no handle to take in Select');
   assert.equal(drawn(c, 72).length, 0);
-  assert.ok(drawn(c, 70).some(a => a['data-field'] !== undefined), 'the outline stays');
+  assert.equal(drawn(c, 70).length, 0, 'no outline when not typing');
   assert.ok(!drawn(c, 70).some(a => a['data-size'] !== undefined), 'no size corners');
   c.setTool('scale');
   const marks = drawn(c, 72);

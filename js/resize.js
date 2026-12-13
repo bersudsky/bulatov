@@ -71,8 +71,8 @@ function deselectField(){
   return true;
 }
 overlayLayer(70, function(g){
-  /* the Scale tool draws its own frame with handles instead; while typing this outline stays */
-  if(TOOL === 'scale' && !typingActive()) return;
+  /* the field's outline is a typing aid: Select and Scale show no frame of their own around a layer */
+  if(!typingActive()) return;
   var li = selectedIndex(), b = currentBox(li, 12); if(!b) return;
   svgEl('path', {d:pathOf(boxOutline(b))+'Z', fill:'none', stroke:chrome().frame, 'stroke-width':1, 'data-field':li}, g);
 }, 'text');

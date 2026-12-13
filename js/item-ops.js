@@ -136,6 +136,31 @@ function takeLayers(uids){
   pruneBlocks();                          /* блок без участников не остаётся */
   return entries;
 }
+/* Deleting every layer leaves one, emptied: its text and block are kept in a step as a swap
+   {uid, lines, blk}, which writes them and gives back what stood there */
+function swapOf(uid){
+  var r = uid === S.layer ? S : layerRecord(uid); if(!r) return null;
+  return {uid:uid, lines:JSON.parse(JSON.stringify(r.lines)), blk:r.blk || '', name:layerRecord(uid).name || ''};
+}
+function withSwap(step, was){
+  if(was){ var now = swapOf(was.uid); if(now) step.swap = now; }
+  return step;
+}
+function writeSwap(w){
+  var r = w && (w.uid === S.layer ? S : layerRecord(w.uid)); if(!r) return;
+  r.lines = JSON.parse(JSON.stringify(w.lines)); r.blk = w.blk;
+  if(w.name) layerRecord(w.uid).name = w.name; else delete layerRecord(w.uid).name;
+  if(w.uid === S.layer){ S.main = 0; PREV = null; }
+  pruneBlocks();
+}
+/* the layer that stays when all are removed, emptied; its old self for the undo step */
+function emptyKept(uid){
+  var was = swapOf(uid);
+  var lines = JSON.parse(JSON.stringify(was.lines));
+  lines.length = 1; lines[0].text = '';
+  writeSwap({uid:uid, lines:lines, blk:'', name:''});
+  return was;
+}
 function putBlocks(blocks){
   (blocks || []).forEach(function(b){ if(!blockById(b.id)) S.blocks.push(b); });
 }
@@ -187,8 +212,14 @@ function deleteSelection(){
 function deleteLayers(uids){
   finishTyping();
   var step = selectionStep({op:'removed', blocks:JSON.parse(JSON.stringify(S.blocks))});
+  var all = S.layers.every(function(r){ return uids.indexOf(r.uid) >= 0; });
+  var keep = all && S.layers[0].uid;
+  if(all && S.layers.length < 2 && !blkOf(S.layers[0]) &&
+     !layerLines(S.layers[0]).some(function(L){ return String(L.text).trim(); })) return false;   /* already clean */
   step.entries = takeLayers(uids);
-  if(!step.entries.length) return false;
+  if(keep && !layerRecord(keep)) keep = null;
+  if(keep) step.swap = emptyKept(keep);
+  if(!step.entries.length && !keep) return false;
   pushUndo(JSON.stringify(step));
   setSelection([]);
   return true;

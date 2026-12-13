@@ -191,9 +191,13 @@ function counterOf(u){
   if(u.op === 'added'){
     var entries = [];
     S.layers.forEach(function(r, j){ if(u.uids.indexOf(r.uid) >= 0) entries.push({record:stepValue(r), index:j}); });
-    return selectionStep({op:'removed', blocks:stepValue(S.blocks), entries:entries});
+    return withSwap(selectionStep({op:'removed', blocks:stepValue(S.blocks), entries:entries}), u.swap);
   }
-  if(u.op === 'removed') return selectionStep({op:'added', uids:u.entries.map(function(e){ return e.record.uid; })});
+  if(u.op === 'removed') return withSwap(selectionStep({op:'added', uids:u.entries.map(function(e){ return e.record.uid; })}), u.swap);
+  if(u.op === 'name'){
+    var nr = u.uid ? layerRecord(u.uid) : blockById(u.blk);
+    return {op:'name', uid:u.uid, blk:u.blk, name:(nr && nr.name) || ''};
+  }
   if(u.op === 'blocks') return blocksStep();
   if(u.op === 'itemscale'){
     var ids = u.state.blocks.map(function(w){ return w.id; })
@@ -226,6 +230,10 @@ function undoLayerStep(u){
     stowLayer(); putBlocks(u.blocks);
     if(!layerRecord(u.record.uid)) S.layers.splice(Math.min(u.index, S.layers.length), 0, u.record);
     if(layerRecord(u.prev)) openLayer(u.prev);
+  } else if(u.op === 'name'){
+    var tr = u.uid ? layerRecord(u.uid) : blockById(u.blk);
+    if(tr){ if(u.name) tr.name = u.name; else delete tr.name; }
+    layerHTML = null;
   } else if(u.op === 'blocks'){
     restoreBlocks(u);
   } else if(u.op === 'itemscale'){
@@ -237,10 +245,10 @@ function undoLayerStep(u){
     });
     (u.blocks||[]).forEach(restoreAnchor);
   } else if(u.op === 'added'){
-    takeLayers(u.uids);
+    takeLayers(u.uids); writeSwap(u.swap);
     SEL = u.sel; INSIDE = u.inside;
   } else if(u.op === 'removed'){
-    putBlocks(u.blocks); putLayers(u.entries);
+    putBlocks(u.blocks); putLayers(u.entries); writeSwap(u.swap);
     SEL = u.sel; INSIDE = u.inside;
   } else if(u.op === 'fields'){
     u.entries.forEach(function(e){ writeTarget(e, e.was); });

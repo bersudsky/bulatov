@@ -175,6 +175,7 @@ function setLayerVisible(uid, on){
 }
 function layerLines(r){ return r.uid === S.layer ? S.lines : r.lines; }
 function layerName(r){
+  if(r.name) return r.name;
   var text = layerLines(r).map(function(L){ return String(L.text).split('\n')[0].trim(); })
                           .filter(Boolean)[0];
   return text ? Array.from(text).slice(0,24).join('') : 'Empty layer';
