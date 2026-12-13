@@ -86,3 +86,16 @@ test('a layer can be renamed, an empty name gives the automatic one back, undo f
   c.redo();
   assert.equal(c.layerName(c.layerRecord('l1')), 'Title');
 });
+test('a clean canvas shows no layer row; the next text takes the empty layer and undo empties it again', () => {
+  const c = one(['js/field-fonts.js','js/layers-panel.js']);
+  c.deleteLayerAction('l1');
+  assert.equal(c.cleanCanvas(), true);
+  assert.ok(!/data-uid/.test(c.layerRowsHTML()));
+  const r = c.addLayerBelow(false, 'New');
+  assert.deepEqual(plain([c.S.layers.length, c.layerLines(r)[0].text]), [1, 'New']);
+  assert.equal(c.cleanCanvas(), false);
+  c.undo();
+  assert.deepEqual(plain([c.S.layers.length, c.S.lines[0].text]), [1, '']);
+  c.redo();
+  assert.equal(c.S.lines[0].text, 'New');
+});

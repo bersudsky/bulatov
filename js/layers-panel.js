@@ -30,8 +30,15 @@ function blockRowHTML(id, depth){
     rowButtons(shown, 'block', false)+'</div>';
 }
 /* верхняя строка — передний слой; над участниками стоит строка их блока, над ней — строка внешнего */
+/* the one layer of a clean canvas: no text, no block; the list shows nothing for it */
+function cleanCanvas(){
+  ensureLayers();
+  return S.layers.length < 2 && !blkOf(S.layers[0]) &&
+    !layerLines(S.layers[0]).some(function(L){ return String(L.text).trim(); });
+}
 function layerRowsHTML(){
   ensureLayers();
+  if(cleanCanvas()) return '<p class="hint lyrhint">To add text, choose the Text tool (T) and click the canvas.</p>';
   var last = S.layers.length < 2, open = [], parents = blockParents();
   return S.layers.slice().reverse().map(function(r){
     var out = r.uid === S.layer, shown = out || r.visible, uid = escHtml(r.uid), blk = blkOf(r);
@@ -63,6 +70,14 @@ function pushLayerStep(step){ pushUndo(JSON.stringify(step)); }
    слоя, даже если выбран не вход в него. Возвращает запись; выделение уже на ней. */
 function addLayerBelow(keepBlock, text){
   ensureLayers();
+  /* on a clean canvas the empty layer takes the text: no empty row is left behind */
+  if(cleanCanvas()){
+    var sole = S.layers[0], was = swapOf(sole.uid);
+    layerLines(sole)[0].text = text !== undefined ? text : 'TEXT';
+    pushUndo(JSON.stringify(selectionStep({op:'added', uids:[], swap:was})));
+    selectLayer(sole.uid);
+    return sole;
+  }
   var prev = S.layer, inside = entered(), r = addLayer(newLayerY());
   if(text !== undefined) layerLines(r)[0].text = text;
   if(!keepBlock && r.blk !== inside) liftLayer(r.uid, inside);
