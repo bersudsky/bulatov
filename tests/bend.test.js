@@ -149,3 +149,31 @@ test('the overlay is drawn with the block frame of the text as it is now', () =>
   c.S.lines[0].text = 'AAAAAAAAAAAAAAAAAAAA'; c.render();
   assert.ok(seenW > before);
 });
+function seenWarp(c, uid){
+  settle(c);
+  const s = c.composeShape(c.layerShape(uid));
+  return s.warped.map(sp => sp.map(p => [p[0], p[1]]));
+}
+for(const mode of ['persp', 'mesh']){
+  test('Ungroup of a bent block keeps the letters where they were seen ('+mode+'), undo gives the bend back', () => {
+    const c = grouped(mode); const b = block(c);
+    b.h.c10 = [1.0,-0.3]; b.h.c11 = [0.9,1.1]; b.skew = {x:8, y:-5};
+    const before = {l1:seenWarp(c,'l1'), b:seenWarp(c,'b')};
+    const stepBefore = c.UNDO.length;
+    c.ungroupSelection(); settle(c);
+    assert.equal(c.blockById(c.id), null);
+    for(const uid of ['l1','b']){
+      const now = seenWarp(c, uid);
+      const flat = JSON.stringify(now), was = JSON.stringify(before[uid]);
+      now.forEach((sp, i) => sp.forEach((p, j) => {
+        assert.ok(Math.abs(p[0]-before[uid][i][j][0]) < 0.05 && Math.abs(p[1]-before[uid][i][j][1]) < 0.05, uid+' point '+i+','+j);
+      }));
+    }
+    assert.equal(c.UNDO.length, stepBefore + 1);
+    c.undo(); settle(c);
+    assert.ok(c.blockById(c.id));
+    assert.deepEqual(plain(c.layerRecord('b').h), plain(c.defaultHandles()));
+    const back = seenWarp(c, 'b');
+    back.forEach((sp, i) => sp.forEach((p, j) => assert.ok(Math.abs(p[0]-before.b[i][j][0]) < 0.05)));
+  });
+}

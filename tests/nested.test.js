@@ -440,16 +440,11 @@ test('the flat editor keeps an outer block while a member of an inner block is p
 });
 
 /* ---------- inspector ---------- */
-test('the inspector: an inner block is a block, titled after the block it stands in', () => {
+test('the inspector: an inner block is a block', () => {
   const {c, i, o} = nested();
   c.selectBlock(i);
   assert.equal(c.inspectorModeNow(), 'block');
   assert.deepEqual(plain(c.inspectorSections('block')), ['text','fill','block','distortion']);
-  c.syncInspectorTitle('block');
-  const html = c.document.getElementById('inspBar').innerHTML;
-  assert.ok(html.includes('>' + c.blockLabel(o) + '</button>') && html.includes(c.blockLabel(i)));
-  c.selectTitleBlock();
-  assert.deepEqual(plain([c.entered(), c.selected()]), ['', [o]]);
   c.selectLayer('b');
   assert.equal(c.inspectorModeNow(), 'member');
   assert.equal(c.currentBlock(), i);

@@ -9,12 +9,13 @@ var CONTEXT_LOOK = {
   block:{icon:'block', label:'Select block', title:'Select the whole block'},
   copy:{icon:'copy', label:'Copy SVG', title:'Copy the selection as SVG vector (Shift+Cmd+C)'},
   group:{icon:'group', label:'Group', title:'Gather the selected layers into a block (Cmd+G)'},
+  reset:{icon:'reset', label:'Reset', title:'Remove every distortion: the corners and the skew go back to the straight text'},
   ungroup:{icon:'ungroup', label:'Ungroup', title:'Free the members where they are (Shift+Cmd+G)'}
 };
 function contextButtonHTML(cmd){
   var look = CONTEXT_LOOK[cmd], on = cmd === 'kern' && S.kernMode;
-  var off = cmd === 'group' && !canGroup(selected());
-  return '<button type="button" class="navbtn ctxbtn'+(on ? ' on' : '')+'" data-cmd="'+cmd+'" title="'+look.title+'"'+
+  var off = (cmd === 'group' && !canGroup(selected())) || (cmd === 'reset' && !canResetDistortion());
+  return (cmd === 'reset' ? '<span class="ctxsep" aria-hidden="true"></span>' : '')+'<button type="button" class="navbtn ctxbtn'+(on ? ' on' : '')+'" data-cmd="'+cmd+'" title="'+look.title+'"'+
     (cmd === 'kern' ? ' aria-pressed="'+(on ? 'true' : 'false')+'"' : '')+(off ? ' disabled' : '')+'>'+
     icon(look.icon)+'<span>'+look.label+'</span></button>';
 }
@@ -31,6 +32,7 @@ function contextCommand(cmd){
   else if(cmd === 'copy') copySvg();
   else if(cmd === 'group') groupSelection();
   else if(cmd === 'ungroup') ungroupSelection();
+  else if(cmd === 'reset') resetAllDistortion();
   syncContextBar();
 }
 /* a press on the bar must not end typing before Edit text or Kern reads the selection */

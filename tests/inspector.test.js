@@ -47,13 +47,6 @@ test('the Mixed placeholder is written to the number input', () => {
   assert.equal(n.placeholder, 'Mixed');
   assert.equal(n.value, '');
 });
-test('the bar shows the layer count for many and Document for none', () => {
-  const {c, back, front} = two();
-  c.setSelection([back, front]); c.syncInspector();
-  assert.equal(c.document.getElementById('inspBar').textContent, '2 layers');
-  c.setSelection([]); c.syncInspector();
-  assert.equal(c.document.getElementById('inspBar').textContent, 'Document');
-});
 test('Swap colors lives in a section that is shown while a layer is selected', () => {
   const html = require('fs').readFileSync(__dirname + '/../index.html', 'utf8');
   const at = html.indexOf('id="swapColors"');

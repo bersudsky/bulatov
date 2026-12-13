@@ -159,6 +159,18 @@ function resetDistortion(){
   else { pushUndo(); S.h = defaultHandles(); }
   settle();
 }
+/* the context bar's Reset: corners and skew of what is bent, each its own undo step */
+function canResetDistortion(){
+  var o = bendOwner(); if(!o) return false;
+  return !isUnbent({h:o.h, skew:o.skew});
+}
+function resetAllDistortion(){
+  var o = bendOwner(); if(!o) return false;
+  if(o.skew && (o.skew.x || o.skew.y)) resetSkew();
+  if(!sameShape(bendOwner().h, defaultHandles())) resetDistortion();
+  syncUI();
+  return true;
+}
 /* ---------- наклон ---------- */
 var SKEW_MAX = 44;          /* при 45 и 45 фигура сложилась бы в линию */
 var SKEW_STEP = null;       /* шаг отмены идущего жеста: пока он верхний, новых не пишут */

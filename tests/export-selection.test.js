@@ -42,12 +42,3 @@ test('Download and Copy buttons of the popover are wired', () => {
   assert.match(src, /getElementById\('exPng'\)\.addEventListener\('click'/);
   assert.match(src, /getElementById\('exCopy'\)\.addEventListener\('click', function\(\)\{ copySvg\(\)/);
 });
-test('the block name in a member title selects the block', () => {
-  const c = view(); const id = c.groupItems(['l1', 'b']);
-  c.selectLayer('b');
-  c.syncInspectorTitle('member');
-  assert.match(c.document.getElementById('inspBar').innerHTML, /data-act="block"[^>]*>Block 1<\/button>/);
-  c.selectTitleBlock();
-  assert.deepEqual(plain(c.selected()), [id]);
-  assert.equal(c.entered(), '');
-});

@@ -214,9 +214,23 @@ function pruneBlocks(){
 function alignFields(uid, align){ layerLines(layerRecord(uid)).forEach(function(L){ L.align = align; }); }
 
 /* шаг отмены состава: блоки, участие, места, выключка полей и порядок */
-function blocksStep(){
+function shapeOf(r){
+  return JSON.parse(JSON.stringify({h:r.h, skew:r.skew, mode:r.mode, frame:r.frame === undefined ? null : r.frame}));
+}
+function putShape(r, w, working){
+  r.h = w.h; r.skew = w.skew; r.mode = w.mode; r.frame = w.frame;
+  if(working) PREV = w.frame ? {w:w.frame.w, h:w.frame.h} : null;
+}
+/* withShapes: the step also holds the bends of layers and blocks (Ungroup bakes a bend into them) */
+function blocksStep(withShapes){
   ensureLayers(); stowLayer();
-  return JSON.stringify({op:'blocks', blocks:S.blocks, sel:selected(), inside:entered(),
+  var shapes = null;
+  if(withShapes){
+    shapes = {layers:{}, blocks:{}};
+    S.layers.forEach(function(r){ shapes.layers[r.uid] = shapeOf(r); });
+    S.blocks.forEach(function(b){ shapes.blocks[b.id] = shapeOf(b); });
+  }
+  return JSON.stringify({op:'blocks', shapes:shapes, blocks:S.blocks, sel:selected(), inside:entered(),
     layers:S.layers.map(function(r){
       return {uid:r.uid, blk:blkOf(r), x:r.x, y:r.y,
               aligns:layerLines(r).map(function(L){ return L.align === undefined ? null : L.align; })};
@@ -249,6 +263,10 @@ function restoreBlocks(u){
     var cur = blockById(old.id);
     if(cur && cur.auto && cur.align !== old.align) restoreAnchor({id:old.id, x:old.x, top:old.top, align:old.align});
   });
+  if(u.shapes){
+    S.layers.forEach(function(r){ var w = u.shapes.layers[r.uid]; if(w) putShape(r, JSON.parse(JSON.stringify(w)), r.uid === S.layer); });
+    S.blocks.forEach(function(b){ var w = u.shapes.blocks[b.id]; if(w) putShape(b, JSON.parse(JSON.stringify(w)), false); });
+  }
   SEL = u.sel; INSIDE = u.inside;
 }
 
@@ -326,7 +344,9 @@ function groupItems(ids){
 /* frees one level: what stood right in the block now stands where the block stood. Gives those items */
 function ungroup(id){
   var b = blockById(id); if(!b) return [];
-  var step = blocksStep(), level = b.parent || '', kids = childItems(id), host = blockById(level);
+  var bake = !bendAside(id) && !isUnbent(b);
+  var step = blocksStep(bake), level = b.parent || '', kids = childItems(id), host = blockById(level);
+  if(bake) bakeBend(b, kids);
   kids.forEach(function(k){
     if(blockById(k)) blockById(k).parent = level;
     else {

@@ -23,12 +23,6 @@ function sharedFieldValue(prop){
   return sharedValue(selectedUids().map(function(uid){ return fieldValue(layerRecord(uid), prop); }));
 }
 function blockLabelOf(id){ return blockById(id) ? blockLabel(id) : ''; }
-function inspectorTitleNow(mode){
-  var uids = selectedUids();
-  var names = uids.map(function(uid){ return layerName(layerRecord(uid)); });
-  var blk = mode === 'member' ? entered() : focusBlock();
-  return inspectorTitle(mode, names, blk ? blockLabelOf(blk) : '');
-}
 /* a number input shows the shared value, or an empty field that says Mixed */
 function showShared(id, shared){
   var el = document.getElementById(id);
@@ -38,7 +32,6 @@ function showShared(id, shared){
 }
 function syncInspector(){
   var mode = inspectorModeNow();
-  syncInspectorTitle(mode);
   var shown = inspectorSections(mode);
   [].forEach.call(document.querySelectorAll('[data-sect]'), function(el){
     el.hidden = shown.indexOf(el.dataset.sect) < 0;
@@ -77,20 +70,6 @@ function syncFieldCtl(){
     b.classList.toggle('on', !al.mixed && b.dataset.a === al.value);
   });
 }
-/* a member's title is "Block 1 / LEFT", a block inside a block "Block 1 / Block 2": the first name
-   selects the block stepped into */
-function syncInspectorTitle(mode){
-  var el = document.getElementById('inspBar');
-  var nested = mode === 'block' && !!entered();
-  if(mode !== 'member' && !nested){ el.textContent = inspectorTitleNow(mode); return; }
-  var name = nested ? blockLabelOf(focusBlock()) : layerName(layerRecord(selectedUids()[0]));
-  el.innerHTML = '<button type="button" class="crumb" data-act="block" title="Select the block">'+escHtml(blockLabelOf(entered()))+'</button>'+
-    '<span class="crumbsep">/</span><span class="crumbname">'+escHtml(name)+'</span>';
-}
-function selectTitleBlock(){ var id = entered(); if(id) selectBlock(id); }
-document.getElementById('inspBar').addEventListener('click', function(ev){
-  if(ev.target.closest && ev.target.closest('[data-act="block"]')) selectTitleBlock();
-});
 /* the block the selection bends with: the one stepped into, or the bent block around a selected block */
 document.getElementById('selectBlock').addEventListener('click', function(){
   var s = selected()[0], over = s && bendOver(s), id = over ? over.block.id : entered();

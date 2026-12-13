@@ -245,6 +245,19 @@ function groupSelection(){
   if(bent) showMessage('Members are flat inside a block. Ungroup restores their shape.', 'info', 6000);
   return true;
 }
+/* Shift+A: gather the selection into a block with auto layout (one undo step); a selected block
+   has auto layout switched on, or off when it already has it */
+function autoLayoutSelection(){
+  finishTyping();
+  var id = focusBlock(), n = UNDO.length, first = blocksStep();
+  if(id){ setAuto(id, !blockById(id).auto); return true; }
+  if(!canGroup(selected())) return false;
+  id = groupItems(selected()); if(!id) return false;
+  setAuto(id, true);
+  UNDO.length = n; pushUndo(first);               /* grouping and auto layout undo together */
+  selectBlock(id); settle();
+  return true;
+}
 /* блок под рукой: выделенный или тот, внутри которого стоят */
 function currentBlock(){
   return focusBlock() || entered() || null;

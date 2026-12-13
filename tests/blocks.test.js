@@ -136,3 +136,18 @@ test('a saved composition with blocks opens as it was', () => {
   assert.deepEqual(plain(saved.blocks), plain(c.S.blocks));
   assert.deepEqual(plain(saved.layers.map(r => r.blk)), plain(c.orderList().map(it => it.blk)));
 });
+test('Shift+A gathers the selection into an auto layout block in one undo step, and toggles a block', () => {
+  const {setup, two} = require('./layers-setup');
+  const c = two(setup()); c.setSelection(['l1','b']);
+  const n = c.UNDO.length;
+  assert.equal(c.autoLayoutSelection(), true);
+  const id = c.focusBlock();
+  assert.ok(id && c.blockById(id).auto);
+  assert.equal(c.UNDO.length, n + 1);
+  c.autoLayoutSelection();
+  assert.equal(c.blockById(id).auto, false);
+  c.undo();
+  assert.equal(c.blockById(id).auto, true);
+  c.undo();
+  assert.equal(c.blockById(id), null);
+});

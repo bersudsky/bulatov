@@ -7,17 +7,15 @@ const css = f => fs.readFileSync(path.join(root, 'css', f), 'utf8');
 
 test('index.html has a left panel with two tabs and an inspector with an Export button', () => {
   assert.equal(html.includes('id="inspExport"'), false);
-  ['leftPanel','tabs','tabLayers','tabStates','inspector','inspBar','inspBody','inspFoot','btnExport','exportPop'].forEach(id =>
+  ['leftPanel','tabs','tabLayers','tabStates','inspector','inspBody','inspFoot','btnExport','exportPop'].forEach(id =>
     assert.ok(html.includes('id="'+id+'"'), id));
   assert.equal(/data-tab="fonts"|>Fonts</.test(html.split('<main')[0]), false);
   assert.ok(html.indexOf('id="leftPanel"') < html.indexOf('<main class="stage"'));
   assert.ok(html.indexOf('<main class="stage"') < html.indexOf('id="inspector"'));
 });
-test('Export sits full width in a footer below the scrolling inspector body; the header keeps only the title', () => {
+test('Export sits full width in a footer below the scrolling inspector body; there is no header', () => {
   const at = html.indexOf('id="inspector"'), aside = html.slice(at, html.indexOf('</aside>', at));
-  const head = aside.slice(aside.indexOf('class="bar insphead"'), aside.indexOf('id="inspBody"'));
-  assert.ok(head.includes('id="inspBar"'));
-  assert.equal(head.includes('btnExport'), false, 'no Export in the header');
+  assert.equal(aside.includes('insphead'), false, 'no title bar above the inspector');
   const foot = aside.slice(aside.indexOf('id="inspFoot"'));
   assert.ok(aside.indexOf('id="inspBody"') < aside.indexOf('id="inspFoot"'), 'footer comes after the body');
   assert.ok(/<button[^>]*class="btn full"[^>]*id="btnExport"/.test(foot), 'full-width Export button in the footer');

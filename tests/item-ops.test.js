@@ -130,3 +130,23 @@ test('× on the row of a hidden block deletes it, and undo brings it back hidden
   assert.equal(c.S.blocks.length, 1);
   assert.equal(c.packState().layers.filter(r => r.visible).length, 1);
 });
+test('Shift+Option on a layer starts a copy drag along one axis; Shift alone only adds to the selection', () => {
+  const c = view(); c.overlayPoint = e => ({x:e.clientX, y:e.clientY});
+  const at = middle(c, 'b');
+  c.setSelection(['b']);
+  let hit = c.overlayHit(at);
+  assert.equal(hit.start(ev(at, {shiftKey:true})), null, 'Shift alone toggles');
+  c.setSelection(['b']);
+  hit = c.overlayHit(at);
+  const keys = {shiftKey:true, altKey:true};
+  const s = hit.start(ev(at, keys));
+  assert.ok(s, 'a drag session');
+  const n = c.S.layers.length;
+  s.move(ev({x:at.x+30, y:at.y+8}, keys)); s.end(ev({x:at.x+30, y:at.y+8}, keys));
+  assert.equal(c.S.layers.length, n + 1, 'one copy');
+  const copy = c.S.layers.filter(r => r.uid !== 'b' && r.uid !== 'l1')[0];
+  assert.ok(copy);
+  const o = c.layerPlace('b'), q = c.layerPlace(copy.uid);
+  assert.ok(Math.abs(q.y - o.y) < 1e-9, 'Shift keeps it level');
+  assert.ok(q.x > o.x, 'moved along the axis');
+});

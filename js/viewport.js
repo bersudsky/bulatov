@@ -103,6 +103,9 @@ function onKey(ev){
   if(ev.shiftKey && ev.code==='KeyG'){
     ev.preventDefault(); toggleBothLayers(); return;
   }
+  if(ev.shiftKey && !ev.altKey && ev.code==='KeyA'){     /* code, not key: also on a Russian layout */
+    ev.preventDefault(); autoLayoutSelection(); return;
+  }
   if(ev.shiftKey && ev.code==='KeyR'){         /* code, а не key: в русской раскладке тоже */
     ev.preventDefault();
     S.rulers = !S.rulers;

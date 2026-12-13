@@ -261,7 +261,8 @@ overlayTool(40, function(p){
   var uid = layerAt(p);
   if(!uid || (S.kernMode && textHere() && uid === S.layer && layerFocused())) return null;
   return {key:'move-'+uid, cursor:'move', start:function(ev){
-    if(ev.shiftKey){ toggleSelected(itemOf(uid)); return null; }
+    /* Shift alone adds to the selection; with Option it is a copy dragged along one axis */
+    if(ev.shiftKey && !ev.altKey){ toggleSelected(itemOf(uid)); return null; }
     return moveSession(uid, ev);
   }};
 });

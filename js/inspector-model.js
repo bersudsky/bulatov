@@ -17,15 +17,8 @@ function sharedValue(values){
   for(var i = 1; i < values.length; i++) if(key(values[i]) !== first) return {mixed: true, value: null};
   return {mixed: false, value: first};
 }
-function inspectorTitle(mode, names, blockName){
-  if(mode === 'document') return 'Document';
-  if(mode === 'many') return names.length + ' layers';
-  if(mode === 'block') return blockName;
-  if(mode === 'member') return blockName + ' / ' + names[0];
-  return names[0];
-}
 /* verbs of the contextual bar above the island, by inspectorMode() */
-var CONTEXT_ACTIONS = {field:['edit','kern','copy'], member:['edit','kern','block','copy'], block:['ungroup','copy'],
+var CONTEXT_ACTIONS = {field:['edit','kern','copy','reset'], member:['edit','kern','block','copy'], block:['ungroup','copy','reset'],
                        many:['group','copy'], document:[]};
 function contextActions(mode){ return (CONTEXT_ACTIONS[mode] || []).slice(); }
 /* sections of the right panel, by inspectorMode() */

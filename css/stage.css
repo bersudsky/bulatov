@@ -43,6 +43,7 @@
 .ctxbar .navbtn .ico{width:var(--icon-size);height:var(--icon-size)}
 .ctxbar .navbtn:hover{color:var(--text)}
 .ctxbar .navbtn.on{color:var(--text)}
+.ctxbar .ctxsep{align-self:center;width:1px;height:16px;margin:0 var(--s1);background:var(--border-strong)}
 /* Canvas / Split: a well of its own */
 .well{display:flex;gap:2px;padding:2px;background:var(--bg-field);border-radius:var(--r3)}
 .well .navbtn{height:calc(var(--tool) - 4px);border-radius:var(--r2);color:var(--text-2)}

@@ -198,7 +198,7 @@ function counterOf(u){
     var nr = u.uid ? layerRecord(u.uid) : blockById(u.blk);
     return {op:'name', uid:u.uid, blk:u.blk, name:(nr && nr.name) || ''};
   }
-  if(u.op === 'blocks') return blocksStep();
+  if(u.op === 'blocks') return blocksStep(!!u.shapes);
   if(u.op === 'itemscale'){
     var ids = u.state.blocks.map(function(w){ return w.id; })
                .concat(u.state.layers.map(function(w){ return w.uid; }));

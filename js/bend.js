@@ -165,3 +165,27 @@ function restoreBend(u){
   showBend(u.blk);
   render();
 }
+
+/* Ungroup of a bent block: each item that stood right in it takes the bend it was seen through, as its
+   own four corners, so the letters stay where they were. A corner is the block's map of the corner of the
+   item's frame; the skew is folded into the corners */
+function bakeBend(b, kids){
+  var box = bendBox(b.id); if(!box) return;
+  var map = blockMapper(b, box);
+  kids.forEach(function(k){
+    var inner = blockById(k), rect = null, target;
+    if(inner){ rect = bendBox(k); target = inner; }
+    else {
+      var sh = layerShape(k); rect = sh && sh.bb;
+      target = k === S.layer ? S : layerRecord(k);
+    }
+    if(!rect || !target || !(rect.w > 0) || !(rect.h > 0)) return;
+    var h = {};
+    [['c00',0,0],['c10',1,0],['c11',1,1],['c01',0,1]].forEach(function(c){
+      var q = map([rect.x + c[1]*rect.w, rect.y + c[2]*rect.h]);
+      h[c[0]] = [(q[0]-rect.x)/rect.w, (q[1]-rect.y)/rect.h];
+    });
+    putShape(target, {h:h, skew:noSkew(), mode:b.mode, frame:{w:rect.w, h:rect.h}}, !inner && k === S.layer);
+  });
+  BEND_CACHE = {};
+}

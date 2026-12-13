@@ -30,17 +30,10 @@ test('sharedValue of strings and of nothing', () => {
   assert.deepEqual(plain(c.sharedValue(['a', 'b'])), {mixed: true, value: null});
   assert.deepEqual(plain(c.sharedValue([])), {mixed: false, value: null});
 });
-test('titles: Document, N layers, block breadcrumb', () => {
-  assert.equal(c.inspectorTitle('document', [], ''), 'Document');
-  assert.equal(c.inspectorTitle('many', ['a', 'b'], ''), '2 layers');
-  assert.equal(c.inspectorTitle('member', ['Kazan'], 'Header'), 'Header / Kazan');
-  assert.equal(c.inspectorTitle('field', ['Kazan'], ''), 'Kazan');
-  assert.equal(c.inspectorTitle('block', [], 'Block 1'), 'Block 1');
-});
 test('contextual bar actions for each kind of selection', () => {
-  assert.deepEqual(plain(c.contextActions('field')), ['edit','kern','copy']);
+  assert.deepEqual(plain(c.contextActions('field')), ['edit','kern','copy','reset']);
   assert.deepEqual(plain(c.contextActions('member')), ['edit','kern','block','copy']);
-  assert.deepEqual(plain(c.contextActions('block')), ['ungroup','copy']);
+  assert.deepEqual(plain(c.contextActions('block')), ['ungroup','copy','reset']);
   assert.deepEqual(plain(c.contextActions('many')), ['group','copy']);
   assert.deepEqual(plain(c.contextActions('document')), []);
 });
