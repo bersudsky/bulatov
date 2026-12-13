@@ -1,3 +1,5 @@
+> **Superseded** by 2026-12-04-free-canvas-design.md (block bends and the flat editor). Current behaviour: `docs/product.md`.
+
 # Type Warp: plane mode
 
 Date: 2026-12-03. Status: waiting for approval. Builds on layers and angled guides.

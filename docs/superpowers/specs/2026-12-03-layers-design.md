@@ -1,3 +1,5 @@
+> **Superseded** by 2026-12-04-free-canvas-design.md. Current behaviour: `docs/product.md`.
+
 # Layers
 
 Date: 2026-12-03. Status: waiting for approval.

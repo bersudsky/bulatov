@@ -1,3 +1,5 @@
+> **Superseded** by 2026-12-04-free-canvas-design.md (blocks with auto layout). Current behaviour: `docs/product.md`.
+
 # Auto layout: one block of layers
 
 ## Intent
