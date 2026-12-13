@@ -12,7 +12,7 @@ Open only the file for the mechanic you are changing.
 |---|---|
 | `index.html` | Markup only. Load order of scripts matters. |
 | `js/state.js` | Settings object `S`, defaults, canvas `view`. Loaded first. |
-| `js/icons.js` | `icon(name, cls)`: Lucide symbols from the inline sprite in `index.html` (`tools/build-icons.py`). |
+| `js/icons.js` | `icon(name, cls)`: Lucide symbols from the inline sprite in `index.html` (`tools/build-icons.py`). Converge, Group and the block alignment icons (`block-left`, `block-center`, `block-right`) are the owner's own drawings with their own `viewBox` in `tools/icons.json`; Group is a plain group, Block is auto layout. |
 | `js/messages.js` | The message line above the island: `readout()` for drag values, `showMessage()` for notes and errors (storage notes echo there). |
 | `js/popover.js` | One open menu or popover at a time (View, zoom, Export): open, close, a press outside closes it. |
 | `js/util.js` | Pure helpers used everywhere: rectangles, polygons, Bezier point, path strings, `escHtml()`. |

@@ -96,10 +96,10 @@ test('every .num input has a title or its label has one', () => {
   const axis = fs.readFileSync(path.join(root, 'js/field-fonts.js'), 'utf8');
   assert.ok(/<label class="ctl[^"]*" title=/.test(axis));
 });
-test('alignment segments use the Lucide align icons', () => {
-  ['fAlign', 'blockAlign'].forEach(id => {
+test('the text alignment uses the Lucide align icons, the block alignment its own block icons', () => {
+  [['fAlign', 'align'], ['blockAlign', 'block']].forEach(([id, set]) => {
     const at = html.indexOf('id="'+id+'"'), seg = html.slice(at, html.indexOf('</span>', at));
-    ['left', 'center', 'right'].forEach(a => assert.ok(seg.includes('#i-align-'+a), id+' '+a));
+    ['left', 'center', 'right'].forEach(a => assert.ok(seg.includes('#i-'+set+'-'+a), id+' '+a));
     assert.equal(/<i class/.test(seg), false, id);
   });
 });

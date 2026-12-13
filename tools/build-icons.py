@@ -2,7 +2,8 @@
 """Rebuilds the icon sprite in index.html from tools/icons.json.
 
 Each entry is {"lucide": "<file name>"} (fetched from lucide-static, ISC licence)
-or {"svg": "<inner markup>"} for icons drawn by hand. Run when the list changes:
+or {"svg": "<inner markup>"} for icons drawn by hand; a hand-drawn icon may carry its own
+"viewBox" (default 0 0 24 24) and never sets a stroke: the sprite style does. Run when the list changes:
     python3 tools/build-icons.py
 """
 import json, re, sys, urllib.request, pathlib
@@ -25,7 +26,7 @@ for name in sorted(icons):
             markup = inner(r.read().decode())
     else:
         markup = spec['svg']
-    symbols.append('<symbol id="i-%s" viewBox="0 0 24 24">%s</symbol>' % (name, markup))
+    symbols.append('<symbol id="i-%s" viewBox="%s">%s</symbol>' % (name, spec.get('viewBox', '0 0 24 24'), markup))
 
 block = ('<!-- icons:start -->\n<!-- Lucide icons, ISC licence, lucide.dev -->\n'
          '<svg width="0" height="0" style="position:absolute" aria-hidden="true">\n'
