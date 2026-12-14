@@ -78,17 +78,23 @@ test('rows show category, variable or style count, size and Cyrillic; added fami
   assert.match(busy, /Can’t reach the server\./);
 });
 
-/* превью: имя семейства, набранное его же шрифтом; образец грузится маленьким файлом только с нужными буквами */
-test('the preview text is the family name, plus a Cyrillic sample when the family has Cyrillic', () => {
+/* превью: набранный текст (или имя семейства) тем самым шрифтом */
+test('the sample is the typed text, or the family name while nothing is typed', () => {
   const c = setup();
-  assert.equal(c.gfPreviewText(FONTS[1]), 'Anton');
-  assert.equal(c.gfPreviewText(FONTS[2]), 'Lobster Привет');
+  assert.equal(c.gfSample(FONTS[1], ''), 'Anton');
+  assert.equal(c.gfSample(FONTS[1], '   '), 'Anton');
+  assert.equal(c.gfSample(FONTS[1], 'Hello there'), 'Hello there');
 });
-test('the preview request asks Google for just those letters, with spaces and Cyrillic escaped', () => {
+test('Cyrillic text is marked for a family without Cyrillic', () => {
   const c = setup();
-  const url = c.gfPreviewUrl({n:'Noto Serif CJK', s:[]});
-  assert.equal(url, 'https://fonts.googleapis.com/css2?family=Noto+Serif+CJK&text=Noto%20Serif%20CJK&display=swap');
-  assert.ok(c.gfPreviewUrl(FONTS[2]).includes('text=Lobster%20%D0%9F'));
+  assert.equal(c.gfMissing(FONTS[1], 'Жук'), true);
+  assert.equal(c.gfMissing(FONTS[2], 'Жук'), false);
+  assert.equal(c.gfMissing(FONTS[1], 'Bug'), false);
+});
+test('the preview request names the family only, never the typed text', () => {
+  const c = setup();
+  assert.equal(c.gfPreviewUrl({n:'Noto Serif CJK', s:[]}),
+    'https://fonts.googleapis.com/css2?family=Noto+Serif+CJK&display=swap');
 });
 test('a family is requested once, however often its row scrolls into view', () => {
   const c = setup();
@@ -101,13 +107,13 @@ test('a family is requested once, however often its row scrolls into view', () =
   assert.equal(links.length, 2);
   assert.match(links[0], /family=Anton/);
 });
-test('rows draw the name in its own typeface and show the Cyrillic sample after it', () => {
+test('rows draw the sample in the family’s own typeface, escaped', () => {
   const c = setup();
   c.LIB = [];
-  const html = c.gfRowsHTML([FONTS[2], FONTS[1]], {cats:CATS, state:{}, armed:null});
+  const html = c.gfRowsHTML([FONTS[2]], {cats:CATS, state:{}, armed:null});
   assert.match(html, /data-fname="Lobster"/);
   assert.match(html, /<span class="gfn" style="font-family:&quot;Lobster&quot;,var\(--ui\)">Lobster<\/span>/);
-  assert.match(html, /<span class="gfs" style="font-family:&quot;Lobster&quot;,var\(--ui\)">Привет<\/span>/);
-  const anton = html.split('<div class="lrow gfrow"').filter(r => r.includes('data-fname="Anton"'))[0];
-  assert.ok(!anton.includes('gfs'), 'no sample for a Latin-only family');
+  assert.ok(!html.includes('Привет'));
+  const typed = c.gfRowsHTML([FONTS[1]], {cats:CATS, state:{}, armed:null, sample:'<Жук>'});
+  assert.match(typed, /class="gfn nocyr"[^>]*>&lt;Жук><\/span>/);
 });

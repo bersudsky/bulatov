@@ -70,13 +70,15 @@ function gfPress(font){
 }
 
 /* ---------- превью ---------- */
-/* Имя семейства набрано им самим. Образец — маленький файл только с нужными буквами из
-   сервиса Google: он отдаёт woff2, который браузер рисует сам. Берётся лишь для строк на экране */
+/* Строка показывает набранный пользователем текст, а пока поле пустое, имя семейства — тем самым
+   шрифтом. Семейство просим целиком: Google режет его на файлы по unicode-range, и браузер сам берёт
+   только те, чьи буквы на экране. Набранный текст никуда не уходит. Берётся лишь для строк на экране */
 var GF_PREVIEWED = {};
-function gfPreviewText(f){ return f.n + (f.s.indexOf('cyrillic') >= 0 ? ' Привет' : ''); }
+function gfSample(f, text){ return String(text||'').trim() ? String(text) : f.n; }
+/* кириллица у семейства без неё рисуется запасным шрифтом: такой образец приглушаем */
+function gfMissing(f, text){ return /[\u0400-\u04FF]/.test(String(text||'')) && f.s.indexOf('cyrillic') < 0; }
 function gfPreviewUrl(f){
-  return 'https://fonts.googleapis.com/css2?family='+encodeURIComponent(f.n).replace(/%20/g, '+')+
-    '&text='+encodeURIComponent(gfPreviewText(f))+'&display=swap';
+  return 'https://fonts.googleapis.com/css2?family='+encodeURIComponent(f.n).replace(/%20/g, '+')+'&display=swap';
 }
 function gfPreview(f){
   if(GF_PREVIEWED[f.n]) return false;
@@ -103,9 +105,8 @@ function gfRowsHTML(list, ctx){
     else action = '<button type="button" class="lrm gfadd'+(armed ? ' armed' : '')+'" data-name="'+escHtml(f.n)+'">'+
       (armed ? 'Add '+kb(f.z)+'?' : (st ? 'Retry' : 'Add'))+'</button>';
     var face = 'style="font-family:&quot;'+escHtml(f.n)+'&quot;,var(--ui)"';
-    return '<div class="lrow gfrow" data-fname="'+escHtml(f.n)+'"><span class="lname"><span class="gfn" '+face+'>'+escHtml(f.n)+'</span>'+
-      (f.s.indexOf('cyrillic') >= 0 ? ' <span class="gfs" '+face+'>Привет</span>' : '')+
-      '</span><span class="lnote hint">'+meta+'</span>'+action+
+    var miss = gfMissing(f, ctx.sample) ? ' nocyr' : '';
+    return '<div class="lrow gfrow" data-fname="'+escHtml(f.n)+'"><span class="lname"><span class="gfn'+miss+'" '+face+'>'+escHtml(gfSample(f, ctx.sample))+'</span></span><span class="lnote hint">'+meta+'</span>'+action+
       (st && st.status === 'error' ? '<div class="hint lfont-err gferr">'+escHtml(st.text)+'</div>' : '')+'</div>';
   }).join('');
 }

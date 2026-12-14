@@ -92,7 +92,8 @@ PNG for use in other tools.
   typing session), values (one step per drag), colours, fonts, structure. View choices are not undo
   steps.
 - **Fonts.** Files (TTF, OTF, WOFF, several at once, or dropped on the page), Google Fonts catalog with
-  search and filters, installed fonts (Chrome/Edge: the browser asks once). Fonts are kept in a library
+  search and filters (each row shows the text typed in Preview text, or the family name, in that family;
+  a long text fades out on the right; the preview size, 12 to 96 px, is set beside it), installed fonts (Chrome/Edge: the browser asks once). Fonts are kept in a library
   until the user removes them; a font picked from the installed list is copied into it.
 - **Saving.** Work is saved in the browser automatically while Remember is on. Unticking Remember only
   stops writing; only Clear (two presses) removes data. A save that cannot be read is kept aside, never
