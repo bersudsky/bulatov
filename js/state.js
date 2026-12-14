@@ -14,7 +14,7 @@ function defaultHandles(){
 function noSkew(){ return {x:0, y:0}; }
 var S = {
   size:180, track:0, softLead:120, align:'center', kern:true,
-  lines:[{text:'TYPE WARP', scale:100, vscale:100, align:null, gap:100, space:120, track:0}],
+  lines:[{text:'', scale:100, vscale:100, align:null, gap:100, space:120, track:0}],
   main:0,
   x:0, y:0,                     /* где стоит выбранный слой */
   blk:'',                       /* блок выбранного слоя; в блоке форма прямая */

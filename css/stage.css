@@ -1,19 +1,20 @@
 /* Canvas, zoom buttons, HUD, dialog, mobile. */
 /* ---------- сцена ---------- */
-.stage{flex:1;position:relative;background:var(--canvas);overflow:hidden;cursor:grab}
+.stage{flex:1;position:relative;background:var(--canvas);overflow:hidden;cursor:default}
 .stage.light{background:var(--canvas-light)}
 .stage.panning{cursor:grabbing}
 .stage.kern{cursor:col-resize}
 .empty{
   position:absolute;inset:0;display:flex;flex-direction:column;
-  align-items:center;justify-content:center;gap:var(--s2);color:var(--stage-text);text-align:center;padding:var(--s5);
+  align-items:center;justify-content:center;gap:var(--s2);text-align:center;padding:var(--s5);
+  color:color-mix(in srgb,var(--stage-ink) var(--stage-soft),transparent);
 }
 .empty{pointer-events:none}
 .empty .emptybtns{display:flex;gap:var(--s2);justify-content:center;margin-top:var(--s2);pointer-events:auto}
 .empty>div{display:flex;flex-direction:column;align-items:center;gap:var(--s2)}
 .empty .empty-font,.empty.nofont .empty-text{display:none}
 .empty.nofont .empty-font{display:flex}
-.empty b{color:var(--stage-text-strong);font-size:var(--fs);font-weight:500}
+.empty b{color:var(--stage-ink);font-size:var(--fs);font-weight:500}
 .empty p{margin:0;font-size:var(--fs);line-height:1.6;max-width:320px}
 /* the dock: message line, contextual bar and the island, stacked at the bottom centre of the stage */
 .dock{position:absolute;bottom:var(--s5);left:50%;transform:translateX(-50%);z-index:3;
@@ -75,8 +76,10 @@ kbd{font-family:var(--ui);font-size:var(--fs);color:var(--text-3);font-variant-n
 .navbtn.on,.navbtn.on:hover{background:var(--bg-selected);color:var(--icon-strong)}
 .stage.tool-text{cursor:text}
 
-.stage.light .empty{color:var(--stage-text-light)}
-.stage.light .empty b{color:var(--canvas)}
+/* the prompt lies on the user's own background, so its buttons are drawn from the same ink */
+.empty .emptybtns .btn{color:var(--stage-ink);background:color-mix(in srgb,var(--stage-ink) var(--stage-fill),transparent);
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--stage-ink) 24%,transparent)}
+.empty .emptybtns .btn:hover{box-shadow:inset 0 0 0 1px var(--stage-ink)}
 
 dialog{border:0;border-radius:var(--r4);background:var(--bg-raised);color:var(--text);box-shadow:var(--shadow-float);padding:0;max-width:min(680px,92vw);width:100%}
 dialog::backdrop{background:var(--scrim)}

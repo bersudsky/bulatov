@@ -48,19 +48,19 @@ test('skew leaves the stored points alone', () => {
     close(now[0], at[0]+30); close(now[1], at[1]-45);
   });
 });
-test('a block member lies flat whatever its skew', () => {
+test('a block member keeps its own skew', () => {
   const c = one(); const d = c.geo.d;
   c.S.skew = {x:20, y:13}; c.S.blocks = [{id:'k', auto:false, gap:20, align:'center', x:0, top:0}]; c.S.blk = 'k'; c.recompute();
-  assert.deepEqual(plain(c.warpUV(0, 0)), [0,0]);
+  assert.notDeepEqual(plain(c.warpUV(0, 0)), [0,0]);
 });
 /* блок из обоих слоёв выделен: изгиб — его */
 function grouped(c){
   const id = c.groupItems(['l1','b']); c.setSelection([id]); c.settleBends(c.visibleShapes());
   return c.blockById(id);
 }
-test('a block has its own skew and its members lie flat', () => {
-  const c = one(); c.S.skew = {x:30, y:0}; const b = grouped(c); c.selectLayer('l1');
-  assert.deepEqual(plain(c.warpUV(0, 0)), [0,0]);
+test('a block has its own skew over that of its members', () => {
+  const c = one(); c.S.skew = {x:30, y:0}; const b = grouped(c); c.selectLayer('l1'); c.recompute();
+  assert.notDeepEqual(plain(c.warpUV(0, 0)), [0,0]);
   b.skew = {x:20, y:13}; c.recompute(); c.settleBends(c.visibleShapes());
   const r = c.bendBox(b.id), p = c.blockMapper(b, r)([r.x, r.y]);
   close(p[0], r.x + r.h/2*Math.tan(20*Math.PI/180));

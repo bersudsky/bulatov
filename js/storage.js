@@ -206,6 +206,25 @@ function sayStraightened(){
   if(STRAIGHTENED) memSay('Curved edges from the old editor were straightened.', true);
 }
 
+/* Members of a bent block used to be drawn flat, their own bend hidden. It shows now, so in a save
+   made before (a block without keeps) the hidden bend moves to aside: the picture stays as it was saved.
+   Under a straight block it simply shows again */
+function setHiddenBends(st){
+  var by = {};
+  (st.blocks || []).forEach(function(b){ by[b.id] = b; });
+  (st.layers || []).forEach(function(r){
+    var id = r.blk, seen = {};
+    while(id && by[id] && !seen[id]){
+      var b = by[id];
+      if(!b.keeps && b.h && !isUnbent(b) && r.h && !isUnbent({h:r.h, skew:r.skew})){
+        r.aside = {h:r.h, skew:r.skew, mode:r.mode};
+        r.h = defaultHandles(); r.skew = noSkew(); r.mode = 'persp';
+      }
+      seen[id] = true; id = b.parent;
+    }
+  });
+  (st.blocks || []).forEach(function(b){ b.keeps = 1; });
+}
 /* Форма одного снимка настроек (текущего или сохранённого состояния).
    Идемпотентна: смотрит на наличие полей, а не на номер версии */
 function migrateStateShape(st){
@@ -239,6 +258,7 @@ function migrateStateShape(st){
      A parent that names no block, or a loop, goes back to the top */
   (st.blocks||[]).forEach(function(b){ if(b && b.parent === undefined) b.parent = ''; });
   if(st.blocks) fixParents(st.blocks);
+  setHiddenBends(st);
   return st;
 }
 /* сохранённые настройки: цепочка 8 → 9 → … → 14 */
@@ -293,6 +313,15 @@ function dropBadRecords(st){
   sift('blocks', function(b){ return !!b && typeof b === 'object'; });
   if(had && !st.layers.length) throw new Error('no layer can be read');
   return dropped;
+}
+/* earlier versions started with a layer reading TYPE WARP, and saved it. With no font in the browser
+   it was never drawn: it is not the user's work. Called once the library is known to be empty */
+function dropPlaceholder(){
+  ensureLayers(); stowLayer();
+  var r = S.layers[0], L = r && r.lines[0];
+  if(S.layers.length !== 1 || r.blk || r.lines.length !== 1 || L.text !== 'TYPE WARP' || L.font) return false;
+  L.text = S.lines[0].text = '';
+  return true;
 }
 function applySaved(saved){
   migrateSettings(saved);

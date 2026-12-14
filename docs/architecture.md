@@ -25,13 +25,15 @@ Reference for `CLAUDE.md`: read the parts for the mechanic you change. Keep it t
   `x,y`. Moving or scaling a block takes every layer and inner block anchor inside it. Group makes a
   block around two or more items of one level (one block with layers: they join it); Ungroup frees one
   level. An older version reading a nested save sees only the inner blocks (layers' `blk`).
-- Bends: a free layer keeps `h`, `skew`, `mode`; a block keeps its own on its record, and its members
-  are flat (their own are set aside until Ungroup). With nesting the outermost bent block around a
-  layer bends it (`bendOver(id)`, from an item's enclosing blocks); a block inside a bent block is flat
-  too: its bend is kept but set aside (`bendAside()`, no points, `bendOwner()` null) until the block
-  around it is straight or ungrouped. `settleBends(shapes)` fits each block's `h` to
-  the union of its visible members' flat boxes (any depth) before anything is drawn or exported. Layer shapes are
-  built flat for members (`ownWarpUV`); what a pane shows is `paneShapes()` / `paneShape()`. Code
+- Bends: a layer keeps `h`, `skew`, `mode`, free or in a block, and its shape is always built with
+  them (`ownWarpUV`). A block keeps its own on its record and it goes over its members' shapes. With
+  nesting the outermost bent block around a layer bends it (`bendOver(id)`, from an item's enclosing
+  blocks); a block inside a bent block has its bend set aside (`bendAside()`, no points, `bendOwner()`
+  null) until the block around it is straight or ungrouped. A member has no points of its own
+  (`bendOwner()`). Saves from before members showed their bends are marked by blocks without `keeps`:
+  `setHiddenBends()` (storage.js) moves bends hidden under a bent block to the record's `aside`.
+  `settleBends(shapes)` fits each block's `h` to
+  the union of its visible members' frames (any depth) before anything is drawn or exported. What a pane shows is `paneShapes()` / `paneShape()`. Code
   that edits a shape takes its target from `bendOwner()` / `envelope()`, never from `S.h` directly.
 - Text and layout tools compute in the working layer's own space: points go to the screen through
   `shownPoint()` (the block's bend) and come back through `screenFlattener()`. `warpUV()` is straight
@@ -113,3 +115,12 @@ Reference for `CLAUDE.md`: read the parts for the mechanic you change. Keep it t
 - While `gesturing()` is true (drags, kerning, typing without a pause) outlines are polylines and are
   not cached as final; whatever ends a gesture must `render()`. Built shapes are cached per layer and
   keyed by everything that changes their look except position; caches are pruned in `pruneCaches()`.
+- A clean start has one layer with empty text (`S.lines` in `state.js`): `cleanCanvas()` hides it from the
+  list and the first added layer takes its place.
+- Tools: `startTyping()` puts the island back on Select if Text is on, so the Text tool only ever places
+  the caret; typing does not depend on the tool.
+- The stage's own cursor is the arrow. A hand comes from `.tool-hand`, `.spacing` or `.panning`; other
+  cursors from the overlay tool under the pointer.
+- The empty-canvas prompt lies straight on `S.bg`: `render()` takes `stageInk()` (color-math.js) and sets
+  `--stage-ink`, `--stage-soft` and `--stage-fill` on `#empty`. New words drawn on the canvas itself use
+  these, not fixed greys.

@@ -22,7 +22,7 @@ PNG for use in other tools.
 | **Layer** | One text field: one font, size, colour, alignment; Shift+Enter breaks a row inside it. Enter while typing makes a new layer below. |
 | **Block** | Two or more items (layers or blocks) held together. Blocks nest. |
 | **Group / auto layout** | A block is either a plain group (members stay where they are) or has **auto layout** on: members stack with one gap and one alignment (left, centre, right). |
-| **Bend** (Distortion) | Four corner points plus a skew (horizontal and vertical lean, degrees) over the outlines. A free layer bends on its own; a block bends as one piece and its members are flat inside it (their own bend is kept aside and comes back on Ungroup, which bakes the block's bend into them). |
+| **Bend** (Distortion) | Four corner points plus a skew (horizontal and vertical lean, degrees) over the outlines. A layer keeps its own bend inside a block; a block's bend goes over its members as one piece. Ungroup bakes the block's bend into them, on top of their own. An inner block's bend is set aside while a block around it is bent. |
 | **Mode** | Uniform: edges stay evenly divided. Converging: edges run to vanishing points (perspective). |
 | **State** | A saved snapshot of the work, with a miniature of its real letters. |
 | **Mirrored set** | Four mirrored variations of a state; Place all puts all four on the canvas. |
@@ -40,7 +40,9 @@ PNG for use in other tools.
 └─────────────────┘                                       └──────────────────────────────┘
 ```
 
-- **Left panel.** Layers tab: rows for layers and blocks (block rows show their alignment icon with auto
+- **Left panel.** Tabs at the very top, no title or logo row. A new visitor starts with no text layer (the "TYPE WARP" layer
+  older versions saved is emptied if the browser has no font at all).
+  Layers tab: rows for layers and blocks (block rows show their alignment icon with auto
   layout on, a group icon otherwise), show/hide, rename, drag to reorder, duplicate, delete. States tab:
   name, Save, Mirrored set, the list of states with miniatures.
 - **Island** (bottom of the canvas, never changes with the selection): tools Select `V`, Text `T`,
@@ -52,7 +54,7 @@ PNG for use in other tools.
 - **Zoom** in the bottom-right corner of each pane.
 - **Right panel** follows the selection. Header: what is selected ("Block 1 / Layer 2", the block name
   selects the block) and Export.
-  - Layer or member: Text, Fill, Distortion (a member's says "Bent with its block" with Select block).
+  - Layer or member: Text, Fill, Distortion (a member's says "Part of a block" with Select block; its own bend is edited after Ungroup).
   - Block: Text, Fill, Block (auto layout, gap, alignment, ungroup), Distortion.
   - Several items: Text and Fill, with "Mixed" where values differ; a change applies to all.
   - Nothing selected: Default font, Canvas (background colour), Storage (Remember, Clear, Reset all).
@@ -70,8 +72,14 @@ PNG for use in other tools.
 ## How things behave
 
 - **Adding text.** The Text tool is the one way to add a layer: click empty canvas to create one and
-  type; click a layer to type in it. When typing ends the tool is Select again. With no font loaded the
-  canvas offers Add a font and Google Fonts.
+  type; click a layer to type in it. As soon as the caret is placed the tool is Select (V) again, and
+  typing goes on: a click elsewhere ends it (a layer left empty is removed) and does not start another.
+- **Empty canvas.** With no font loaded the canvas offers Add a font and Google Fonts; with a font and
+  nothing to show it says to use the Text tool. These words and buttons are black or white, whichever
+  reads better on the user's background, partly transparent so the background tints them, never
+  under 4.5:1.
+- **Cursor.** An arrow over the canvas; a hand only with the Hand tool or Space held (and while the
+  canvas is being dragged); a text cursor with the Text tool and over text being typed.
 - **Selecting.** Click picks the top item at its level; a marquee picks several; Shift adds. Double
   click steps into a block, Escape steps out. Select block on a member selects its block.
 - **Moving and copying.** Drag (Shift keeps it to one axis; snaps to guides when Snapping and Rulers
@@ -82,7 +90,8 @@ PNG for use in other tools.
   middle. Smooth while dragging, one undo step.
 - **Bending.** Drag the four points (Points visible); edge angles snap to whole degrees, Shift keeps a
   point on one axis, and Move points vertically only is a View option. Skew fields in Distortion.
-  Reset in the contextual bar removes every distortion (corners and skew).
+  Reset in the contextual bar removes the distortion (corners and skew) of the selected layer or block; on a
+  block, its members keep their own.
 - **Kerning.** Kern is a mode for one layer: drag between letters. It ends when the selection changes
   and is off after reload. Leading can also be dragged on the canvas between wrapped rows.
 - **Tracking** keeps the edge the layer's alignment holds (left, right or middle).

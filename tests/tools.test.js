@@ -27,7 +27,7 @@ test('V T K H choose tools and ignore modifiers and fields', () => {
   c.setTool('hand'); assert.equal(c.TOOL, 'hand');
   c.setTool('nonsense'); assert.equal(c.TOOL, 'hand');
 });
-test('Text on empty canvas makes a layer at the point and types in it; finishing returns to Select', () => {
+test('Text on empty canvas makes a layer at the point and types in it; the island is on Select at once', () => {
   const c = make(), n = c.S.layers.length, undo = c.UNDO.length;
   c.setTool('text');
   const p = c.canvasToScreen(-400, 250);
@@ -38,7 +38,7 @@ test('Text on empty canvas makes a layer at the point and types in it; finishing
   assert.equal(c.S.lines[0].text, '');
   assert.ok(Math.abs(c.S.x - -400) < 1e-6);
   assert.deepEqual(plain(c.selected()), [c.S.layer]);
-  assert.equal(c.TOOL, 'text');
+  assert.equal(c.TOOL, 'select');
   c.typeProxy.value = 'Hi'; c.typingInput();
   c.finishTyping();
   assert.equal(c.S.lines[0].text, 'Hi');
@@ -87,6 +87,19 @@ test('Text with an empty canvas reuses the one empty layer', () => {
   c.typeProxy.value = 'New'; c.typingInput(); c.finishTyping();
   assert.equal(c.S.lines[0].text, 'New');
   assert.equal(c.S.layers.length, 1);
+});
+test('after the Text tool placed the caret, a press elsewhere does not make another layer', () => {
+  const c = make();
+  c.setTool('text');
+  c.textToolClick(c.canvasToScreen(-400, 250));
+  const n = c.S.layers.length, hit = c.overlayHit(c.canvasToScreen(400, -250));
+  assert.ok(!hit || hit.key !== 'text-tool');
+  assert.equal(c.S.layers.length, n);
+  assert.equal(c.typingActive(), true);
+});
+test('a clean start has no text of its own', () => {
+  const c = setup();
+  assert.equal(c.DEF.lines[0].text, '');
 });
 test('Edit text starts typing in the selected layer, even an empty one', () => {
   const c = make();

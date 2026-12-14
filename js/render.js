@@ -94,6 +94,10 @@ function render(recalc){
   var stage = document.querySelector('.stage');
   var pal = chrome();
   stage.style.background = S.bg;
+  var words = stageInk(S.bg);                          /* the prompt of an empty canvas */
+  empty.style.setProperty('--stage-ink', words.ink);
+  empty.style.setProperty('--stage-soft', Math.round(words.soft*100)+'%');
+  empty.style.setProperty('--stage-fill', Math.round(words.fill*100)+'%');
   stage.classList.toggle('light', pal.light);
   stage.classList.toggle('kern', S.kernMode);
   stage.classList.toggle('rulers', S.rulers);

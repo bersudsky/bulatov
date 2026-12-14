@@ -203,3 +203,14 @@ test('in an artifact with nothing saved yet, saving works', async () => {
   c.scheduleSave(); await wait(800);
   assert.equal(store.m.has('typewarp:state2'), true);
 });
+
+test('the never-drawn TYPE WARP layer of older versions is emptied; anything else is left alone', () => {
+  const {c} = app({});
+  c.S.lines[0].text = 'TYPE WARP';
+  assert.equal(c.dropPlaceholder(), true);
+  assert.equal(c.S.lines[0].text, '');
+  assert.equal(c.cleanCanvas(), true);
+  c.S.lines[0].text = 'My words';
+  assert.equal(c.dropPlaceholder(), false);
+  assert.equal(c.S.lines[0].text, 'My words');
+});

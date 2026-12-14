@@ -16,7 +16,8 @@ function blockFields(b){
   if(b.parent === undefined) b.parent = '';
   return bendFields(b);
 }
-function newBlock(){ return blockFields({id:'b'+newUid(), parent:'', auto:false, gap:20, align:'center', x:0, top:0}); }
+/* keeps: members' own bends show under this block (storage.js sets aside the hidden ones of older saves) */
+function newBlock(){ return blockFields({id:'b'+newUid(), parent:'', auto:false, gap:20, align:'center', x:0, top:0, keeps:1}); }
 /* запись выбранного слоя устаревшая: его участие читается из S */
 function blkOf(r){ return (r.uid === S.layer ? S.blk : r.blk) || ''; }
 
@@ -96,8 +97,18 @@ function measureLayer(){
   else m = {empty:false, box:{x0:x0 - S.x, x1:x1 - S.x,
     top:Math.min.apply(null, rows.map(function(r){ return r.y - r.capK*r.size*r.vs; })) - S.y,
     bottom:Math.max.apply(null, rows.map(function(r){ return r.y; })) - S.y}};
+  if(S.blk && !m.empty && !isUnbent(S)) m.box = bentBox(m.box);
   BLOCK_CACHE[S.layer] = {key:key, m:m};
   return m;
+}
+/* a member with a bend of its own takes the room it is seen to take */
+function bentBox(b){
+  var r = {x:b.x0, y:b.top, w:Math.max(b.x1 - b.x0, 1), h:Math.max(b.bottom - b.top, 1)};
+  var h = refitHandles(S.h, PREV, r), M = envelopeMatrix(h, S.mode);
+  var seen = pointsRect(edgePoints(function(u, v){
+    var q = mapShape(h, M, S.skew, r, u, v); return [r.x + q[0]*r.w, r.y + q[1]*r.h];
+  }));
+  return {x0:seen.x, x1:seen.x + seen.w, top:seen.y, bottom:seen.y + seen.h};
 }
 /* ради уже измеренного слой не выкладывают */
 function measureOf(uid){
@@ -217,9 +228,10 @@ function alignFields(uid, align){ layerLines(layerRecord(uid)).forEach(function(
 function shapeOf(r){
   return JSON.parse(JSON.stringify({h:r.h, skew:r.skew, mode:r.mode, frame:r.frame === undefined ? null : r.frame}));
 }
+/* working: r is the checked-out layer (its record or S), whose live shape is in S */
 function putShape(r, w, working){
   r.h = w.h; r.skew = w.skew; r.mode = w.mode; r.frame = w.frame;
-  if(working) PREV = w.frame ? {w:w.frame.w, h:w.frame.h} : null;
+  if(working){ S.h = w.h; S.skew = w.skew; S.mode = w.mode; PREV = w.frame ? {w:w.frame.w, h:w.frame.h} : null; }
 }
 /* withShapes: the step also holds the bends of layers and blocks (Ungroup bakes a bend into them) */
 function blocksStep(withShapes){

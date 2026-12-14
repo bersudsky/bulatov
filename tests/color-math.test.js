@@ -107,3 +107,13 @@ test('the band and its edge become SVG paths in the box', () => {
   const none = c.contrastPaths({n:3, top:[0, 0, 0], bottom:[0, 0, 0]}, 200, 200);
   assert.deepEqual(plain(none), {band:'', edge:''});
 });
+test('words on the canvas are black or white, whichever reads, and keep 4.5:1', () => {
+  assert.equal(c.stageInk('#16161a').ink, '#ffffff');
+  assert.equal(c.stageInk('#dadada').ink, '#000000');
+  assert.equal(c.stageInk('#e53b83').ink, '#000000');
+  ['#000000','#ffffff','#16161a','#dadada','#e53b83','#777777','#808080','#2f7cf6','#ff0000'].forEach(bgHex => {
+    const s = c.stageInk(bgHex), bg = c.hexToRgb(bgHex), ink = c.hexToRgb(s.ink);
+    assert.ok(c.contrastRatio(c.blendOver(ink, s.soft, bg), bg) >= 4.5, bgHex + ' quiet text');
+    assert.ok(c.contrastRatio(ink, c.blendOver(ink, s.fill, bg)) >= 4.5, bgHex + ' button text');
+  });
+});

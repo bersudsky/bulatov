@@ -134,10 +134,10 @@ function layerSnap(points, targets, tol, allow){
   return {dx:nearest('x'), dy:nearest('y')};
 }
 /* углы огибающей и точка привязки слоя липнут к направляющим и нулю линеек */
-/* углы рамки выбранного слоя, по кругу от левого верхнего; в блоке и на плоской половине он прямой */
+/* углы рамки выбранного слоя, по кругу от левого верхнего; на плоской половине он прямой */
 function layerCorners(){
   var b = geo.bb; if(!b) return [];
-  if(S.blk || paneRole() === 'flat') return [{x:b.x, y:b.y}, {x:b.x+b.w, y:b.y}, {x:b.x+b.w, y:b.y+b.h}, {x:b.x, y:b.y+b.h}];
+  if(paneRole() === 'flat') return [{x:b.x, y:b.y}, {x:b.x+b.w, y:b.y}, {x:b.x+b.w, y:b.y+b.h}, {x:b.x, y:b.y+b.h}];
   return ['c00','c10','c11','c01'].map(function(k){ var p = hPos(k); return {x:p[0], y:p[1]}; });
 }
 function layerSnapPoints(){

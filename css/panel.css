@@ -16,7 +16,6 @@
   padding:0 var(--s3);border-bottom:1px solid var(--border);font-size:var(--fs);font-weight:500;color:var(--text);
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }
-.brand-ico{width:20px;height:20px;border-radius:var(--r2);display:block;flex:0 0 auto}
 .tabs{display:flex;align-items:center;gap:var(--s1);height:var(--bar);flex:0 0 var(--bar);padding:0 var(--s2);border-bottom:1px solid var(--border)}
 .tab{
   height:var(--control);padding:0 var(--s2);border:0;border-radius:var(--r2);background:none;

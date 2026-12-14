@@ -170,10 +170,44 @@ for(const mode of ['persp', 'mesh']){
       }));
     }
     assert.equal(c.UNDO.length, stepBefore + 1);
-    c.undo(); settle(c);
+    c.undo(); c.recompute(); settle(c);
     assert.ok(c.blockById(c.id));
     assert.deepEqual(plain(c.layerRecord('b').h), plain(c.defaultHandles()));
     const back = seenWarp(c, 'b');
     back.forEach((sp, i) => sp.forEach((p, j) => assert.ok(Math.abs(p[0]-before.b[i][j][0]) < 0.05)));
   });
 }
+
+const bendB = c => { c.selectLayer('b'); c.S.h.c10 = [1,-0.5]; c.settle(); };
+test('grouping a bent layer keeps it bent, and Ungroup leaves it as it was', () => {
+  const c = two(setup());
+  bendB(c);
+  const before = c.layerShape('b').d;
+  const id = c.groupItems(['l1','b']); c.recompute();
+  assert.equal(c.composeShape(c.layerShape('b')).d, before);
+  c.ungroup(id); c.recompute();
+  assert.equal(c.layerShape('b').d, before);
+});
+test('a bent layer under a block bent afterwards stays where it is through Ungroup', () => {
+  const c = two(setup());
+  bendB(c);
+  const id = c.groupItems(['l1','b']); c.recompute();
+  c.blockById(id).h.c10 = [1,-0.3]; c.recompute();
+  const at = () => c.composeShape(c.layerShape('b')).frame, was = at();
+  c.ungroup(id); c.recompute();
+  const now = at();
+  ['x','y','w','h'].forEach(k => assert.ok(Math.abs(now[k] - was[k]) < 2, k + ' ' + was[k] + ' ' + now[k]));
+});
+test('an old save keeps its picture: a bend hidden under a bent block is set aside', () => {
+  const c = setup();
+  const h = () => ({c00:[0,0], c10:[1,-0.5], c11:[1,1], c01:[0,1]});
+  const st = bent => ({blocks:[{id:'g', parent:'', h:bent ? h() : c.defaultHandles(), skew:{x:0,y:0}}],
+                       layers:[{uid:'a', blk:'g', h:h(), skew:{x:0,y:0}, mode:'persp', lines:[{text:'A'}]}]});
+  const hidden = st(true); c.setHiddenBends(hidden);
+  assert.deepEqual(plain(hidden.layers[0].h), plain(c.defaultHandles()));
+  assert.deepEqual(plain(hidden.layers[0].aside.h), h());
+  const straight = st(false); c.setHiddenBends(straight);
+  assert.deepEqual(plain(straight.layers[0].h), h());
+  const again = st(true); again.blocks[0].keeps = 1; c.setHiddenBends(again);
+  assert.deepEqual(plain(again.layers[0].h), h());
+});

@@ -100,6 +100,18 @@ function blendOver(c, alpha, bg){
   var a = opacityOf(alpha);
   return {r:c.r*a + bg.r*(1 - a), g:c.g*a + bg.g*(1 - a), b:c.b*a + bg.b*(1 - a)};
 }
+/* words lying straight on a colour: black or white, whichever reads better there; soft, the least
+   opacity (from 0.6) at which quiet text still has 4.5:1; fill, the strongest tint of the ink (up to
+   0.1) under which the ink itself still has it */
+function stageInk(bgHex){
+  var bg = hexToRgb(bgHex) || {r:0, g:0, b:0};
+  var black = {r:0, g:0, b:0}, white = {r:255, g:255, b:255};
+  var ink = contrastRatio(black, bg) >= contrastRatio(white, bg) ? black : white;
+  var soft = 0.6, fill = 0.1;
+  while(soft < 1 && contrastRatio(blendOver(ink, soft, bg), bg) < 4.5) soft = opacityOf(soft + 0.01);
+  while(fill > 0 && contrastRatio(ink, blendOver(ink, fill, bg)) < 4.5) fill = opacityOf(fill - 0.01);
+  return {ink:rgbToHex(ink), soft:soft, fill:fill};
+}
 /* Colours of one hue that miss the ratio against the background form a band in the square: for each
    saturation s (n samples, 0..1) the brightness v between bottom[i] and top[i] fails. Luminance grows
    with v, so each edge is found by halving. An empty column has bottom >= top */

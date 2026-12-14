@@ -29,8 +29,9 @@
   --shadow-float:0 0 0 .5px rgba(255,255,255,.14),0 8px 24px rgba(0,0,0,.45),0 1px 2px rgba(0,0,0,.3);
   /* type, canvas stage and its overlays */
   --fs:12px;
-  --canvas:#16161A; --canvas-light:#F2F1EC; --stage-text:#8A8B94; --stage-text-strong:#DCDCE2; --stage-hud:#B9BAC2;
-  --stage-text-light:#5E5F66;
+  --canvas:#16161A; --canvas-light:#F2F1EC; --stage-hud:#B9BAC2;
+  /* words on the canvas itself: render() sets these from the background */
+  --stage-ink:#FFFFFF; --stage-soft:60%; --stage-fill:8%;
   --divider-dark:rgba(255,255,255,.18); --divider-light:rgba(0,0,0,.18);
   --scrim:rgba(8,8,10,.6);
   /* radii: tags, fields and rows, tool buttons, floating surfaces */

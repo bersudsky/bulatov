@@ -279,6 +279,7 @@ function bootFonts(stateRead, statesRead){
               }
             }
             splitLoaded();                 /* миграция ждала шрифтов: теперь ширины известны */
+            if(lib.ok && !LIB.length && !stored.length && !DEFAULT_FONT_ID) dropPlaceholder();
             settle(); renderFontsPanel();
             if(lib.ok) saveLibrary();      /* нечитаемый индекс не затираем: он ещё может пригодиться */
             if(!S.remember) memSay('Not saving changes. What is stored stays until Clear.', true);

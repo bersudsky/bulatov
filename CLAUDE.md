@@ -16,7 +16,7 @@ Open only the file for the mechanic you are changing.
 | `js/messages.js` | The message line above the island: `readout()` for drag values, `showMessage()` for notes and errors (storage notes echo there). |
 | `js/popover.js` | One open menu or popover at a time (View, zoom, Export): open, close, a press outside closes it. |
 | `js/util.js` | Pure helpers used everywhere: rectangles, polygons, Bezier point, path strings, `escHtml()`. |
-| `js/color-math.js` | Hex, RGB, HSV, HSL, opacity (`opacityOf()`), WCAG contrast and the 4.5:1 boundary of the picker. Pure. |
+| `js/color-math.js` | Hex, RGB, HSV, HSL, opacity (`opacityOf()`), WCAG contrast, the 4.5:1 boundary of the picker, the ink for words on the canvas (`stageInk()`). Pure. |
 | `js/colors.js` | Background and text colour rows (swatch, hex, opacity), `setColor()`, `setInkOpacity()`, picker targets, palette for canvas chrome (`chrome()`). |
 | `js/color-picker.js` | The colour picker popover: square, hue, opacity, eyedropper, Hex/RGB/HSL fields; one undo step per gesture. |
 | `js/layers.js` | Layer records, the working one checked out into `S`, structure changes, reset. |
@@ -36,7 +36,7 @@ Open only the file for the mechanic you are changing.
 | `js/render.js` | `recompute()`, `render()`, `refit()`, `fitView()`. Letters, kerning cursor, area outline, envelope points (`hPos()`). |
 | `js/markers.js` | Canvas marker styles (bend points, size handles, readout pill), `HIT_RADIUS`, `pickMarker()`. Pure. |
 | `js/overlay.js` | `#overlay` above the canvas: screen coordinates, layers, pointer tools by priority. |
-| `js/tools.js` | Island tools Select V, Text T, Scale K, Hand H (`TOOL`, `setTool()`): the Text tool is how a layer is added (click empty canvas) or typed in. |
+| `js/tools.js` | Island tools Select V, Text T, Scale K, Hand H (`TOOL`, `setTool()`): the Text tool is how a layer is added (click empty canvas) or typed in; it gives way to Select as soon as the caret is placed. |
 | `js/panes.js` | Flat and bent panes while the editor is open (headers Flat and Result, close button): current and active pane, markup, divider. |
 | `js/rulers.js` | Rulers, their zero point, `fitViewBox()`. |
 | `js/letter-points.js` | Nodes and curve tips of the warped letters that guides stick to. |

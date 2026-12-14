@@ -34,13 +34,11 @@ function setTool(name){
 function panHeld(){ return spaceHeld() || TOOL === 'hand'; }
 
 /* ---------- Text ---------- */
-/* a typing session started by the Text tool gives the island back to Select when it ends */
-function backToSelect(){ setTool('select'); }
 /* type in the focused layer; an empty one gets its caret at the layer's anchor */
 function editText(p){
   if(!layerFocused() || !textHere()) return false;
   if(S.kernMode){ S.kernMode = false; kernSel = null; }
-  startTyping(S.lines[0], p, TOOL === 'text' ? backToSelect : null);
+  startTyping(S.lines[0], p);
   return typingActive();
 }
 /* a new layer whose anchor is the screen point p, typed in at once. The one layer of an empty
@@ -55,21 +53,19 @@ function typeNewLayerAt(p){
     S.x = q.x; S.y = q.y + lineCapExact(S.lines[0])/2;        /* the click is in the middle of the capitals */
   }
   layersChanged();
-  startTyping(S.lines[0], null, backToSelect);
+  startTyping(S.lines[0], null);
   if(r && typing) typing.added.push({uid:r.uid, prev:prev});
   return typingActive();
 }
 /* a click of the Text tool: on a layer, type there; on empty canvas, a new layer */
 function textToolClick(p){
   finishTyping();
-  TOOL = 'text';
   if(S.kernMode){ S.kernMode = false; kernSel = null; }
   var uid = layerAt(p);
   if(uid){
     if(!layerFocused() || S.layer !== uid) selectLayer(uid);
     editText(p);
   } else typeNewLayerAt(p);
-  syncToolButtons();
 }
 overlayTool(92, function(p){
   if(TOOL !== 'text' || (typing && insideTyped(p))) return null;

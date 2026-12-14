@@ -2,10 +2,10 @@
 "use strict";
 
 /* ---------- изгиб блока ---------- */
-/* участники лежат в блоке прямо, а изгиб один на всех. b.h записаны в долях общей рамки видимых
+/* участник держит свой изгиб, а изгиб блока ложится на всех поверх него. b.h записаны в долях общей рамки видимых
    участников (на любой глубине), b.frame — {w,h} той рамки: он сохраняется вместе с точками.
    Blocks inside blocks: the outermost bent block around a layer bends it; blocks inside a bent block
-   are flat like its layers, their own bend is set aside (kept, not shown, no points) until the block
+   are not bent by their own: it is set aside (kept, not shown, no points) until the block
    around them is straight again or Ungroup frees them. Inside a straight block an inner block bends */
 var BEND_BOX = {}, BEND_CACHE = {};
 function resetBends(){ BEND_BOX = {}; BEND_CACHE = {}; }
@@ -24,7 +24,7 @@ function isUnbent(shape){ return sameShape(shape.h, defaultHandles()) && !(shape
 function blockFrame(id, shapes){
   var parents = blockParents();
   return unionRect(shapes.filter(function(s){ return insideOf(blockOf(s.uid), id, parents); })
-                         .map(function(s){ return s.bb; }));
+                         .map(function(s){ return s.frame || s.bb; }));
 }
 /* рамки блоков — по нынешним плоским фигурам; углы рёбер остаются прежними */
 function settleBends(shapes){
@@ -168,21 +168,23 @@ function restoreBend(u){
 
 /* Ungroup of a bent block: each item that stood right in it takes the bend it was seen through, as its
    own four corners, so the letters stay where they were. A corner is the block's map of the corner of the
-   item's frame; the skew is folded into the corners */
+   item's frame, where a layer's own bend put it; the skew is folded into the corners */
 function bakeBend(b, kids){
   var box = bendBox(b.id); if(!box) return;
   var map = blockMapper(b, box);
   kids.forEach(function(k){
-    var inner = blockById(k), rect = null, target;
+    var inner = blockById(k), rect = null, target, own = null;
     if(inner){ rect = bendBox(k); target = inner; }
     else {
       var sh = layerShape(k); rect = sh && sh.bb;
       target = k === S.layer ? S : layerRecord(k);
     }
     if(!rect || !target || !(rect.w > 0) || !(rect.h > 0)) return;
+    if(!inner) own = {h:target.h, skew:target.skew, M:envelopeMatrix(target.h, target.mode)};
     var h = {};
     [['c00',0,0],['c10',1,0],['c11',1,1],['c01',0,1]].forEach(function(c){
-      var q = map([rect.x + c[1]*rect.w, rect.y + c[2]*rect.h]);
+      var at = own ? mapShape(own.h, own.M, own.skew, rect, c[1], c[2]) : [c[1], c[2]];
+      var q = map([rect.x + at[0]*rect.w, rect.y + at[1]*rect.h]);
       h[c[0]] = [(q[0]-rect.x)/rect.w, (q[1]-rect.y)/rect.h];
     });
     putShape(target, {h:h, skew:noSkew(), mode:b.mode, frame:{w:rect.w, h:rect.h}}, !inner && k === S.layer);

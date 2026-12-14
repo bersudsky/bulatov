@@ -3,7 +3,7 @@ const fs = require('fs'), vm = require('vm'), path = require('path');
 
 function fakeEl(){
   const el = {
-    style:{}, dataset:{}, children:[], value:'', checked:false, hidden:false, innerHTML:'', textContent:'',
+    style:{setProperty(){}}, dataset:{}, children:[], value:'', checked:false, hidden:false, innerHTML:'', textContent:'',
     clientWidth:1000, clientHeight:600, parentNode:null,
     classList:{add(){}, remove(){}, toggle(){}, contains(){ return false; }},
     addEventListener(){}, removeEventListener(){}, setAttribute(){}, getAttribute(){ return null; },
